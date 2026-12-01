@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂笔记 · 2026-12-01 · GMRES、预条件与最速下降法收敛性</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<style>
+:root{
+  --ink:#1b1b1f; --ink2:#4a4a52; --ink3:#77777f;
+  --line:#e3e2dd; --bg:#ffffff; --bg2:#f7f6f3; --bg3:#fbfaf8;
+  --accent:#185fa5; --accent-bg:#e6f1fb;
+  --warn:#993c1d; --warn-bg:#faece7;
+  --ok:#0f6e56; --ok-bg:#e1f5ee;
+  --gold:#854f0b; --gold-bg:#faeeda;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --ink:#ececef; --ink2:#b8b8c0; --ink3:#8a8a93;
+  --line:#34343a; --bg:#17171a; --bg2:#1f1f24; --bg3:#1b1b20;
+  --accent:#85b7eb; --accent-bg:#12304d;
+  --warn:#f0997b; --warn-bg:#3d1f13;
+  --ok:#5dcaa5; --ok-bg:#0d3227;
+  --gold:#ef9f27; --gold-bg:#3a2a0c;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15.5px;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:56px 32px 96px}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
+h1{font-size:29px;line-height:1.36;font-weight:600;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:600;margin:56px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:-.01em}
+h3{font-size:17px;font-weight:600;margin:34px 0 12px}
+h4{font-size:15px;font-weight:600;margin:24px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:24px}
+li{margin:6px 0}
+strong{font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.2px;background:var(--bg2);padding:1px 5px;border-radius:4px}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;padding:0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+.lede{font-size:15px;color:var(--ink2)}
+.toc{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:18px 24px;margin:28px 0 8px}
+.toc ol{margin:8px 0 0;padding-left:22px}
+.toc li{margin:3px 0;font-size:14.5px}
+.toc ol ol{margin:2px 0 8px;padding-left:20px;border-left:1px solid var(--line)}
+.toc ol ol li{font-size:13.5px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;background:var(--gold-bg);color:var(--gold);white-space:nowrap}
+.tag.a{background:var(--accent-bg);color:var(--accent)}
+.tag.o{background:var(--ok-bg);color:var(--ok)}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:20px 0;background:var(--bg3)}
+.box.key{background:var(--accent-bg);border-color:transparent}
+.box.warn{background:var(--warn-bg);border-color:transparent}
+.box.ok{background:var(--ok-bg);border-color:transparent}
+.box .label{font-size:12.5px;font-weight:600;letter-spacing:.06em;margin:0 0 6px}
+.box p:first-of-type{margin-top:0}
+.box p:last-of-type{margin-bottom:0}
+table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+figure{margin:26px 0}
+figcaption{font-size:13px;color:var(--ink3);text-align:center;margin-top:8px}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3)}
+</style>
+</head>
+<body><div class="wrap">
+
+<p class="eyebrow">数值算法与案例分析 Ⅰ · 邵美悦 · 12 月 1 日</p>
+<h1>GMRES 为什么可能不收敛，以及最速下降那一步老师卡在哪</h1>
+<p class="lede">这天的板书从多重网格收尾，接 Krylov 子空间、GMRES、预条件，最后落到对称正定情形的最速下降法。<strong>最后一张板书停在 $\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}$ 上，$L(x_{k+1})\le\gamma L(x_k)$ 没证完。</strong>本文把这步补完，并说明板书最后一行少了一个平方。</p>
+
+<div class="box warn">
+<p class="label">来源判据（先看这个再看正文）</p>
+<p>仓库里 8 份讲义 PDF 只到 <strong>第 7 章（矩阵函数）</strong>；本课「12.1 / GMRES / 共轭梯度 / 最速下降」<strong>没有对应讲义章节</strong>。所以本篇的三态是：</p>
+<ul>
+<li><span class="tag">板书 N</span> 第 N 张照片上真实写过的内容（附录 A 有逐字原文）；</li>
+<li><span class="tag a">讲义 §x.y</span> 本篇<strong>没有</strong>——8 份 PDF 里查不到对应章节；</li>
+<li>没有标签的段落 = <strong>我按教材补的推导</strong>。最速下降收敛性证明的收口、GMRES 反例的解释、Kantorovich 与 Chebyshev 两条备用路线都属于这一类。</li>
+</ul>
+<p>五张照片是 <code>课堂板书拍照/12.1/1.jpg</code> 到 <code>5.jpg</code>。第 1 张上半部是<strong>上一课多重网格的旧板</strong>（和 11.17 笔记第五部分接得上），下半部才写了「12.1」。</p>
+</div>
+
+<nav class="toc">
+<p class="label" style="font-size:12.5px;letter-spacing:.06em;color:var(--ink3);margin:0">目录</p>
+<ol>
+<li><a href="#p1">第一部分 · 开场：多重网格留下的两个问题</a>
+  <ol><li><a href="#s11">1.1 差分矩阵与那个不对的三角恒等式</a> <span class="tag">板书 1</span></li>
+  <li><a href="#s12">1.2 Krylov 子空间：为什么精确解在 $K_n$ 里</a> <span class="tag">板书 1</span></li>
+  <li><a href="#s13">1.3 分裂迭代、阻尼修正与收缩因子</a> <span class="tag">板书 1</span></li></ol>
+</li>
+<li><a href="#p2">第二部分 · GMRES：把大问题压成小最小二乘</a>
+  <ol><li><a href="#s21">2.1 极小残差条件的四种写法</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s22">2.2 Arnoldi 分解与 Hessenberg 矩阵</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s23">2.3 残差最小化 → (k+1)×k 最小二乘</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s24">2.4 Givens 旋转与 $\eta$ 判停</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s25">2.5 GMRES 收敛性未知：循环置换反例</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s26">2.6 Restarting 与预条件</a> <span class="tag">板书 3</span></li></ol>
+</li>
+<li><a href="#p3">第三部分 · 最速下降法：从梯度到能量</a>
+  <ol><li><a href="#s31">3.1 从 $\min\|b-Ax\|_2$ 到 SPD 能量函数</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s32">3.2 精确线搜索步长是怎么算出来的</a> <span class="tag">板书 3、4</span></li>
+  <li><a href="#s33">3.3 SD 循环、残差多项式与能量下降量</a> <span class="tag">板书 4</span></li></ol>
+</li>
+<li><a href="#p4">第四部分 · 老师卡住的那一步：收敛性证明收口</a>
+  <ol><li><a href="#s41">4.1 把能量写成 $A^{-1/2}$ 作用后的范数</a> <span class="tag">板书 4</span></li>
+  <li><a href="#s42">4.2 一次多项式为什么足够：极小极大引理</a></li>
+  <li><a href="#s43">4.3 结论：L 的因子是 $\gamma^2$，不是 $\gamma$</a></li>
+  <li><a href="#s44">4.4 另一条路：Kantorovich 不等式验证同一个界</a></li>
+  <li><a href="#s45">4.5 第三条路：Chebyshev 高次多项式的全局界</a></li>
+  <li><a href="#s46">4.6 板书最后一行怎么处理</a></li></ol>
+</li>
+<li><a href="#p5">附录</a>
+  <ol><li><a href="#s51">A · 五张板书逐张对照</a></li>
+  <li><a href="#s52">B · 符号对照表</a></li>
+  <li><a href="#s53">C · 本篇补了什么、没讲什么</a></li></ol>
+</li>
+</ol>
+</nav>
+
+<hr>
+
+<h2 id="p1">第一部分 · 开场：多重网格留下的两个问题</h2>
+<div class="box warn">
+<p class="label">本部分来源表</p>
+<table>
+<tr><th>小节</th><th>来源</th><th>说明</th></tr>
+<tr><td><a href="#s11">1.1</a> 差分矩阵与三角恒等式</td><td><span class="tag">板书 1</span></td><td>上一课旧板，11.17 笔记第五部分已提过那个 <code>+</code> 号笔误</td></tr>
+<tr><td><a href="#s12">1.2</a> Krylov 子空间</td><td><span class="tag">板书 1</span></td><td>被划掉的一行原样保留并解释</td></tr>
+<tr><td><a href="#s13">1.3</a> 分裂迭代与阻尼修正</td><td><span class="tag">板书 1</span></td><td>标着「12.1」的第一块，右半张的迭代差递推下标潦草，按标准格式读</td></tr>
+</table>
+</div>
+
+<h3 id="s11">1.1 差分矩阵与那个不对的三角恒等式 <span class="tag">板书 1</span></h3>
+<p>板书从一维 Poisson 方程重新开始：</p>
+\[-u''=f,\qquad -\frac{u_{i+1}+u_{i-1}-2u_i}{h^2}=f_i.\]
+<p>左图画的是一条带高频振荡的解和它的粗网格表示；中间写了 <code>[[2,−1],[−1,2]]</code> 这样的三对角块，配一句中文：</p>
+<pre>先粗网格，半直值（字迹难辨），然后 splitting 出多级平差
+把粗网格的解作为 pre conditioner</pre>
+<p>右手写的是</p>
+\[2+2\cos\frac{2k\pi}{n+1}=4\sin^2\frac{k\pi}{n+1}\gt 0.\]
+<div class="box warn">
+<p class="label">板书笔误，不是读数问题</p>
+<p>放大 5 倍后左边确实是加号、右边确实是 $\sin^2$。但恒等式
+\(2-2\cos\theta=4\sin^2(\theta/2)\)，而 \(2+2\cos\theta=4\cos^2(\theta/2)\)。
+要得到右边那个正的 $4\sin^2\frac{k\pi}{n+1}$，左边必须是减号。11.17 笔记的附录已经记录过同一处；这天的板是重复写了一遍。<strong>正定性结论不受影响</strong>：一维离散 Laplace 的特征值是 \(2-2\cos\frac{k\pi}{n+1}=4\sin^2\frac{k\pi}{2(n+1)}\gt 0\)。</p>
+</div>
+
+<h3 id="s12">1.2 Krylov 子空间：为什么精确解在 $K_n$ 里 <span class="tag">板书 1</span></h3>
+<p>板书定义：</p>
+\[K(A,r,k)=\operatorname{span}\{r,Ar,\dots,A^{k-1}r\}.\]
+<p>接着写 \(A^*=p(A)\)、\(A^{-1}b=p(A)b\in K(A,b,n)\)，然后<strong>把后半句划掉</strong>，旁边补了一句「在 $K(A,b,n)$ 中对 $A^{-1}b$ 有好的多项式」。这句被划掉的话其实是对的，条件要说清：</p>
+<div class="box key">
+<p class="label">Cayley–Hamilton 给出的精确终止</p>
+<p>设 \(A\) 非奇异，特征多项式 \(\det(tI-A)=t^n+c_{n-1}t^{n-1}+\cdots+c_0\)，\(c_0\neq0\)。由 Cayley–Hamilton，</p>
+\[A^n+c_{n-1}A^{n-1}+\cdots+c_1A+c_0I=0\]
+<p>两边右乘 \(A^{-1}b\) 并除以 \(c_0\)：</p>
+\[A^{-1}b=-\frac{1}{c_0}\left(A^{n-1}+c_{n-1}A^{n-2}+\cdots+c_1I\right)b.\]
+<p>右边是 \(b,Ab,\dots,A^{n-1}b\) 的线性组合，所以 \(x_*=A^{-1}b\in K(A,b,n)\)。<strong>这正是 GMRES 至多 n 步终止的理由</strong>；板书划掉的写法大概是嫌「对任意 A」说得太满——A 奇异时解可能根本不存在。</p>
+</div>
+<p>再把迭代写成 Krylov 形式：</p>
+\[r=b-Ax,\qquad x=x_0+A^{-1}r=x_0+p(A)r,\qquad x_k=x_0+\Delta x_k,\qquad \Delta x_k\in K(A,r,k).\]
+<p>「找一个次数 $\le k-1$ 的多项式逼近 $A^{-1}$」从此变成主线索。板书写下的下一句就是 <strong>How to choose P_k(?)</strong>。</p>
+
+<h3 id="s13">1.3 分裂迭代、阻尼修正与收缩因子 <span class="tag">板书 1</span></h3>
+<p>标着「12.1」的左半张复习了分裂迭代：</p>
+\[A=M-N,\qquad Mx_{k+1}=b+Nx_k,\qquad \rho(M^{-1}N)\lt 1.\]
+<p>误差 \(e_k=x_k-x_*\) 满足 \(e_{k+1}=M^{-1}Ne_k\)，谱半径判据保证 \(e_k\to0\)。右半张把「精确修正」和「阻尼修正」并排放：</p>
+\[x_{k+1}=x_k+A^{-1}r_k,\qquad \widehat x_{k+1}=x_k+(I+\sigma A)^{-1}(b-Ax_k),\]
+\[B_\sigma=I-(I+\sigma A)^{-1}A.\]
+<p>于是相邻两次迭代之差按 \(B_\sigma\) 收缩：</p>
+\[\|\widehat x_{k+1}-\widehat x_k\|\le \|B_\sigma\|\;\|\widehat x_k-\widehat x_{k-1}\|,\qquad \|B_\sigma\|\lt 1.\]
+<p>板书右端下标写得潦草；这里按标准误差递推读。<strong>直观</strong>：\((I+\sigma A)^{-1}\) 对高频分量（大 $\lambda$）压得更狠，所以它天然像一个平滑器——和多重网格「先磨掉高频」是同一件事。</p>
+
+<hr>
+
+<h2 id="p2">第二部分 · GMRES：把大问题压成小最小二乘</h2>
+<div class="box warn">
+<p class="label">本部分来源表</p>
+<table>
+<tr><th>小节</th><th>来源</th><th>说明</th></tr>
+<tr><td><a href="#s21">2.1</a> 极小残差条件</td><td><span class="tag">板书 2</span></td><td>四条等价/相关写法逐字抄录</td></tr>
+<tr><td><a href="#s22">2.2</a> Arnoldi 分解</td><td><span class="tag">板书 2</span></td><td>板书 H 的下标写法不统一，正文按标准 (k+1)×k 记号</td></tr>
+<tr><td><a href="#s23">2.3</a> 残差 → 最小二乘</td><td><span class="tag">板书 2</span></td><td>酉不变性那一步板书写得跳，正文补全</td></tr>
+<tr><td><a href="#s24">2.4</a> Givens 旋转</td><td><span class="tag">板书 2</span></td><td>板书把 Givens 写成「Given」，年份写 1996；正文按 1986（Saad–Schultz）</td></tr>
+<tr><td><a href="#s25">2.5</a> 循环置换反例</td><td><span class="tag">板书 3</span></td><td>矩阵字迹潦草；按残差行 <code>[0; I_k; 0]</code> 反推出是循环移位</td></tr>
+<tr><td><a href="#s26">2.6</a> Restarting / 预条件</td><td><span class="tag">板书 3</span></td><td>只写了关键词，解释是我补的</td></tr>
+</table>
+</div>
+
+<h3 id="s21">2.1 极小残差条件的四种写法 <span class="tag">板书 2</span></h3>
+<p>板书最上面四行，前两行是「想要什么」，后两行是「等价的正交条件」：</p>
+\[-\|x_k-x_*\|=\min,\qquad -\|r_k\|=\min\quad\mathrm{GMRES},\]
+\[-x_k-x_*\perp K(A,r_0,k),\qquad -r_k\perp K(A,r_0,k).\]
+<p>严格说，GMRES 只保证后两条里的第一条按 \(AK\) 度量成立：令 \(x_k=x_0+z,\ z\in K(A,r_0,k)\)，则最优性条件是</p>
+\[(b-Ax_k)^*A\,v=0\quad\forall v\in K(A,r_0,k),\]
+<p>也就是<strong>残差与 Krylov 空间在 A 加权内积下正交</strong>。板书把两个正交条件并列写，当 A 非 Hermite 时要按这个加权版本读。</p>
+<p>用正交基 \(Q_k\) 写出 \(K(A,r_0,k)=\operatorname{span}(Q_k)\)，目标变成</p>
+\[\|r_k\|_2=\min,\qquad \min_{y_k}\|b-Ax_0-AQ_ky_k\|_2=\min_{y_k}\|r_0-AQ_ky_k\|_2.\]
+
+<h3 id="s22">2.2 Arnoldi 分解与 Hessenberg 矩阵 <span class="tag">板书 2</span></h3>
+<p>板书把 Arnoldi 的展开式及答案矩阵写成：</p>
+\[A\,[q_1,q_2,\dots,q_{k+1}]=[q_1,q_2,\dots,q_{k+1},q_{k+2}]\,\underline H_{k+1},\]
+<p>并在 \(\underline H\) 下面标注 <em>Hessenberg</em>；矩阵形式写为</p>
+\[AQ_k=Q_{k+1}\underline H_k,\qquad \underline H_k\in\mathbb C^{(k+1)\times k}\ \text{上 Hessenberg}.\]
+<p>板书这里下标 \(k\) 与 \(k+1\) 混用（矩阵形式那行还画了个 <code>k×(k−1)</code> 的小括号），属于手写赶速度的记号漂移。<strong>要记住的只有一件事</strong>：多出来的一列 \(q_{k+1}\) 携带「本次正交化没装下的那一维」，对应 Hessenberg 的次对角元 \(h_{k+1,k}\)。</p>
+<p>为什么必须是 Hessenberg：由 Arnoldi 的构造，\(Aq_j\in\operatorname{span}\{q_1,\dots,q_{j+1}\}\)，所以 \(Aq_j\) 对 \(q_i\)（\(i\gt j+1\)）的投影为零，\(H\) 在主对角线以下第二行起全是 0。</p>
+
+<h3 id="s23">2.3 残差最小化 → (k+1)×k 最小二乘 <span class="tag">板书 2</span></h3>
+<p>板书的链式等式：</p>
+\[\|r_0-AQ_ky_k\|_2=\|r_0-Q_{k+1}\underline H_ky_k\|_2.\]
+<p>把 \(Q=[Q_{k+1},\,Q_\perp]\) 补成酉阵，并用 \(r_0=q_1\|r_0\|_2\)，则</p>
+\[Q^*r_0=\begin{bmatrix}\|r_0\|_2\\0\end{bmatrix}=\|r_0\|_2e_1,\qquad Q^*Q_{k+1}=\begin{bmatrix}I_k\\0\end{bmatrix}.\]
+<p>左乘酉阵不改变 2-范数，所以板书下一步</p>
+\[\|Q^*(r_0-Q_{k+1}\underline H_ky_k)\|_2
+ =\Big\|\|r_0\|_2e_1-\begin{bmatrix}\underline H_k\\0\end{bmatrix}y_k\Big\|_2
+ =\|\|r_0\|_2e_1-\underline H_ky_k\|_2.\]
+<p>最后一步把底部长度为 \(n-k-1\) 的零块扔掉了——它不贡献范数。<strong>这一步是 GMRES 的全部魔法</strong>：在 \(\mathbb C^n\) 里 minimization 变成在 \(\mathbb C^{k+1}\) 里解一个小最小二乘，代价从 \(O(n^3)\) 降到 \(O(k^2n)\)。</p>
+
+<figure>
+<svg viewBox="0 0 680 210" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>GMRES 三步流水线</title>
+<desc>从残差 r0 出发，Arnoldi 生成正交基 Q 和上 Hessenberg 矩阵 H，再把大残差最小化化为小型最小二乘，用 Givens 旋转求出解与残差估计。</desc>
+<defs><marker id="arwGMRES" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker></defs>
+<rect x="12" y="56" width="128" height="66" rx="10" fill="var(--accent-bg)" stroke="var(--accent)"/>
+<text x="76" y="80" text-anchor="middle" font-size="14" fill="var(--ink)">残差 r₀</text>
+<text x="76" y="102" text-anchor="middle" font-size="12" fill="var(--ink2)">x₀ 已知</text>
+<line x1="142" y1="89" x2="192" y2="89" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwGMRES)"/>
+<rect x="196" y="50" width="150" height="78" rx="10" fill="var(--bg2)" stroke="var(--line)"/>
+<text x="271" y="76" text-anchor="middle" font-size="14" fill="var(--ink)">Arnoldi</text>
+<text x="271" y="98" text-anchor="middle" font-size="12" fill="var(--ink2)">A Qₖ = Qₖ₊₁ Hₖ</text>
+<text x="271" y="116" text-anchor="middle" font-size="11" fill="var(--ink3)">k 次矩阵-向量乘</text>
+<line x1="348" y1="89" x2="398" y2="89" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwGMRES)"/>
+<rect x="402" y="50" width="152" height="78" rx="10" fill="var(--bg2)" stroke="var(--line)"/>
+<text x="478" y="76" text-anchor="middle" font-size="14" fill="var(--ink)">小最小二乘</text>
+<text x="478" y="98" text-anchor="middle" font-size="12" fill="var(--ink2)">min ‖βe₁ − H y‖</text>
+<text x="478" y="116" text-anchor="middle" font-size="11" fill="var(--ink3)">β = ‖r₀‖₂</text>
+<line x1="556" y1="89" x2="606" y2="89" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwGMRES)"/>
+<text x="626" y="85" text-anchor="middle" font-size="12" fill="var(--ink)">Givens</text>
+<text x="626" y="103" text-anchor="middle" font-size="12" fill="var(--ink)">xₖ</text>
+<text x="340" y="170" text-anchor="middle" font-size="12.5" fill="var(--ink2)">每多一步只多一列正交基；n 步内精确终止（A 非奇异）</text>
+</svg>
+<figcaption>图 1 · GMRES 的三步。板书 2 写的就是这条流水线。</figcaption>
+</figure>
+
+<h3 id="s24">2.4 Givens 旋转与 $\eta$ 判停 <span class="tag">板书 2</span></h3>
+<p>板书把 \(\underline H_k\) 经过 Givens（写作「Given」）旋转成上三角：</p>
+\[Q_R\underline H_k=\begin{bmatrix}R_k\\0\end{bmatrix},\qquad Q_R(\|r_0\|_2e_1)=\begin{bmatrix}g_k\\ \eta_k\end{bmatrix}.\]
+<p>于是最小二乘的解由 \(R_ky_k=g_k\) 回代给出，而最小残差<strong>不用算 \(x_k\) 就知道</strong>：</p>
+\[\min_{y_k}\|\|r_0\|_2e_1-\underline H_ky_k\|_2=|\eta_k|.\]
+<p>板书最后的图示就是带一圈 <code>×</code> 的 <code>(k+1)×k</code> Hessenberg 加一个 <code>0</code> 行，右端向量是 $[g;\xi]$。逐年核对：Saad 与 Schultz 的 GMRES 论文是 <strong>1986</strong>，板书写 1996，属笔误。</p>
+
+<h3 id="s25">2.5 GMRES 收敛性未知：循环置换反例 <span class="tag">板书 3</span></h3>
+<p>板书顶部写「GMRES 收敛性未知」，给了一个 3×3 的循环移位阵、\(b=r_0=e_1\)、\(x_0=0\)，并写</p>
+\[K(A,r_0,k)=\operatorname{span}\begin{bmatrix}I_k\\0\end{bmatrix},\qquad
+\|r_0-AQ_ky_k\|_2=\Big\|\begin{bmatrix}\delta\\0\\0\end{bmatrix}
+-\begin{bmatrix}0\\I_k\\0\end{bmatrix}y_k\Big\|_2=1.\]
+<p>矩阵本身写得潦草，但<strong>残差这一行把答案定死了</strong>：\(AQ_ky_k\) 的第一个分量恒为 0，所以无论 \(y_k\) 怎么选，残差第一个分量始终是 \(\delta\)（正规化后 \(\delta=1\)）。取一般的 n，令</p>
+\[A=\begin{bmatrix}
+0&0&\cdots&0&1\\
+1&0&\cdots&0&0\\
+0&1&\cdots&0&0\\
+\vdots&&\ddots&\vdots&\vdots\\
+0&0&\cdots&1&0
+\end{bmatrix},\qquad b=e_1,\qquad x_0=0.\]
+<p>这是把 \(e_j\mapsto e_{j+1}\)、\(e_n\mapsto e_1\) 的循环置换。前 \(k\lt n\) 步：</p>
+\[A^j b=e_{j+1}\ (j\le n-1),\qquad K(A,r_0,k)=\operatorname{span}\{e_1,\dots,e_k\},\]
+\[AQ_ky_k=(0,y_1,\dots,y_k,0,\dots,0)^{\mathsf T}.\]
+<p>于是残差的第一分量恒为 1，\(\|r_k\|_2\ge 1\)；取 \(y_k=0\) 就达到 1，所以 \(\|r_k\|_2=1\) <strong>一直停滞到第 n−1 步</strong>，第 n 步取 \(y=e_n\) 才一步变成 0。</p>
+<div class="box key">
+<p class="label">这个反例在说什么</p>
+<p>不是「GMRES 不收敛」——非奇异时 1.2 节的 Cayley–Hamilton 保证 n 步精确终止。它说的是：<strong>残差范数作为 k 的函数没有单调下降的通用速率界</strong>。非正规矩阵（这里是置换阵，特征值全在单位圆上但离正规很远）上，Krylov 空间可以整整 n−1 步都没「看见」解所在的那个方向。</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 680 200" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>循环移位上的 Krylov 停滞</title>
+<desc>循环移位矩阵把 e1 逐步送到 e2、e3、e4，前 k 步的 Krylov 子空间只覆盖前 k 个坐标，残差第一分量始终为 1。</desc>
+<defs><marker id="arwStag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker></defs>
+<text x="40" y="72" font-size="14" fill="var(--ink)">r₀</text>
+<text x="150" y="72" font-size="14" fill="var(--ink)">A r₀</text>
+<text x="268" y="72" font-size="14" fill="var(--ink)">A²r₀</text>
+<text x="390" y="72" font-size="14" fill="var(--ink)">A³r₀</text>
+<text x="520" y="72" font-size="14" fill="var(--ink)">…</text>
+<line x1="66" y1="66" x2="140" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwStag)"/>
+<line x1="200" y1="66" x2="258" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwStag)"/>
+<line x1="318" y1="66" x2="380" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwStag)"/>
+<line x1="442" y1="66" x2="505" y2="66" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#arwStag)"/>
+<rect x="40" y="96" width="52" height="36" rx="5" fill="var(--warn-bg)" stroke="var(--warn)"/>
+<text x="66" y="120" text-anchor="middle" font-size="14" fill="var(--ink)">1</text>
+<rect x="100" y="96" width="52" height="36" rx="5" fill="var(--bg2)" stroke="var(--line)"/>
+<text x="126" y="120" text-anchor="middle" font-size="14" fill="var(--ink)">0</text>
+<rect x="160" y="96" width="52" height="36" rx="5" fill="var(--bg2)" stroke="var(--line)"/>
+<text x="186" y="120" text-anchor="middle" font-size="14" fill="var(--ink)">0</text>
+<rect x="220" y="96" width="52" height="36" rx="5" fill="var(--bg2)" stroke="var(--line)"/>
+<text x="246" y="120" text-anchor="middle" font-size="14" fill="var(--ink)">0</text>
+<text x="66" y="164" text-anchor="middle" font-size="12" fill="var(--warn)">永远留下的 1</text>
+<text x="400" y="164" text-anchor="middle" font-size="12.5" fill="var(--ink2)">前 k 步只点亮前 k 个分量</text>
+</svg>
+<figcaption>图 2 · 板书 3 的反例：解在 eₙ 方向，Krylov 空间要走到第 n 步才碰得到它。</figcaption>
+</figure>
+
+<h3 id="s26">2.6 Restarting 与预条件 <span class="tag">板书 3</span></h3>
+<p>板书只写了两个关键词 <em>restarting</em> / <em>preconditioning</em>，下面是 \(M^{-1}v\)、\(v\to Av\)、\(v\to M^{-1}v\)，以及左右两种预条件：</p>
+\[\text{左：}\quad (M^{-1}A)x=M^{-1}b,\qquad
+\text{右：}\quad (AM^{-1})(Mx)=b.\]
+<p>为什么必须 restart：第 k 步要存 k 个正交基向量，内存 \(O(nk)\)，k 大了吃不消。GMRES(m) 每做 m 步就拿当前的 \(x_m\) 当新初值重新跑，代价是丢掉之前的 Krylov 信息，<strong>可能永远 stagnate</strong>——上面那个反例就是 restart 后的噩梦场景。</p>
+<p>左预条件改变的是<strong>实际最小化的残差</strong>（变成 \(\|M^{-1}(b-Ax)\|\)），右预条件保留原残差但把解变成 \(y=Mx\)。板书最后一行「一直从 $x_0$ 到 $x_{10}$，为省空间，从 $x_{10}$ 开始重新 GMRES」说的就是 restart。</p>
+
+<hr>
+
+<h2 id="p3">第三部分 · 最速下降法：从梯度到能量</h2>
+<div class="box warn">
+<p class="label">本部分来源表</p>
+<table>
+<tr><th>小节</th><th>来源</th><th>说明</th></tr>
+<tr><td><a href="#s31">3.1</a> SPD 能量函数</td><td><span class="tag">板书 3</span></td><td>板书右半张逐行写了 L(x) 与梯度</td></tr>
+<tr><td><a href="#s32">3.2</a> 步长公式</td><td><span class="tag">板书 3、4</span></td><td>分子分母与符号都来自板书；中间代入那一步是我补的</td></tr>
+<tr><td><a href="#s33">3.3</a> SD 循环与下降量</td><td><span class="tag">板书 4</span></td><td>下降量公式板书有，为什么是这个值要展开</td></tr>
+</table>
+</div>
+
+<h3 id="s31">3.1 从 $\min\|b-Ax\|_2$ 到 SPD 能量函数 <span class="tag">板书 3</span></h3>
+<p>板书先圈出 \(\min_x\|b-Ax\|_2\)，写「这个和上面关联是…〔空〕」，然后转到右边：</p>
+\[A=A^*\succ0,\qquad x_*=A^{-1}b\ \text{精确解},\]
+\[L(x)=x^*Ax-2\operatorname{Re}(b^*x),\qquad \frac{\partial L}{\partial x}=2(Ax-b).\]
+<p>把配方做完才看出 \(L\) 是什么：</p>
+\[x^*Ax-2\operatorname{Re}(b^*x)=(x-x_*)^*A(x-x_*)-x_*^*Ax_*=\|x-x_*\|_A^2-\|x_*\|_A^2.\]
+<p>板书这里写的是</p>
+\[\nabla L(x)=(x-x_*)^*A(x-x_*)-x_*^*Ax_*=-(x-x_*)^*r,\]
+<p>最后那个等号验证一下：\(r=b-Ax=A(x_*-x)=-Ae\)，所以 \(-(x-x_*)^*r=e^*Ae=\|e\|_A^2\)。对，是标量版的方向导数，不是列向量。</p>
+<p>板书左边先写了一般情形的残差平方：</p>
+\[\widetilde L(x)=(b-Ax)^*(b-Ax)=b^*b-2\operatorname{Re}(b^*Ax)-x^*A^*Ax,\]
+\[\frac{\partial\widetilde L}{\partial x}=2A^*(Ax-b).\]
+<p>当 \(A=A^*\) 时梯度方向是 \(-2A^*(Ax-b)=-2A(b-Ax)\)，板书下一行写</p>
+\[\min_x L(x)=\|x-x_*\|_A^2,\qquad \text{Goal: }\min L(x),\]
+\[L(x_0+t\Delta x)=L(x_0)+t\Big(\frac{\partial L}{\partial x}\Big)^*\Delta x+O(\|\Delta x\|^2).\]
+<p>由此得到「沿负梯度方向下降」：取 \(\Delta x=-\partial L/\partial x\)，一阶项变成 \(-\|\partial L/\partial x\|^2\le0\)。板书写作 \(\Delta x=-\frac{\partial L}{\partial x}\)「选负梯度方向下降」。</p>
+<p>接着把一步写成关于步长 \(r_k\) 的二次函数（板书用 \(r_k\) 当步长参数，<strong>和后面残差 \(r_k=b-Ax_k\) 撞车</strong>，见 <a href="#s52">附录 B</a>）：</p>
+\[L(x_k+r_k d_k)=(x_k-x_*+r_kd_k)^*A(x_k-x_*+r_kd_k)
+ =e_k^*Ae_k+2r_k\operatorname{Re}(e_k^*Ad_k)+r_k^2d_k^*Ad_k.\]
+<p>板书在末尾注明「关于 k 的二次函数」——其实是<strong>关于步长参数的二次函数</strong>。</p>
+
+<h3 id="s32">3.2 精确线搜索步长是怎么算出来的 <span class="tag">板书 3、4</span></h3>
+<p>板书第 4 张最上面一行：</p>
+\[\alpha_k=-\frac{\operatorname{Re}(r_k^*Ae_k)}{r_k^*Ar_k}=\frac{r_k^*r_k}{r_k^*Ar_k}.\]
+<p>第二个等号不是显然的，中间一步是：</p>
+\[r_k=b-Ax_k=A(x_*-x_k)=-Ae_k\quad\Longrightarrow\quad
+r_k^*Ae_k=-e_k^*A^2e_k=-\|Ae_k\|_2^2=-\|r_k\|_2^2.\]
+<p>代入就得到分子 \(r_k^*r_k\)。分母 \(r_k^*Ar_k\) 在 \(A\succ0\) 时必然为正，所以步长良定义。</p>
+<p>为什么这个 $\alpha$ 是最优的：沿方向 \(r_k\) 走 $\alpha$ 的能量是</p>
+\[\phi(\alpha)=L(x_k+\alpha r_k)=L(x_k)-2\alpha\|r_k\|_2^2+\alpha^2 r_k^*Ar_k.\]
+<p>这是开口向上的二次函数，顶点在 \(\phi'(\alpha)=-2\|r_k\|^2+2\alpha r_k^*Ar_k=0\)，即上面的 \(\alpha_k\)。</p>
+
+<h3 id="s33">3.3 SD 循环、残差多项式与能量下降量 <span class="tag">板书 4</span></h3>
+<p>板书写的 loop：</p>
+<pre>r_k = b − A x_k
+r_{k+1} = b − A x_{k+1}
+r_{k+1} − r_k = −A(x_{k+1} − x_k) = −A r_k α_k
+x_{k+1} = x_k + r_k α_k
+d_k = −∇L / ‖∇L‖   (负梯度单位方向)</pre>
+<p>板书旁边一句「$\alpha_{k+1}$ 只改变下降的快慢，不改变方向」指的是：方向固定为当前负梯度，步长只控制走多远。</p>
+<p>能量下降量，板书分两行写：</p>
+\[L(x_{k+1})=L(x_k)-2r_k^*r_k\,\alpha_k+r_k^*Ar_k\,\alpha_k^2
+ =L(x_k)-\frac{(r_k^*r_k)^2}{r_k^*Ar_k}.\]
+<p>代入 \(\alpha_k\) 验算：\(-2\alpha_k\|r_k\|^2+\alpha_k^2(r_k^*Ar_k)=-2\frac{\|r_k\|^4}{r_k^*Ar_k}+\frac{\|r_k\|^4}{r_k^*Ar_k}=-\frac{\|r_k\|^4}{r_k^*Ar_k}\)。下降量为正，除非 \(r_k=0\)。</p>
+<p>残差的递推给出多项式表示：</p>
+\[r_{k+1}=(I-\alpha_kA)r_k,\qquad r_k=p_k(A)r_0,\qquad p_k(t)=\prod_{j=0}^{k-1}(1-\alpha_j t),\quad p_k(0)=1.\]
+<p>板书右栏写的是每步因子 \(q_k(A)=I-\alpha_kA\)，并标了 \(\deg q_k=1,\ q_k(0)=1\)。</p>
+
+<hr>
+
+<h2 id="p4">第四部分 · 老师卡住的那一步：收敛性证明收口</h2>
+<div class="box warn">
+<p class="label">本部分来源表（最重要的一张）</p>
+<table>
+<tr><th>小节</th><th>来源</th><th>说明</th></tr>
+<tr><td><a href="#s41">4.1</a> 能量 = $A^{-1/2}r$ 的范数</td><td><span class="tag">板书 4</span></td><td>谱分解与 \(\|q(A)u\|^2\le\|q\|_\infty^2\|u\|^2\) 都写了</td></tr>
+<tr><td><a href="#s42">4.2</a> 一次多项式的极小极大</td><td>我补的</td><td>板书 5 画了该图像，但没有证明 max|q| 的最小值</td></tr>
+<tr><td><a href="#s43">4.3</a> L 的因子是 γ²</td><td>我补的</td><td><strong>板书最后一行写 $\gamma$，少一个平方</strong>；这里是完整收口</td></tr>
+<tr><td><a href="#s44">4.4</a> Kantorovich 路线</td><td>我补的</td><td>独立验证同一个界，不依赖极小极大引理</td></tr>
+<tr><td><a href="#s45">4.5</a> Chebyshev 全局界</td><td>我补的</td><td>教材标准做法；板书只写了 p_k(A) 的次数，没走到 Chebyshev</td></tr>
+<tr><td><a href="#s46">4.6</a> 板书最后一行</td><td><span class="tag">板书 5</span></td><td>逐字引用 + 解释怎么处理</td></tr>
+</table>
+</div>
+
+<h3 id="s41">4.1 把能量写成 $A^{-1/2}$ 作用后的范数 <span class="tag">板书 4</span></h3>
+<p>板书这几行是整个证明的骨架：</p>
+\[L(x_k)=(x_k-x_*)^*A(x_k-x_*)=r_k^*A^{-1}r_k,\qquad A=Q\operatorname{diag}(\lambda_1,\dots,\lambda_n)Q^*,\]
+\[L(x_{k+1})=r_{k+1}^*A^{-1}r_{k+1}=r_k^*A^{-1}\big(q_k(A)\big)^*r_k,\qquad f(A)=Q\operatorname{diag}\big(f(\lambda_1),\dots,f(\lambda_n)\big)Q^*.\]
+<p>把中间那步补全：\(q_k(A)=I-\alpha_kA\) 是 Hermite 阵的多项式，与 \(A^{-1/2}\) 交换，所以令</p>
+\[u:=A^{-1/2}r_k,\qquad \|u\|_2^2=r_k^*A^{-1}r_k=L(x_k),\]
+\[L(x_{k+1})=\|A^{-1/2}r_{k+1}\|_2^2=\|A^{-1/2}q_k(A)r_k\|_2^2=\|q_k(A)u\|_2^2.\]
+<p>再用谱分解展开，就是板书第 5 张顶部的两行：</p>
+\[\|q_k(A)u\|_2^2=\sum_{i=1}^n q_k(\lambda_i)^2u_i^2
+ \le\Big(\max_{\lambda\in[\lambda_1,\lambda_n]}|q_k(\lambda)|\Big)^2\|u\|_2^2
+ =\|q_k\|_\infty^2\,L(x_k).\]
+<p><strong>每个不等号的来源</strong>：第一行是酉阵保范数（\(Q^*Q=I\)）；第二行是把每个 \(q_k(\lambda_i)^2\) 换成区间最大值；最后一行是 \(\|u\|^2=L(x_k)\)。板书这里写的 \(\|q(\omega)\|_\infty=\max_{\lambda_1\le\omega\le\lambda_n}|q(\omega)|\)，同一件事。</p>
+
+<h3 id="s42">4.2 一次多项式为什么足够：极小极大引理</h3>
+<p>板书走到这里画了一张图：纵轴从 0 到 1，一条直线从 \((0,1)\) 往下穿过横轴，上下各标了一个 \(\xi\)。这就是 \(q(t)=1-\alpha t\) 的<strong>等振荡</strong>图像：让两端 \(\lambda_1,\lambda_n\) 处的误差大小相等、符号相反。</p>
+<div class="box key">
+<p class="label">引理</p>
+<p>对 \(0\lt\lambda_1\le\lambda_n\)，</p>
+\[\min_{\alpha\in\mathbb R}\ \max_{t\in[\lambda_1,\lambda_n]}|1-\alpha t|
+ =\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1},\qquad
+ \alpha_*=\frac{2}{\lambda_1+\lambda_n}.\]
+</div>
+<p><strong>证明</strong>。记 \(\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}\)，\(M(\alpha)=\max_{t\in[\lambda_1,\lambda_n]}|1-\alpha t|\)。</p>
+<p>（上界）取 \(\alpha_*=2/(\lambda_1+\lambda_n)\)。\(q_*(t)=1-\alpha_*t\) 单调递减，所以区间上的最大绝对值在端点取到：</p>
+\[q_*(\lambda_1)=1-\frac{2\lambda_1}{\lambda_1+\lambda_n}=\gamma,\qquad
+q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
+<p>于是 \(M(\alpha_*)=\gamma\)。</p>
+<p>（下界）对任意 \(\alpha\)，由 \(|1-\alpha\lambda_1|\le M(\alpha)\) 得 \(\alpha\lambda_1\ge 1-M(\alpha)\)，即 \(\alpha\ge (1-M)/\lambda_1\)；又由两端点之差的估计</p>
+\[2M(\alpha)\ge |1-\alpha\lambda_1|+|1-\alpha\lambda_n|\ge \alpha(\lambda_n-\lambda_1).\]
+<p>两式合并（把第二个式子里的 $\alpha$ 用第一个式子的下界代入）：</p>
+\[2M\ge \frac{1-M}{\lambda_1}(\lambda_n-\lambda_1)
+ \Longrightarrow M(2\lambda_1+\lambda_n-\lambda_1)\ge \lambda_n-\lambda_1
+ \Longrightarrow M\ge\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}=\gamma.\]
+<p>上下界相等，\(\alpha_*\) 就是极小极大解。<strong>注意</strong>：证明里只用了「仿射函数最大绝对值在端点」，没用任何「显然」。</p>
+
+<figure>
+<svg viewBox="0 0 680 250" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>板书 5 的等振荡直线</title>
+<desc>一次多项式 q(t)=1-2t/(lambda1+lambda_n) 从 t=0 处的 1 线性下降，在 lambda1 处取值 gamma，在 lambda_n 处取值负 gamma，两个端点绝对值相等。</desc>
+<defs><marker id="arwMinimax" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker></defs>
+<line x1="70" y1="202" x2="630" y2="202" stroke="var(--ink3)" stroke-width="1.4" marker-end="url(#arwMinimax)"/>
+<line x1="70" y1="202" x2="70" y2="28" stroke="var(--ink3)" stroke-width="1.4" marker-end="url(#arwMinimax)"/>
+<text x="52" y="22" font-size="13" fill="var(--ink2)">q(t)</text>
+<text x="636" y="206" font-size="13" fill="var(--ink2)">t</text>
+<line x1="70" y1="48" x2="560" y2="265" stroke="var(--accent)" stroke-width="2.2"/>
+<circle cx="70" cy="48" r="4" fill="var(--accent)"/>
+<text x="82" y="46" font-size="13" fill="var(--accent)">q(0)=1</text>
+<line x1="196" y1="48" x2="196" y2="202" stroke="var(--line)" stroke-dasharray="4 4"/>
+<line x1="470" y1="48" x2="470" y2="202" stroke="var(--line)" stroke-dasharray="4 4"/>
+<circle cx="196" cy="104" r="4" fill="var(--warn)"/>
+<circle cx="470" cy="225" r="4" fill="var(--warn)"/>
+<line x1="202" y1="104" x2="264" y2="104" stroke="var(--warn)" stroke-dasharray="3 3"/>
+<line x1="202" y1="202" x2="264" y2="202" stroke="var(--warn)" stroke-dasharray="3 3"/>
+<text x="270" y="126" font-size="12.5" fill="var(--warn)">+γ</text>
+<text x="196" y="222" text-anchor="middle" font-size="12.5" fill="var(--ink2)">λ₁</text>
+<text x="470" y="192" text-anchor="middle" font-size="12.5" fill="var(--ink2)">λₙ</text>
+<text x="480" y="240" font-size="12.5" fill="var(--warn)">−γ</text>
+<text x="330" y="32" text-anchor="middle" font-size="13" fill="var(--ink2)">等振荡：端点误差大小相等、符号相反</text>
+</svg>
+<figcaption>图 3 · 复刻板书 5 中间那张图：$q_*(t)=1-\alpha_*t$ 在 $\lambda_1$、$\lambda_n$ 两端取到 $\pm\gamma$。</figcaption>
+</figure>
+
+<h3 id="s43">4.3 结论：L 的因子是 $\gamma^2$，不是 $\gamma$</h3>
+<p>把 4.1 和 4.2 接起来。精确线搜索的 \(\alpha_k\) 是<strong>对当前 \(r_k\) 的最优步长</strong>，所以对任何固定步长（特别是 \(\alpha_*\)）都不会更差：</p>
+\[L(x_{k+1})=\min_{\alpha\in\mathbb R}L(x_k+\alpha r_k)\le L(x_k+\alpha_* r_k)=\|(I-\alpha_*A)e_k\|_A^2.\]
+<p>这里令 $u=A^{1/2}e_k=-A^{-1/2}r_k$（与 4.1 的 $u$ 只差一个负号，不影响范数），于是</p>
+\[\|(I-\alpha_*A)e_k\|_A^2=\|(I-\alpha_*A)u\|_2^2.\]
+<p>再套 4.1 的谱展开与 4.2 的极小极大：</p>
+\[\|(I-\alpha_*A)u\|_2^2
+ \le\max_{t\in[\lambda_1,\lambda_n]}|1-\alpha_*t|^2\,\|u\|_2^2
+ =\gamma^2L(x_k).\]
+<p>于是</p>
+\[\boxed{\;L(x_{k+1})\le \gamma^2 L(x_k),\qquad
+\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}=\frac{\kappa-1}{\kappa+1},\quad \kappa=\frac{\lambda_n}{\lambda_1}\;}\]
+<p>迭代 k 次：</p>
+\[L(x_k)\le\gamma^{2k}L(x_0),\qquad \|x_k-x_*\|_A\le\gamma^k\|x_0-x_*\|_A.\]
+<div class="box warn">
+<p class="label">这里就是老师卡住的地方</p>
+<p>板书 5 最终写的是 \(L(x_{k+1})\le\gamma L(x_k)\)、\(\gamma=(\kappa-1)/(\kappa+1)\)。<strong>这个 $\gamma$ 是能量范数 \(\|\cdot\|_A\) 的收缩因子，不是能量 \(L=\|\cdot\|_A^2\) 的收缩因子。</strong>板书自己上一行写的是 \(\|q(A)u\|^2\le\|q\|_\infty^2\|u\|^2\)——上确界带了平方，传到 L 上就必须是 $\gamma^2$。想写 \(L(x_{k+1})\le\gamma L(x_k)\) 而 $\gamma$ 不带平方，只有把 \(L\) 改成 \(\|\cdot\|_A\) 才成立。</p>
+<p>另一个可能的混淆来源：\(\gamma=(\kappa-1)/(\kappa+1)\) 正是<strong>共轭梯度法</strong>每步的能量范数因子。SD 因为每步只走当前负梯度方向、不管过去，速率要平方一次。</p>
+</div>
+<p>这个界是紧的：取 \(A=\operatorname{diag}(\lambda_1,\lambda_n)\) 且初始误差在两端特征方向上的能量权重适当时，一步就能取等号。<strong>所以不要试图把 $\gamma^2$ 改进成 $\gamma$</strong>——SD 就是比 CG 慢一个平方。</p>
+
+<h3 id="s44">4.4 另一条路：Kantorovich 不等式验证同一个界</h3>
+<p>不依赖极小极大引理，直接从 3.3 的下降量出发展开也能得到 $\gamma^2$。这部分是我补的独立核对。</p>
+<p>由 3.3：</p>
+\[L(x_{k+1})=L(x_k)-\frac{(r_k^*r_k)^2}{r_k^*Ar_k}.\]
+<p>令 \(e_k=x_k-x_*\)，\(r_k=-Ae_k\)，则</p>
+\[r_k^*r_k=e_k^*A^2e_k,\qquad r_k^*Ar_k=e_k^*A^3e_k,\qquad L(x_k)=e_k^*Ae_k.\]
+<p><strong>Kantorovich 不等式</strong>：对 \(A=A^*\succ0,\ \lambda(A)\subset[\lambda_1,\lambda_n]\)，任意向量 \(y\)，</p>
+\[\frac{(y^*Ay)^2}{(y^*A^2y)(y^*y)}\ \ge\ \frac{4\lambda_1\lambda_n}{(\lambda_1+\lambda_n)^2}.\]
+<p>证明：对每个特征值 \(\lambda_i\)，\((\lambda_i-\lambda_1)(\lambda_n-\lambda_i)\ge0\) 展开得</p>
+\[\lambda_i^2+\lambda_1\lambda_n\le(\lambda_1+\lambda_n)\lambda_i.\]
+<p>乘 \((Q^*y)_i^2\) 求和：</p>
+\[y^*A^2y\le(\lambda_1+\lambda_n)y^*Ay-\lambda_1\lambda_n\,y^*y.\]
+<p>记 \(a=y^*Ay,\ b=y^*y\)，\(s=a/b\in[\lambda_1,\lambda_n]\)，则</p>
+\[\frac{a^2}{(y^*A^2y)b}\ge \frac{s^2}{(\lambda_1+\lambda_n)s-\lambda_1\lambda_n}=:f(s).\]
+<p>求导：\(f'(s)=\dfrac{s\big[(\lambda_1+\lambda_n)s-2\lambda_1\lambda_n\big]}{\big[(\lambda_1+\lambda_n)s-\lambda_1\lambda_n\big]^2}\)，驻点 \(s_0=\dfrac{2\lambda_1\lambda_n}{\lambda_1+\lambda_n}\in[\lambda_1,\lambda_n]\)。两端 \(f(\lambda_1)=f(\lambda_n)=1\)，驻点处</p>
+\[f(s_0)=\frac{4\lambda_1\lambda_n}{(\lambda_1+\lambda_n)^2},\]
+<p>所以这就是最小值。取 \(y=A^{1/2}e_k\)，则 \(y^*Ay=e_k^*A^2e_k=\|r_k\|^2\)、\(y^*A^2y=e_k^*A^3e_k=r_k^*Ar_k\)、\(y^*y=L(x_k)\)，得到</p>
+\[\frac{(r_k^*r_k)^2}{(r_k^*Ar_k)L(x_k)}\ge\frac{4\lambda_1\lambda_n}{(\lambda_1+\lambda_n)^2}=\frac{4\kappa}{(1+\kappa)^2}.\]
+<p>代回下降量：</p>
+\[L(x_{k+1})\le\left(1-\frac{4\kappa}{(1+\kappa)^2}\right)L(x_k)
+ =\left(\frac{\kappa-1}{\kappa+1}\right)^2L(x_k)=\gamma^2L(x_k).\]
+<p>两条路线殊途同归。<strong>Kantorovich 路线的好处</strong>：直接用每步的精确下降量，不需要「换成固定步长 $\alpha_*$ 只会更差」这个比较；<strong>极小极大路线的好处</strong>：直接接上 4.5 的 Chebyshev 高次推广。</p>
+
+<h3 id="s45">4.5 第三条路：Chebyshev 高次多项式的全局界</h3>
+<p>4.2 只用了 1 次多项式。板书 4 写过 \(r_k=p_k(A)r_0\)、\(\deg p_k=k\)、\(p_k(0)=1\)，那么可以把「在 $[\lambda_1,\lambda_n]$ 上离 0 最远的、满足 $p(0)=1$ 的 $k$ 次多项式」整个换掉。标准答案是一阶 Chebyshev 多项式：</p>
+\[p_k^{\mathrm{Cheb}}(t)=\frac{T_k\!\left(\dfrac{2t-\lambda_1-\lambda_n}{\lambda_n-\lambda_1}\right)}
+ {T_k\!\left(-\dfrac{\lambda_1+\lambda_n}{\lambda_n-\lambda_1}\right)},\qquad T_k(\cos\theta)=\cos(k\theta).\]
+<p>在区间内分子的自变量落在 \([-1,1]\)，所以 \(|T_k|\le1\)；分母的自变量是 \(-1/\gamma\le-1\)，绝对值大于 1：</p>
+\[\max_{t\in[\lambda_1,\lambda_n]}|p_k^{\mathrm{Cheb}}(t)|
+ \le \frac{1}{|T_k(1/\gamma)|}\le 2\gamma^k,\qquad \gamma=\frac{\kappa-1}{\kappa+1}.\]
+<p>第二个不等号来自 \(T_k(z)=\cosh(k\,\operatorname{arccosh} z)\ge\frac12 e^{k\operatorname{arccosh}z}\) 以及 \(\operatorname{arccosh}(1/\gamma)\ge\ln(1/\gamma)\)。于是</p>
+\[L(x_k)=\|p_k(A)e_0\|_A^2\le 4\gamma^{2k}L(x_0).\]
+<p>和 4.3 的 \(\gamma^{2k}\) 比，多了一个常数 4，<strong>渐近速率一样，但前几步的界更松</strong>。板书没走到这一步，这段纯属教材补充，复习时不要写成课堂内容。</p>
+
+<h3 id="s46">4.6 板书最后一行怎么处理 <span class="tag">板书 5</span></h3>
+<p>板书逐字原文（底部）：</p>
+<pre>L(x_{k+1}) ≤ γ L(x_k)      γ = (λ_n − λ_1)/(λ_n + λ_1) = (κ − 1)/(κ + 1)</pre>
+<p>它上面一行的逐字原文是：</p>
+<pre>‖q(A)·u‖² = Σ (q(λ^i))² u_i² ≤ ‖q(ω)‖_∞² · ‖u‖²</pre>
+<p>把两行并排看，矛盾立刻显出来：上面已经对上确界<strong>平方</strong>了，下面却没平方就传给了 L。老师大概率是写 $\gamma$ 时记成了 CG 的能量范数速率，卡在「怎么把 $\gamma$ 塞进 $L$ 的不等式」——因为塞不进去。</p>
+<div class="box ok">
+<p class="label">结论一句话</p>
+<p>把最后一行改成 \(L(x_{k+1})\le\gamma^2L(x_k)\)、或者把左端改成 \(\|x_{k+1}-x_*\|_A\le\gamma\|x_k-x_*\|_A\)，证明就通了。<strong>本篇第 <a href="#s43">4.3</a> 节给了完整收口，<a href="#s44">4.4</a> 节给了独立验证。</strong></p>
+</div>
+
+<hr>
+
+<h2 id="p5">附录</h2>
+
+<h3 id="s51">A · 五张板书逐张对照</h3>
+<table>
+<tr><th>板书</th><th>逐字原文（要点）</th><th>对应小节</th></tr>
+<tr><td>1（上）</td><td>multigrid method；−u″=f；−(u_{i+1}+u_{i−1}−2u_i)/h²=f_i；[[2,−1],[−1,2]]；2+2cos(2kπ/(n+1))=4sin²(kπ/(n+1))&gt;0；「先粗网格，半直值，然后 splitting 出多级平差；把粗网格的解作为 pre conditioner」</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>1（中）</td><td>Krylov subspace：K(A,r,k)=span{r,Ar,…,A^{k−1}r}；A*=p(A)；A⁻¹b=p(A)b∈K(A,b,n)〔划掉〕；r=b−Ax；x=x₀+A⁻¹r=x₀+p(A)r；x_k=x₀+Δx_k；Δx_k∈K(A,r,k)</td><td><a href="#s12">1.2</a></td></tr>
+<tr><td>1（下）</td><td>12.1；A=M−N；Mx_{k+1}=b+Nx_k；ρ(M⁻¹N)&lt;1；r_k=b−Ax_k；x_{k+1}=x_k+A⁻¹r_k；x̂_{k+1}=x_k+(I+σA)⁻¹(b−Ax_k)；B_σ=I−(I+σA)⁻¹A；‖B_σ‖&lt;1 ⇒ …；「现在要算法是：A⁻¹=p(A)=P_k(A)」；「How to choose P_k(?)?」</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>2</td><td>四条 GMRES 条件；Arnoldi：A[q₁,…,q_{k+1}]=[q₁,…]H_{k+1}、Hessenberg、AQ_k=Q_{k+1}H_{k+1}；Q=[Q_{k+1},Q⊥]、Q*r₀=e₁‖r₀‖；残差四行等式链；GMRES (Generalized minimal residual) 1996；Givens 旋转后的小最小二乘；「一直从 $x_0$ 到 $x_{10}$，为省空间，从 $x_{10}$ 开始重新 GMRES」</td><td><a href="#s21">2.1</a>–<a href="#s26">2.6</a></td></tr>
+<tr><td>3</td><td>「GMRES 收敛性未知」；A=循环移位、b=r₀=e₁、x₀=0；K(A,r₀,k)=span([I_k;0])；‖r₀−AQ_ky_k‖=‖[δ;0;0]−[0;I_k;0]y_k‖=1；restarting / preconditioning；M⁻¹v；(M⁻¹A)x=M⁻¹b；(AM⁻¹)(Mx)=b；「共轭梯度法，最速下降法」；min‖b−Ax‖；L(x)=x*Ax−2Re(b*x)；∂L/∂x=2(Ax−b)；∇L(x)=−(x−x*)*r；L(x₀+tΔx) 展开；L(x_k+r_kd_k) 展开</td><td><a href="#s25">2.5</a>–<a href="#s33">3.3</a></td></tr>
+<tr><td>4</td><td>α_k=−Re(r_k*Ae_k)/(r_k*Ar_k)=r_k*r_k/(r_k*Ar_k)；Steepest descent loop；r_{k+1}−r_k=−A(x_{k+1}−x_k)；「SD 的收敛性」；x_k∈x₀+K(A,r₀,k)；L(x_{k+1})=L(x_k)−(r_k*r_k)²/(r_k*Ar_k)；r_k=p_k(A)r₀；P_k(M)=∏(1−α_jM)；L(x_k)=r_k*A⁻¹r_k；A=Qdiag(λ)Q*；‖q(A)u‖²≤‖q‖∞²‖u‖²</td><td><a href="#s32">3.2</a>–<a href="#s43">4.3</a></td></tr>
+<tr><td>5</td><td>‖q(ω)‖∞=max_{λ₁≤ω≤λₙ}|q(ω)|；等振荡直线图（±ξ）；L(x_{k+1})≤γL(x_k)，γ=(λₙ−λ₁)/(λₙ+λ₁)=(κ−1)/(κ+1)</td><td><a href="#s42">4.2</a>–<a href="#s46">4.6</a></td></tr>
+</table>
+
+<h3 id="s52">B · 符号对照表</h3>
+<table>
+<tr><th>符号</th><th>含义</th><th>首次出现</th></tr>
+<tr><td>\(M,N\)</td><td>分裂 \(A=M-N\) 中的矩阵；\(M^{-1}N\) 是迭代矩阵</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>\(B_\sigma\)</td><td>阻尼修正的误差传播阵 \(I-(I+\sigma A)^{-1}A\)</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>\(Q_k,\underline H_k\)</td><td>Arnoldi 的正交基与 (k+1)×k 上 Hessenberg 矩阵</td><td><a href="#s22">2.2</a></td></tr>
+<tr><td>\(Q_R\)</td><td>Givens 旋转的酉阵（与 Arnoldi 的 Q 不是同一个）</td><td><a href="#s24">2.4</a></td></tr>
+<tr><td>\(r_k\)</td><td><strong>残差</strong> \(b-Ax_k\)</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>\(r_k\)（板书 3 局部）</td><td><strong>步长参数</strong>，在 \(L(x_k+r_kd_k)\) 里用；本文正文改写为 α 以免撞车</td><td><a href="#s31">3.1</a></td></tr>
+<tr><td>\(e_k\)</td><td>误差 \(x_k-x_*\)</td><td><a href="#s32">3.2</a></td></tr>
+<tr><td>\(p_k,q_k\)</td><td>残差多项式 \(p_k(t)=\prod(1-\alpha_jt)\)；单步因子 \(q_k(t)=1-\alpha_kt\)</td><td><a href="#s33">3.3</a></td></tr>
+<tr><td>\(u\)</td><td>谱展开用的向量 \(A^{-1/2}r_k\)（4.3 节比较时改用 \(A^{1/2}e_k\)，同一类量）</td><td><a href="#s41">4.1</a></td></tr>
+<tr><td>\(\gamma,\kappa\)</td><td>\(\gamma=(\lambda_n-\lambda_1)/(\lambda_n+\lambda_1)=(\kappa-1)/(\kappa+1)\)，\(\kappa=\lambda_n/\lambda_1\)</td><td><a href="#s42">4.2</a></td></tr>
+<tr><td>\(\xi\)</td><td>板书 5 图上标的量，就是 γ（手写 ξ 与 γ 混用）</td><td><a href="#s42">4.2</a></td></tr>
+</table>
+
+<h3 id="s53">C · 本篇补了什么、没讲什么</h3>
+<p><strong>补的</strong>：① <a href="#s12">1.2</a> Cayley–Hamilton 完整写出的精确终止理由；② <a href="#s25">2.5</a> 循环置换反例从矩阵到「第一分量恒为 1」的解释；③ <a href="#s32">3.2</a> 步长分子的代入验算；④ <a href="#s42">4.2</a> 极小极大引理的上下界证明；⑤ <a href="#s43">4.3</a> 老师卡住的收敛性收口与「γ 要平方」的结论；⑥ <a href="#s44">4.4</a> Kantorovich 独立验证；⑦ <a href="#s45">4.5</a> Chebyshev 全局界。</p>
+<p><strong>没讲</strong>：共轭梯度法（板书 3 只提了名字）、GMRES 的完整收敛定理、限制与插值算子的构造（都是 11.17 那块多重网格遗留）。这些以后讲到了再补，不要当成本课内容。</p>
+<p><strong>板书存疑两处</strong>：1.1 的三角恒等式加号（已确认笔误，与 11.17 笔记记录一致）；2.4 的 GMRES 年份 1996（应为 1986）。另外板书 1 中「半直值」字迹难辨，按原样抄录。</p>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script>
+(function(){function boot(){
+  if(typeof renderMathInElement!=='function')return;
+  renderMathInElement(document.body,{delimiters:[
+    {left:'$$',right:'$$',display:true},
+    {left:'\\[',right:'\\]',display:true},
+    {left:'\\(',right:'\\)',display:false},
+    {left:'$',right:'$',display:false}
+  ],throwOnError:false,errorColor:'#c0392b'});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
+</script>
+</body></html>
