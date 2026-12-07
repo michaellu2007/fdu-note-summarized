@@ -106,9 +106,9 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
   <ol><li><a href="#s41">4.1 把能量写成 $A^{-1/2}$ 作用后的范数</a> <span class="tag">板书 4</span></li>
   <li><a href="#s42">4.2 一次多项式为什么足够：极小极大引理</a></li>
   <li><a href="#s43">4.3 结论：L 的因子是 $\gamma^2$，不是 $\gamma$</a></li>
-  <li><a href="#s44">4.4 另一条路：Kantorovich 不等式验证同一个界</a></li>
-  <li><a href="#s45">4.5 第三条路：Chebyshev 高次多项式的全局界</a></li>
-  <li><a href="#s46">4.6 板书最后一行怎么处理</a></li></ol>
+  <li><a href="#s44">4.4 板书最后一行怎么处理</a></li>
+  <li><a href="#s45">4.5 另一条路：Kantorovich 不等式验证同一个界</a></li>
+  <li><a href="#s46">4.6 第三条路：Chebyshev 高次多项式的全局界</a></li></ol>
 </li>
 <li><a href="#p5">附录</a>
   <ol><li><a href="#s51">A · 五张板书逐张对照</a></li>
@@ -311,34 +311,38 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <p>接着把一步写成关于步长 \(r_k\) 的二次函数（板书用 \(r_k\) 当步长参数，<strong>和后面残差 \(r_k=b-Ax_k\) 撞车</strong>，见 <a href="#s52">附录 B</a>）：</p>
 \[L(x_k+r_k d_k)=(x_k-x_*+r_kd_k)^*A(x_k-x_*+r_kd_k)
  =e_k^*Ae_k+2r_k\operatorname{Re}(e_k^*Ad_k)+r_k^2d_k^*Ad_k.\]
+<div class="box warn">
+<p class="label">板书自己的符号撞车</p>
+<p>这一行里的 $r_k$ 是<strong>步长参数</strong>（紧跟 $d_k$）；前面 $r_k=b-Ax_k$ 是<strong>残差</strong>。同一字母两种身份，复习时按位置读：写进 $x_k+r_kd_k$ 的是步长，单独出现的是残差。</p>
+</div>
 <p>板书在末尾注明「关于 k 的二次函数」——其实是<strong>关于步长参数的二次函数</strong>。</p>
 
 <h3 id="s32">3.2 精确线搜索步长是怎么算出来的 <span class="tag">板书 3、4</span></h3>
 <p>板书第 4 张最上面一行：</p>
-\[\alpha_k=-\frac{\operatorname{Re}(r_k^*Ae_k)}{r_k^*Ar_k}=\frac{r_k^*r_k}{r_k^*Ar_k}.\]
+\[\partial_k=-\frac{\operatorname{Re}(r_k^*Ae_k)}{r_k^*Ar_k}=\frac{r_k^*r_k}{r_k^*Ar_k}.\]
 <p>第二个等号不是显然的，中间一步是：</p>
 \[r_k=b-Ax_k=A(x_*-x_k)=-Ae_k\quad\Longrightarrow\quad
 r_k^*Ae_k=-e_k^*A^2e_k=-\|Ae_k\|_2^2=-\|r_k\|_2^2.\]
 <p>代入就得到分子 \(r_k^*r_k\)。分母 \(r_k^*Ar_k\) 在 \(A\succ0\) 时必然为正，所以步长良定义。</p>
-<p>为什么这个 $\alpha$ 是最优的：沿方向 \(r_k\) 走 $\alpha$ 的能量是</p>
-\[\phi(\alpha)=L(x_k+\alpha r_k)=L(x_k)-2\alpha\|r_k\|_2^2+\alpha^2 r_k^*Ar_k.\]
-<p>这是开口向上的二次函数，顶点在 \(\phi'(\alpha)=-2\|r_k\|^2+2\alpha r_k^*Ar_k=0\)，即上面的 \(\alpha_k\)。</p>
+<p>为什么这个 $\partial$ 是最优的：沿方向 \(r_k\) 走 $\partial$ 的能量是</p>
+\[\phi(\partial)=L(x_k+\partial r_k)=L(x_k)-2\partial\|r_k\|_2^2+\partial^2 r_k^*Ar_k.\]
+<p>这是开口向上的二次函数，顶点在 \(\phi'(\partial)=-2\|r_k\|^2+2\partial r_k^*Ar_k=0\)，即上面的 \(\partial_k\)。</p>
 
 <h3 id="s33">3.3 SD 循环、残差多项式与能量下降量 <span class="tag">板书 4</span></h3>
 <p>板书写的 loop：</p>
 <pre>r_k = b − A x_k
 r_{k+1} = b − A x_{k+1}
-r_{k+1} − r_k = −A(x_{k+1} − x_k) = −A r_k α_k
-x_{k+1} = x_k + r_k α_k
+r_{k+1} − r_k = −A(x_{k+1} − x_k) = −A r_k ∂_k
+x_{k+1} = x_k + r_k ∂_k
 d_k = −∇L / ‖∇L‖   (负梯度单位方向)</pre>
-<p>板书旁边一句「$\alpha_{k+1}$ 只改变下降的快慢，不改变方向」指的是：方向固定为当前负梯度，步长只控制走多远。</p>
+<p>板书旁边一句「$\partial_{k+1}$ 只改变下降的快慢，不改变方向」指的是：方向固定为当前负梯度，步长只控制走多远。</p>
 <p>能量下降量，板书分两行写：</p>
-\[L(x_{k+1})=L(x_k)-2r_k^*r_k\,\alpha_k+r_k^*Ar_k\,\alpha_k^2
+\[L(x_{k+1})=L(x_k)-2r_k^*r_k\,\partial_k+r_k^*Ar_k\,\partial_k^2
  =L(x_k)-\frac{(r_k^*r_k)^2}{r_k^*Ar_k}.\]
-<p>代入 \(\alpha_k\) 验算：\(-2\alpha_k\|r_k\|^2+\alpha_k^2(r_k^*Ar_k)=-2\frac{\|r_k\|^4}{r_k^*Ar_k}+\frac{\|r_k\|^4}{r_k^*Ar_k}=-\frac{\|r_k\|^4}{r_k^*Ar_k}\)。下降量为正，除非 \(r_k=0\)。</p>
+<p>代入 \(\partial_k\) 验算：\(-2\partial_k\|r_k\|^2+\partial_k^2(r_k^*Ar_k)=-2\frac{\|r_k\|^4}{r_k^*Ar_k}+\frac{\|r_k\|^4}{r_k^*Ar_k}=-\frac{\|r_k\|^4}{r_k^*Ar_k}\)。下降量为正，除非 \(r_k=0\)。</p>
 <p>残差的递推给出多项式表示：</p>
-\[r_{k+1}=(I-\alpha_kA)r_k,\qquad r_k=p_k(A)r_0,\qquad p_k(t)=\prod_{j=0}^{k-1}(1-\alpha_j t),\quad p_k(0)=1.\]
-<p>板书右栏写的是每步因子 \(q_k(A)=I-\alpha_kA\)，并标了 \(\deg q_k=1,\ q_k(0)=1\)。</p>
+\[r_{k+1}=(I-\partial_kA)r_k,\qquad r_k=p_k(A)r_0,\qquad p_k(M)=\prod_{j=0}^{k-1}(1-\partial_j M),\quad p_k(0)=1.\]
+<p>板书右栏写的是每步因子 \(q_k(A)=I-\partial_kA\)，并标了 \(\deg q_k=1,\ q_k(0)=1\)。</p>
 
 <hr>
 
@@ -350,9 +354,9 @@ d_k = −∇L / ‖∇L‖   (负梯度单位方向)</pre>
 <tr><td><a href="#s41">4.1</a> 能量 = $A^{-1/2}r$ 的范数</td><td><span class="tag">板书 4</span></td><td>谱分解与 \(\|q(A)u\|^2\le\|q\|_\infty^2\|u\|^2\) 都写了</td></tr>
 <tr><td><a href="#s42">4.2</a> 一次多项式的极小极大</td><td>我补的</td><td>板书 5 画了该图像，但没有证明 max|q| 的最小值</td></tr>
 <tr><td><a href="#s43">4.3</a> L 的因子是 γ²</td><td>我补的</td><td><strong>板书最后一行写 $\gamma$，少一个平方</strong>；这里是完整收口</td></tr>
-<tr><td><a href="#s44">4.4</a> Kantorovich 路线</td><td>我补的</td><td>独立验证同一个界，不依赖极小极大引理</td></tr>
-<tr><td><a href="#s45">4.5</a> Chebyshev 全局界</td><td>我补的</td><td>教材标准做法；板书只写了 p_k(A) 的次数，没走到 Chebyshev</td></tr>
-<tr><td><a href="#s46">4.6</a> 板书最后一行</td><td><span class="tag">板书 5</span></td><td>逐字引用 + 解释怎么处理</td></tr>
+<tr><td><a href="#s44">4.4</a> 板书最后一行</td><td><span class="tag">板书 5</span></td><td>逐字引用 + 解释怎么处理</td></tr>
+<tr><td><a href="#s45">4.5</a> Kantorovich 路线</td><td>我补的</td><td>独立验证同一个界，不依赖极小极大引理</td></tr>
+<tr><td><a href="#s46">4.6</a> Chebyshev 全局界</td><td>我补的</td><td>教材标准做法；板书只写了 p_k(A) 的次数，没走到 Chebyshev</td></tr>
 </table>
 </div>
 
@@ -360,7 +364,7 @@ d_k = −∇L / ‖∇L‖   (负梯度单位方向)</pre>
 <p>板书这几行是整个证明的骨架：</p>
 \[L(x_k)=(x_k-x_*)^*A(x_k-x_*)=r_k^*A^{-1}r_k,\qquad A=Q\operatorname{diag}(\lambda_1,\dots,\lambda_n)Q^*,\]
 \[L(x_{k+1})=r_{k+1}^*A^{-1}r_{k+1}=r_k^*A^{-1}\big(q_k(A)\big)^2r_k,\qquad f(A)=Q\operatorname{diag}\big(f(\lambda_1),\dots,f(\lambda_n)\big)Q^*.\]
-<p>把中间那步补全：\(q_k(A)=I-\alpha_kA\) 是 Hermite 阵的多项式，与 \(A^{-1/2}\) 交换，所以令</p>
+<p>把中间那步补全：\(q_k(A)=I-\partial_kA\) 是 Hermite 阵的多项式，与 \(A^{-1/2}\) 交换，所以令</p>
 \[u:=A^{-1/2}r_k,\qquad \|u\|_2^2=r_k^*A^{-1}r_k=L(x_k),\]
 \[L(x_{k+1})=\|A^{-1/2}r_{k+1}\|_2^2=\|A^{-1/2}q_k(A)r_k\|_2^2=\|q_k(A)u\|_2^2.\]
 <p>再用谱分解展开，就是板书第 5 张顶部的两行：</p>
@@ -370,36 +374,36 @@ d_k = −∇L / ‖∇L‖   (负梯度单位方向)</pre>
 <p><strong>每个不等号的来源</strong>：第一行是酉阵保范数（\(Q^*Q=I\)）；第二行是把每个 \(q_k(\lambda_i)^2\) 换成区间最大值；最后一行是 \(\|u\|^2=L(x_k)\)。板书这里写的 \(\|q(\omega)\|_\infty=\max_{\lambda_1\le\omega\le\lambda_n}|q(\omega)|\)，同一件事。</p>
 
 <h3 id="s42">4.2 一次多项式为什么足够：极小极大引理</h3>
-<p>板书走到这里画了一张图：纵轴从 0 到 1，一条直线从 \((0,1)\) 往下穿过横轴，上下各标了一个 \(\xi\)。这就是 \(q(t)=1-\alpha t\) 的<strong>等振荡</strong>图像：让两端 \(\lambda_1,\lambda_n\) 处的误差大小相等、符号相反。</p>
+<p>板书走到这里画了一张图：纵轴从 0 到 1，一条直线从 \((0,1)\) 往下穿过横轴，上下各标了一个 \(\xi\)。这就是 \(q(\omega)=1-\partial\omega\) 的<strong>等振荡</strong>图像：让两端 \(\lambda_1,\lambda_n\) 处的误差大小相等、符号相反。</p>
 <div class="box key">
 <p class="label">引理</p>
 <p>对 \(0\lt\lambda_1\le\lambda_n\)，</p>
-\[\min_{\alpha\in\mathbb R}\ \max_{t\in[\lambda_1,\lambda_n]}|1-\alpha t|
+\[\min_{\partial\in\mathbb R}\ \max_{\omega\in[\lambda_1,\lambda_n]}|1-\partial\omega|
  =\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1},\qquad
- \alpha_*=\frac{2}{\lambda_1+\lambda_n}.\]
+ \partial_*=\frac{2}{\lambda_1+\lambda_n}.\]
 </div>
-<p><strong>证明</strong>。记 \(\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}\)，\(M(\alpha)=\max_{t\in[\lambda_1,\lambda_n]}|1-\alpha t|\)。</p>
-<p>（上界）取 \(\alpha_*=2/(\lambda_1+\lambda_n)\)。\(q_*(t)=1-\alpha_*t\) 单调递减，所以区间上的最大绝对值在端点取到：</p>
+<p><strong>证明</strong>。记 \(\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}\)，\(M(\partial)=\max_{\omega\in[\lambda_1,\lambda_n]}|1-\partial\omega|\)。</p>
+<p>（上界）取 \(\partial_*=2/(\lambda_1+\lambda_n)\)。\(q_*(\omega)=1-\partial_*\omega\) 单调递减，所以区间上的最大绝对值在端点取到：</p>
 \[q_*(\lambda_1)=1-\frac{2\lambda_1}{\lambda_1+\lambda_n}=\gamma,\qquad
 q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
-<p>于是 \(M(\alpha_*)=\gamma\)。</p>
-<p>（下界）对任意 \(\alpha\)，由 \(|1-\alpha\lambda_1|\le M(\alpha)\) 得 \(\alpha\lambda_1\ge 1-M(\alpha)\)，即 \(\alpha\ge (1-M)/\lambda_1\)；又由两端点之差的估计</p>
-\[2M(\alpha)\ge |1-\alpha\lambda_1|+|1-\alpha\lambda_n|\ge \alpha(\lambda_n-\lambda_1).\]
-<p>两式合并（把第二个式子里的 $\alpha$ 用第一个式子的下界代入）：</p>
+<p>于是 \(M(\partial_*)=\gamma\)。</p>
+<p>（下界）对任意 \(\partial\)，由 \(|1-\partial\lambda_1|\le M(\partial)\) 得 \(\partial\lambda_1\ge 1-M(\partial)\)，即 \(\partial\ge (1-M)/\lambda_1\)；又由两端点之差的估计</p>
+\[2M(\partial)\ge |1-\partial\lambda_1|+|1-\partial\lambda_n|\ge \partial(\lambda_n-\lambda_1).\]
+<p>两式合并（把第二个式子里的 $\partial$ 用第一个式子的下界代入）：</p>
 \[2M\ge \frac{1-M}{\lambda_1}(\lambda_n-\lambda_1)
  \Longrightarrow M(2\lambda_1+\lambda_n-\lambda_1)\ge \lambda_n-\lambda_1
  \Longrightarrow M\ge\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}=\gamma.\]
-<p>上下界相等，\(\alpha_*\) 就是极小极大解。<strong>注意</strong>：证明里只用了「仿射函数最大绝对值在端点」，没用任何「显然」。</p>
+<p>上下界相等，\(\partial_*\) 就是极小极大解。<strong>注意</strong>：证明里只用了「仿射函数最大绝对值在端点」，没用任何「显然」。</p>
 
 <figure>
 <svg viewBox="0 0 680 250" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>板书 5 的等振荡直线</title>
-<desc>一次多项式 q(t)=1-2t/(lambda1+lambda_n) 从 t=0 处的 1 线性下降，在 lambda1 处取值 gamma，在 lambda_n 处取值负 gamma，两个端点绝对值相等。</desc>
+<desc>一次多项式 q(ω)=1-2ω/(lambda1+lambda_n) 从 ω=0 处的 1 线性下降，在 lambda1 处取值 gamma，在 lambda_n 处取值负 gamma，两个端点绝对值相等。</desc>
 <defs><marker id="arwMinimax" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker></defs>
 <line x1="70" y1="202" x2="630" y2="202" stroke="var(--ink3)" stroke-width="1.4" marker-end="url(#arwMinimax)"/>
 <line x1="70" y1="202" x2="70" y2="28" stroke="var(--ink3)" stroke-width="1.4" marker-end="url(#arwMinimax)"/>
-<text x="52" y="22" font-size="13" fill="var(--ink2)">q(t)</text>
-<text x="636" y="206" font-size="13" fill="var(--ink2)">t</text>
+<text x="52" y="22" font-size="13" fill="var(--ink2)">q(ω)</text>
+<text x="636" y="206" font-size="13" fill="var(--ink2)">ω</text>
 <line x1="70" y1="48" x2="560" y2="265" stroke="var(--accent)" stroke-width="2.2"/>
 <circle cx="70" cy="48" r="4" fill="var(--accent)"/>
 <text x="82" y="46" font-size="13" fill="var(--accent)">q(0)=1</text>
@@ -415,17 +419,17 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 <text x="480" y="240" font-size="12.5" fill="var(--warn)">−γ</text>
 <text x="330" y="32" text-anchor="middle" font-size="13" fill="var(--ink2)">等振荡：端点误差大小相等、符号相反</text>
 </svg>
-<figcaption>图 3 · 复刻板书 5 中间那张图：$q_*(t)=1-\alpha_*t$ 在 $\lambda_1$、$\lambda_n$ 两端取到 $\pm\gamma$。</figcaption>
+<figcaption>图 3 · 复刻板书 5 中间那张图：$q_*(\omega)=1-\partial_*\omega$ 在 $\lambda_1$、$\lambda_n$ 两端取到 $\pm\gamma$。</figcaption>
 </figure>
 
 <h3 id="s43">4.3 结论：L 的因子是 $\gamma^2$，不是 $\gamma$</h3>
-<p>把 4.1 和 4.2 接起来。精确线搜索的 \(\alpha_k\) 是<strong>对当前 \(r_k\) 的最优步长</strong>，所以对任何固定步长（特别是 \(\alpha_*\)）都不会更差：</p>
-\[L(x_{k+1})=\min_{\alpha\in\mathbb R}L(x_k+\alpha r_k)\le L(x_k+\alpha_* r_k)=\|(I-\alpha_*A)e_k\|_A^2.\]
+<p>把 4.1 和 4.2 接起来。精确线搜索的 \(\partial_k\) 是<strong>对当前 \(r_k\) 的最优步长</strong>，所以对任何固定步长（特别是 \(\partial_*\)）都不会更差：</p>
+\[L(x_{k+1})=\min_{\partial\in\mathbb R}L(x_k+\partial r_k)\le L(x_k+\partial_* r_k)=\|(I-\partial_*A)e_k\|_A^2.\]
 <p>这里令 $u=A^{1/2}e_k=-A^{-1/2}r_k$（与 4.1 的 $u$ 只差一个负号，不影响范数），于是</p>
-\[\|(I-\alpha_*A)e_k\|_A^2=\|(I-\alpha_*A)u\|_2^2.\]
+\[\|(I-\partial_*A)e_k\|_A^2=\|(I-\partial_*A)u\|_2^2.\]
 <p>再套 4.1 的谱展开与 4.2 的极小极大：</p>
-\[\|(I-\alpha_*A)u\|_2^2
- \le\max_{t\in[\lambda_1,\lambda_n]}|1-\alpha_*t|^2\,\|u\|_2^2
+\[\|(I-\partial_*A)u\|_2^2
+ \le\max_{\omega\in[\lambda_1,\lambda_n]}|1-\partial_*\omega|^2\,\|u\|_2^2
  =\gamma^2L(x_k).\]
 <p>于是</p>
 \[\boxed{\;L(x_{k+1})\le \gamma^2 L(x_k),\qquad
@@ -439,7 +443,18 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 </div>
 <p>这个界是紧的：取 \(A=\operatorname{diag}(\lambda_1,\lambda_n)\) 且初始误差在两端特征方向上的能量权重适当时，一步就能取等号。<strong>所以不要试图把 $\gamma^2$ 改进成 $\gamma$</strong>——SD 就是比 CG 慢一个平方。</p>
 
-<h3 id="s44">4.4 另一条路：Kantorovich 不等式验证同一个界</h3>
+<h3 id="s44">4.4 板书最后一行怎么处理 <span class="tag">板书 5</span></h3>
+<p>板书逐字原文（底部）：</p>
+<pre>L(x_{k+1}) ≤ γ L(x_k)      γ = (λ_n − λ_1)/(λ_n + λ_1) = (κ − 1)/(κ + 1)</pre>
+<p>它上面一行的逐字原文是：</p>
+<pre>‖q(A)·u‖² = Σ (q(λ^i))² u_i² ≤ ‖q(ω)‖_∞² · ‖u‖²</pre>
+<p>把两行并排看，矛盾立刻显出来：上面已经对上确界<strong>平方</strong>了，下面却没平方就传给了 L。老师大概率是写 $\gamma$ 时记成了 CG 的能量范数速率，卡在「怎么把 $\gamma$ 塞进 $L$ 的不等式」——因为塞不进去。</p>
+<div class="box ok">
+<p class="label">结论一句话</p>
+<p>把最后一行改成 \(L(x_{k+1})\le\gamma^2L(x_k)\)、或者把左端改成 \(\|x_{k+1}-x_*\|_A\le\gamma\|x_k-x_*\|_A\)，证明就通了。<strong>本篇第 <a href="#s43">4.3</a> 节给了完整收口，<a href="#s45">4.5</a> 节给了独立验证。</strong></p>
+</div>
+
+<h3 id="s45">4.5 另一条路：Kantorovich 不等式验证同一个界</h3>
 <p>不依赖极小极大引理，直接从 3.3 的下降量出发展开也能得到 $\gamma^2$。这部分是我补的独立核对。</p>
 <p>由 3.3：</p>
 \[L(x_{k+1})=L(x_k)-\frac{(r_k^*r_k)^2}{r_k^*Ar_k}.\]
@@ -460,9 +475,9 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 <p>代回下降量：</p>
 \[L(x_{k+1})\le\left(1-\frac{4\kappa}{(1+\kappa)^2}\right)L(x_k)
  =\left(\frac{\kappa-1}{\kappa+1}\right)^2L(x_k)=\gamma^2L(x_k).\]
-<p>两条路线殊途同归。<strong>Kantorovich 路线的好处</strong>：直接用每步的精确下降量，不需要「换成固定步长 $\alpha_*$ 只会更差」这个比较；<strong>极小极大路线的好处</strong>：直接接上 4.5 的 Chebyshev 高次推广。</p>
+<p>两条路线殊途同归。<strong>Kantorovich 路线的好处</strong>：直接用每步的精确下降量，不需要「换成固定步长 $\partial_*$ 只会更差」这个比较；<strong>极小极大路线的好处</strong>：直接接上 4.6 的 Chebyshev 高次推广。</p>
 
-<h3 id="s45">4.5 第三条路：Chebyshev 高次多项式的全局界</h3>
+<h3 id="s46">4.6 第三条路：Chebyshev 高次多项式的全局界</h3>
 <p>4.2 只用了 1 次多项式。板书 4 写过 \(r_k=p_k(A)r_0\)、\(\deg p_k=k\)、\(p_k(0)=1\)，那么可以把「在 $[\lambda_1,\lambda_n]$ 上离 0 最远的、满足 $p(0)=1$ 的 $k$ 次多项式」整个换掉。标准答案是一阶 Chebyshev 多项式：</p>
 \[p_k^{\mathrm{Cheb}}(t)=\frac{T_k\!\left(\dfrac{2t-\lambda_1-\lambda_n}{\lambda_n-\lambda_1}\right)}
  {T_k\!\left(-\dfrac{\lambda_1+\lambda_n}{\lambda_n-\lambda_1}\right)},\qquad T_k(\cos\theta)=\cos(k\theta).\]
@@ -472,17 +487,6 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 <p>第二个不等号来自 \(T_k(z)=\cosh(k\,\operatorname{arccosh} z)\ge\frac12 e^{k\operatorname{arccosh}z}\) 以及 \(\operatorname{arccosh}(1/\gamma)\ge\ln(1/\gamma)\)。于是</p>
 \[L(x_k)=\|p_k(A)e_0\|_A^2\le 4\gamma^{2k}L(x_0).\]
 <p>和 4.3 的 \(\gamma^{2k}\) 比，多了一个常数 4，<strong>渐近速率一样，但前几步的界更松</strong>。板书没走到这一步，这段纯属教材补充，复习时不要写成课堂内容。</p>
-
-<h3 id="s46">4.6 板书最后一行怎么处理 <span class="tag">板书 5</span></h3>
-<p>板书逐字原文（底部）：</p>
-<pre>L(x_{k+1}) ≤ γ L(x_k)      γ = (λ_n − λ_1)/(λ_n + λ_1) = (κ − 1)/(κ + 1)</pre>
-<p>它上面一行的逐字原文是：</p>
-<pre>‖q(A)·u‖² = Σ (q(λ^i))² u_i² ≤ ‖q(ω)‖_∞² · ‖u‖²</pre>
-<p>把两行并排看，矛盾立刻显出来：上面已经对上确界<strong>平方</strong>了，下面却没平方就传给了 L。老师大概率是写 $\gamma$ 时记成了 CG 的能量范数速率，卡在「怎么把 $\gamma$ 塞进 $L$ 的不等式」——因为塞不进去。</p>
-<div class="box ok">
-<p class="label">结论一句话</p>
-<p>把最后一行改成 \(L(x_{k+1})\le\gamma^2L(x_k)\)、或者把左端改成 \(\|x_{k+1}-x_*\|_A\le\gamma\|x_k-x_*\|_A\)，证明就通了。<strong>本篇第 <a href="#s43">4.3</a> 节给了完整收口，<a href="#s44">4.4</a> 节给了独立验证。</strong></p>
-</div>
 
 <hr>
 
@@ -494,8 +498,8 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 <tr><td>1（12.1 以下）</td><td>12.1；A=M−N；Mx_{k+1}=b+Nx_k；ρ(M⁻¹N)&lt;1；r_k=b−Ax_k；x_{k+1}=x_k+A⁻¹r_k；x̂_{k+1}=x_k+(A+ΔA)⁻¹(b−Ax_k)；B_K=I−(A+ΔA)⁻¹A；‖B_K‖&lt;1 ⇒ ‖x̂_{k+1}−x̂_k‖≤‖B_K‖‖x̂_k−x̂_{k−1}‖；A⁻¹=p(A)=P_k(A)；r=b−Ax₀；x=x₀+P(A)r₀=x₀+P_k(A)r₀∈K(A,r₀,k)；「How to choose P_k(?)?」</td><td><a href="#s11">1.1</a></td></tr>
 <tr><td>2</td><td>四条 GMRES 条件；Arnoldi：A[q₁,…,q_{k+1}]=[q₁,…]H_{k+1}、Hessenberg、AQ_k=Q_{k+1}H_{k+1}；Q=[Q_{k+1},Q⊥]、Q*r₀=e₁‖r₀‖；残差四行等式链；GMRES (Generalized minimal residual) 1996；Givens 旋转后的小最小二乘；「一直从 $x_0$ 到 $x_{10}$，为省空间，从 $x_{10}$ 开始重新 GMRES」</td><td><a href="#s21">2.1</a>–<a href="#s26">2.6</a></td></tr>
 <tr><td>3</td><td>「GMRES 收敛性未知」；A=循环移位、b=r₀=e₁、x₀=0；K(A,r₀,k)=span([I_k;0])；‖r₀−AQ_ky_k‖=‖[δ;0;0]−[0;I_k;0]y_k‖=1；restarting / preconditioning；M⁻¹v；(M⁻¹A)x=M⁻¹b；(AM⁻¹)(Mx)=b；「共轭梯度法，最速下降法」；min‖b−Ax‖；L(x)=x*Ax−2Re(b*x)；∂L/∂x=2(Ax−b)；∇L(x)=−(x−x*)*r；L(x₀+tΔx) 展开；L(x_k+r_kd_k) 展开</td><td><a href="#s25">2.5</a>–<a href="#s33">3.3</a></td></tr>
-<tr><td>4</td><td>α_k=−Re(r_k*Ae_k)/(r_k*Ar_k)=r_k*r_k/(r_k*Ar_k)；Steepest descent loop；r_{k+1}−r_k=−A(x_{k+1}−x_k)；「SD 的收敛性」；x_k∈x₀+K(A,r₀,k)；L(x_{k+1})=L(x_k)−(r_k*r_k)²/(r_k*Ar_k)；r_k=p_k(A)r₀；P_k(M)=∏(1−α_jM)；L(x_k)=r_k*A⁻¹r_k；A=Qdiag(λ)Q*；‖q(A)u‖²≤‖q‖∞²‖u‖²</td><td><a href="#s32">3.2</a>–<a href="#s43">4.3</a></td></tr>
-<tr><td>5</td><td>‖q(ω)‖∞=max_{λ₁≤ω≤λₙ}|q(ω)|；等振荡直线图（±ξ）；L(x_{k+1})≤γL(x_k)，γ=(λₙ−λ₁)/(λₙ+λ₁)=(κ−1)/(κ+1)</td><td><a href="#s42">4.2</a>–<a href="#s46">4.6</a></td></tr>
+<tr><td>4</td><td>∂_k=−Re(r_k*Ae_k)/(r_k*Ar_k)=r_k*r_k/(r_k*Ar_k)；Steepest descent loop；r_{k+1}−r_k=−A(x_{k+1}−x_k)；「SD 的收敛性」；x_k∈x₀+K(A,r₀,k)；L(x_{k+1})=L(x_k)−(r_k*r_k)²/(r_k*Ar_k)；r_k=p_k(A)r₀；P_k(M)=∏(1−∂_jM)；L(x_k)=r_k*A⁻¹r_k；A=Qdiag(λ)Q*；‖q(A)u‖²≤‖q‖∞²‖u‖²</td><td><a href="#s32">3.2</a>–<a href="#s43">4.3</a></td></tr>
+<tr><td>5</td><td>‖q(ω)‖∞=max_{λ₁≤ω≤λₙ}|q(ω)|；等振荡直线图（±ξ）；L(x_{k+1})≤γL(x_k)，γ=(λₙ−λ₁)/(λₙ+λ₁)=(κ−1)/(κ+1)</td><td><a href="#s42">4.2</a>–<a href="#s44">4.4</a></td></tr>
 </table>
 
 <h3 id="s52">B · 符号对照表</h3>
@@ -506,17 +510,17 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 <tr><td>\(Q_k,H_k\)</td><td>Arnoldi 的正交基与 (k+1)×k 上 Hessenberg 矩阵</td><td><a href="#s22">2.2</a></td></tr>
 <tr><td>\(Q_R\)</td><td>Givens 旋转的酉阵（与 Arnoldi 的 Q 不是同一个）</td><td><a href="#s24">2.4</a></td></tr>
 <tr><td>\(r_k\)</td><td><strong>残差</strong> \(b-Ax_k\)</td><td><a href="#s11">1.1</a></td></tr>
-<tr><td>\(r_k\)（板书 3 局部）</td><td><strong>步长参数</strong>，在 \(L(x_k+r_kd_k)\) 里用；本文正文改写为 α 以免撞车</td><td><a href="#s31">3.1</a></td></tr>
+<tr><td>\(r_k\)（板书 3 局部）</td><td><strong>步长参数</strong>，在 \(L(x_k+r_kd_k)\) 里用；本文正文改写为 ∂ 以免撞车</td><td><a href="#s31">3.1</a></td></tr>
 <tr><td>\(e_k\)</td><td>误差 \(x_k-x_*\)</td><td><a href="#s32">3.2</a></td></tr>
-<tr><td>\(\partial_k\) / \(\alpha_k\)</td><td>板书把步长写成 \(\partial_k\)（长得像偏导符号，但不是偏导）；正文为排版统一写作 \(\alpha_k\)</td><td><a href="#s32">3.2</a></td></tr>
-<tr><td>\(p_k,q_k\)</td><td>残差多项式 \(p_k(t)=\prod(1-\alpha_jt)\)；单步因子 \(q_k(t)=1-\alpha_kt\)</td><td><a href="#s33">3.3</a></td></tr>
+<tr><td>\(\partial_k\)</td><td>步长。板书原样写成 \(\partial_k\)（长得像偏导符号，但不是偏导），正文<strong>一律沿用板书符号</strong>，不再换成别的字母</td><td><a href="#s32">3.2</a></td></tr>
+<tr><td>\(p_k,q_k\)</td><td>残差多项式 \(p_k(M)=\prod(1-\partial_jM)\)；单步因子 \(q_k(M)=1-\partial_kM\)（沿用板书字母 M）</td><td><a href="#s33">3.3</a></td></tr>
 <tr><td>\(u\)</td><td>谱展开用的向量 \(A^{-1/2}r_k\)（4.3 节比较时改用 \(A^{1/2}e_k\)，同一类量）</td><td><a href="#s41">4.1</a></td></tr>
 <tr><td>\(\gamma,\kappa\)</td><td>\(\gamma=(\lambda_n-\lambda_1)/(\lambda_n+\lambda_1)=(\kappa-1)/(\kappa+1)\)，\(\kappa=\lambda_n/\lambda_1\)</td><td><a href="#s42">4.2</a></td></tr>
 <tr><td>\(\xi\)</td><td>板书 5 图上标的量，数值上等于 γ；图里写 ξ，最后一行写 γ</td><td><a href="#s42">4.2</a></td></tr>
 </table>
 
 <h3 id="s53">C · 本篇补了什么、没讲什么</h3>
-<p><strong>补的</strong>：① <a href="#s25">2.5</a> 循环置换反例从矩阵到「第一分量恒为 1」的解释；② <a href="#s32">3.2</a> 步长分子的代入验算；③ <a href="#s42">4.2</a> 极小极大引理的上下界证明；④ <a href="#s43">4.3</a> 老师卡住的收敛性收口与「γ 要平方」的结论；⑤ <a href="#s44">4.4</a> Kantorovich 独立验证；⑥ <a href="#s45">4.5</a> Chebyshev 全局界。</p>
+<p><strong>补的</strong>：① <a href="#s25">2.5</a> 循环置换反例从矩阵到「第一分量恒为 1」的解释；② <a href="#s32">3.2</a> 步长分子的代入验算；③ <a href="#s42">4.2</a> 极小极大引理的上下界证明；④ <a href="#s43">4.3</a> 老师卡住的收敛性收口与「γ 要平方」的结论；⑤ <a href="#s45">4.5</a> Kantorovich 独立验证；⑥ <a href="#s46">4.6</a> Chebyshev 全局界。</p>
 <p><strong>没讲</strong>：共轭梯度法（板书 3 只提了名字）、GMRES 的完整收敛定理、限制与插值算子的构造（都是 11.17 那块多重网格遗留）。第一张图 12.1 以上的 Krylov / 多重网格旧板也不收。这些以后讲到了再补，不要当成本课内容。</p>
 <p><strong>板书存疑一处</strong>：2.4 的 GMRES 年份 1996（应为 1986）。第一张图 12.1 以上的旧板（含那个三角恒等式加号笔误）已按你要求整块不收；它的笔误 11.17 笔记里已经记过。</p>
 </div>
