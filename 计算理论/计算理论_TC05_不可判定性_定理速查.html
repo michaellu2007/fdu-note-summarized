@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算理论 · TC05 不可判定性 · 定理速查与自测</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-soft: #f8fafc;
+  --bg-code: #f1f5f9;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --text: #1e293b;
+  --text-soft: #475569;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --green: #059669;
+  --green-soft: #ecfdf5;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --red: #dc2626;
+  --red-soft: #fef2f2;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 4px 14px rgba(15,23,42,.05);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 15.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  justify-content: space-between;
+  padding: 12px 26px;
+  background: rgba(255,255,255,.94);
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand .dot {
+  width: 12px; height: 12px; border-radius: 50%; flex: none;
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  box-shadow: 0 0 0 4px var(--blue-soft);
+}
+.brand-title { font-weight: 700; font-size: 16px; letter-spacing: .2px; }
+.brand-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.controls input {
+  width: 260px; padding: 8px 12px; font-size: 13.5px; color: var(--text);
+  background: var(--bg-soft); border: 1px solid var(--line);
+  border-radius: 999px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.controls input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.12); background: #fff; }
+.btn {
+  font: inherit; font-size: 12.5px; font-weight: 600; color: var(--text-soft);
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  padding: 6px 12px; cursor: pointer; transition: all .15s;
+}
+.btn:hover { color: var(--blue); border-color: #bfdbfe; background: var(--blue-soft); }
+
+.layout {
+  display: grid; grid-template-columns: 290px minmax(0,1fr);
+  gap: 26px; max-width: 1400px; margin: 0 auto; padding: 0 26px 90px; align-items: start;
+}
+.sidebar {
+  position: sticky; top: 84px; max-height: calc(100vh - 110px);
+  overflow-y: auto; background: #fff; border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px 8px 18px; box-shadow: var(--shadow);
+}
+.sidebar::-webkit-scrollbar { width: 8px; }
+.sidebar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 8px; }
+.toc-title {
+  font-size: 12.5px; font-weight: 700; letter-spacing: .4px; color: var(--muted);
+  text-transform: uppercase; padding: 6px 12px 8px; border-bottom: 1px dashed var(--line); margin-bottom: 6px;
+}
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-list a {
+  display: flex; gap: 8px; align-items: baseline;
+  padding: 4px 12px; font-size: 13px; color: var(--text-soft);
+  text-decoration: none; border-left: 2px solid transparent; border-radius: 0 6px 6px 0;
+  transition: background .12s, color .12s;
+}
+.toc-list a:hover { background: var(--blue-soft); color: var(--blue); }
+.toc-list a .tid { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--blue); flex: none; font-size: 12px; }
+.toc-list .toc-group-h { padding: 12px 12px 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+
+.content { min-width: 0; }
+.hero {
+  background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--blue);
+  border-radius: var(--radius); padding: 22px 28px; margin: 22px 0 20px; box-shadow: var(--shadow);
+}
+.hero .kicker { font-size: 12.5px; font-weight: 700; letter-spacing: .5px; color: var(--blue); text-transform: uppercase; }
+.hero h1 { margin: 6px 0 8px; font-size: 27px; letter-spacing: -.3px; }
+.hero p { margin: 6px 0; color: var(--text-soft); font-size: 14px; }
+.hero .stats { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.hero .stats b { color: var(--blue); font-size: 17px; font-variant-numeric: tabular-nums; }
+
+.note {
+  background: var(--amber-soft); border: 1px solid #fde68a; border-radius: var(--radius);
+  padding: 12px 18px; margin: 0 0 20px; font-size: 14px; color: #92400e;
+}
+.note strong { color: #78350f; }
+
+h2.sec {
+  font-size: 21px; margin: 36px 0 6px; padding-bottom: 8px;
+  border-bottom: 2px solid var(--line); scroll-margin-top: 130px;
+}
+.sec-desc { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; }
+
+h3.grp {
+  font-size: 18px; color: var(--blue); margin: 28px 0 12px;
+  padding: 2px 0 2px 12px; border-left: 4px solid var(--blue); scroll-margin-top: 130px;
+}
+h3.grp small { color: var(--muted); font-weight: 400; font-size: 12.5px; margin-left: 8px; }
+
+.item {
+  background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+  margin: 0 0 10px; box-shadow: var(--shadow); overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+}
+.item:hover { border-color: var(--line-strong); }
+.item.open { border-color: #bfdbfe; box-shadow: 0 2px 6px rgba(37,99,235,.08), 0 8px 24px rgba(37,99,235,.06); }
+.item-head {
+  display: flex; gap: 14px; align-items: flex-start; padding: 14px 18px;
+  cursor: pointer; user-select: none; outline: none;
+}
+.item-head:focus-visible { box-shadow: inset 0 0 0 2px var(--blue); }
+.item-head:hover .item-title { color: var(--blue); }
+.tid {
+  flex: none; min-width: 40px; text-align: center;
+  font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  color: var(--blue); background: var(--blue-soft); border: 1px solid #dbeafe;
+  border-radius: 6px; padding: 3px 6px; margin-top: 2px;
+}
+.item.c .tid { color: var(--green); background: var(--green-soft); border-color: #a7f3d0; }
+.item-body { min-width: 0; flex: 1; }
+.item-title { font-weight: 700; font-size: 15.5px; transition: color .15s; }
+.gist { color: var(--muted); font-size: 13px; margin: 2px 0 6px; }
+.stmt { font-size: 14.5px; color: var(--text); }
+.src { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.src b { color: var(--amber); font-weight: 600; }
+.caret {
+  flex: none; color: var(--muted); font-size: 11px; font-weight: 700;
+  border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; margin-top: 2px;
+  transition: all .15s; white-space: nowrap;
+}
+.item.open .caret { color: var(--blue); border-color: #bfdbfe; background: var(--blue-soft); }
+.proof { display: none; border-top: 1px dashed var(--line); padding: 16px 20px 20px 72px; background: #fcfdff; }
+.item.open .proof { display: block; animation: fade .18s ease; }
+@keyframes fade { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; } }
+.proof h4 {
+  font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: .6px;
+  margin: 16px 0 6px; text-transform: uppercase;
+}
+.proof h4:first-child { margin-top: 0; }
+.proof p { margin: 8px 0; }
+.proof ol, .proof ul { margin: 8px 0; padding-left: 24px; }
+.proof li { margin: 5px 0; }
+.proof .box {
+  background: var(--bg-code); border: 1px solid var(--line); border-left: 3px solid var(--amber);
+  border-radius: 7px; padding: 10px 14px; margin: 10px 0; font-size: 14px;
+}
+.proof .box.red { border-left-color: var(--red); background: var(--red-soft); }
+.proof .box.green { border-left-color: var(--green); background: var(--green-soft); }
+.proof .kw { font-weight: 700; color: var(--purple); }
+.proof .eng { color: var(--text-soft); }
+.proof code {
+  font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px;
+  background: var(--bg-code); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px;
+}
+.proof a { color: var(--blue); text-decoration: none; border-bottom: 1px dotted #93c5fd; }
+.proof a:hover { border-bottom-style: solid; }
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 600; color: var(--muted);
+  background: var(--bg-soft); border: 1px solid var(--line); border-radius: 999px;
+  padding: 1px 8px; margin: 6px 4px 0 0;
+}
+.hidden { display: none !important; }
+.empty { padding: 40px; text-align: center; color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: var(--radius); }
+footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align: center; color: var(--muted); font-size: 12.5px; }
+.katex { font-size: 1.04em; }
+.katex-display { margin: .8em 0; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; max-height: none; }
+  .proof { padding-left: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="dot"></span>
+    <div>
+      <div class="brand-title">TC05 · 不可判定性 · 定理速查</div>
+      <div class="brand-sub">Chapter 5 Undecidability · 自测版：先看陈述自己想，想不出再点开证明</div>
+    </div>
+  </div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="搜关键词：Rice、对角化、空带、归约…">
+    <button class="btn" id="expandAll">全部展开</button>
+    <button class="btn" id="collapseAll">全部收起</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="toc-title">目录</div>
+    <ul class="toc-list" id="toc">
+      <li class="toc-group-h">核心定理</li>
+      <li><a href="#t01"><span class="tid">T1</span> Church–Turing 论题</a></li>
+      <li><a href="#t02"><span class="tid">T2</span> 算法与递归</a></li>
+      <li><a href="#t03"><span class="tid">T3</span> 图灵机可编码</a></li>
+      <li><a href="#t04"><span class="tid">T4</span> 通用图灵机 UTM</a></li>
+      <li><a href="#t05"><span class="tid">T5</span> 停机语言 H 不可判定</a></li>
+      <li><a href="#t06"><span class="tid">T6</span> H₁ 的补不是 r.e.</a></li>
+      <li><a href="#t07"><span class="tid">T7</span> H 是 r.e.</a></li>
+      <li><a href="#t08"><span class="tid">T8</span> r.e. 全递归 ⇔ H 递归</a></li>
+      <li><a href="#t09"><span class="tid">T9</span> r.e. 对补不封闭</a></li>
+      <li><a href="#t10"><span class="tid">T10</span> 归约的定义</a></li>
+      <li><a href="#t11"><span class="tid">T11</span> 归约传递不可判定</a></li>
+      <li><a href="#t12"><span class="tid">T12</span> 七个 TM 问题</a></li>
+      <li><a href="#t13"><span class="tid">T13</span> 空带停机 (b)</a></li>
+      <li><a href="#t14"><span class="tid">T14</span> 某输入停机 (c)</a></li>
+      <li><a href="#t15"><span class="tid">T15</span> 全输入停机 (d)</a></li>
+      <li><a href="#t16"><span class="tid">T16</span> 两机等价 (e)</a></li>
+      <li><a href="#t17"><span class="tid">T17</span> 递归 ⇔ 双边 r.e.</a></li>
+      <li><a href="#t18"><span class="tid">T18</span> r.e. ⇔ Turing 可枚举</a></li>
+      <li><a href="#t19"><span class="tid">T19</span> 递归 ⇔ 字典序枚举</a></li>
+      <li><a href="#t20"><span class="tid">T20</span> Rice 定理</a></li>
+      <li><a href="#t21"><span class="tid">T21</span> 文法成员判定</a></li>
+      <li><a href="#t22"><span class="tid">T22</span> CFG 交为空</a></li>
+      <li><a href="#t23"><span class="tid">T23</span> 铺砖问题</a></li>
+      <li class="toc-group-h">高频题目结论</li>
+      <li><a href="#c01"><span class="tid">C1</span> 对角化三连</a></li>
+      <li><a href="#c02"><span class="tid">C2</span> H 的三个身份</a></li>
+      <li><a href="#c03"><span class="tid">C3</span> ε 停机不可判定</a></li>
+      <li><a href="#c04"><span class="tid">C4</span> 存在/全体停机</a></li>
+      <li><a href="#c05"><span class="tid">C5</span> Rice 四大常见例</a></li>
+      <li><a href="#c06"><span class="tid">C6</span> 归约方向口诀</a></li>
+      <li><a href="#c07"><span class="tid">C7</span> 枚举三等价</a></li>
+      <li><a href="#c08"><span class="tid">C8</span> UTM 关键等式</a></li>
+      <li><a href="#c09"><span class="tid">C9</span> 文法/CFG 不可判定</a></li>
+    </ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <div class="kicker">自测说明</div>
+      <h1>先看一眼陈述，脑子里过一遍；想不出来再点开</h1>
+      <p>这一页把 TC05 的定理全部抽出来，<strong>默认只显示陈述</strong>。每条点一下展开完整证明；再点一下收起。所有证明都写成了能自己走通的样子，不拿「显然」糊弄。</p>
+      <p>第二部分是「题目型结论」——它们本来是作业题，但结论反复被用，所以单独抽出来。考试写证明时直接引用即可。</p>
+      <div class="stats">
+        <span><b>23</b> 条核心定理</span>
+        <span><b>9</b> 条高频结论</span>
+        <span><b>54</b> 页讲义覆盖</span>
+        <span>来源：<b>TC05.pdf</b>（板书之外的全部定理）</span>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>怎么用：</strong>顶部搜索框按关键词过滤（支持定理名、英文术语、页码）。<code>全部展开</code> 适合考前通读，<code>全部收起</code> 回到自测模式。所有公式走离线 KaTeX，断网可用。
+    </div>
+
+    <h2 class="sec" id="sec-theorems">一、核心定理清单</h2>
+    <p class="sec-desc">按讲义小节顺序排列。每条的来源页码写在右下角；<code>Pxx</code> 指 TC05.pdf 的文件页序。</p>
+
+    <!-- ============ 5.1 ============ -->
+    <h3 class="grp" id="grp-51">5.1 Church–Turing Thesis <small>关于「什么可计算」的论题</small></h3>
+
+    <article class="item" id="t01" data-tags="church turing 论题 可计算 递归函数 godel 5.1 p2 p3 p4">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T1</span>
+        <div class="item-body">
+          <div class="item-title">Church–Turing 论题</div>
+          <div class="gist">人话：直觉里「能算出来的」，恰好就是图灵机能算的。这是个赌注，不是能证的定理。</div>
+          <div class="stmt">直觉的「可计算」函数 $=$ 由图灵机计算的函数。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-51">§5.1</a> · P2–P4</div>
+        </div>
+        <span class="caret">▾ 点开看说明</span>
+      </div>
+      <div class="proof">
+        <h4>为什么信它</h4>
+        <p>人们造了很多看起来毫不相干的计算模型：机械装置、Post 系统、文法、Gödel 的递归函数……结果它们定义的函数集是同一个。图灵机只是其中一种方便的表述。</p>
+        <p>Gödel 的 <span class="kw">递归函数</span>从三个基本函数出发：零函数、恒等函数、后继函数；只允许三种造法：复合（composition）、递归（recursion）、极小化（minimalizable）。得到的函数和图灵机可计算的函数一样多。</p>
+        <div class="box red"><strong>注意：</strong>讲义专门强调，Church–Turing <span class="kw">thesis 不是 theorem</span>。它不能被证明，但可以在某一天被反驳。不要写成「定理」。</div>
+      </div>
+    </article>
+
+    <article class="item" id="t02" data-tags="算法 递归 可判定 decidable 5.1 p5">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T2</span>
+        <div class="item-body">
+          <div class="item-title">算法、递归与可判定</div>
+          <div class="gist">人话：「算法」比「程序」强——它还保证停下来。所以算法算出来的函数一定是全的、递归的。</div>
+          <div class="stmt">算法 $=$ 总是停机并给出正确答案的程序 $\Rightarrow$ 它计算的函数是递归的；问题可判定 $\iff$ 它对应的语言是递归的。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-51">§5.1</a> · P5</div>
+        </div>
+        <span class="caret">▾ 点开看说明</span>
+      </div>
+      <div class="proof">
+        <h4>拆开看</h4>
+        <ul>
+          <li>程序可以在某些输入上永远跑；算法不行，算法对每个输入都得停机。</li>
+          <li>处处停机的图灵机，在每个输入上都给出一个输出，所以定义的是一个<span class="kw">全函数</span>。</li>
+          <li>由 T1，全的可计算函数就是递归函数。</li>
+          <li>一个「问题」可判定，意思是它的特征函数（是/否）可计算，也就是对应语言递归。</li>
+        </ul>
+        <p>反面：若语言不递归，就不存在对它在每个输入上都停机的算法。这就是后面所有不可判定结论的落脚点。</p>
+      </div>
+    </article>
+
+    <!-- ============ 5.2 ============ -->
+    <h3 class="grp" id="grp-52">5.2 Universal Turing Machines <small>把图灵机自己变成数据</small></h3>
+
+    <article class="item" id="t03" data-tags="编码 表示 representation 状态 符号 5.2 p6 p7 p8 p9 p11">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T3</span>
+        <div class="item-body">
+          <div class="item-title">图灵机的可编码性</div>
+          <div class="gist">人话：状态数和字母表大小没有上界，但通用机 U 是固定的，所以它没法给每个符号配一个专属符号——得先把 M 编码成一串统一格式的文字。</div>
+          <div class="stmt">任意图灵机 $M$ 的状态、符号与转移函数都可编码为固定字母表上的串 $\lceil M\rceil$。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-52">§5.2</a> · P6–P11</div>
+        </div>
+        <span class="caret">▾ 点开看构造</span>
+      </div>
+      <div class="proof">
+        <h4>构造：三层编码</h4>
+        <ol>
+          <li><strong>字母表符号</strong>。令 $j=\min\{j\in\mathbb{Z}: 2^j\ge |\Sigma|+2\}$。$\Sigma$ 中每个符号写成「字母 $a$ 后面接 $j$ 位二进制」。四个特殊符号 $\sqcup,\triangleright,\rightarrow,\leftrightarrow$ 取字典序最小的四个串，依次分配。</li>
+          <li><strong>状态</strong>。令 $i=\min\{i\in\mathbb{Z}: 2^i\ge |K|\}$。每个状态写成「字母 $q$ 后面接 $i$ 位二进制」，起始状态约定为 $q\,0^i$。</li>
+          <li><strong>整台机器</strong>。按字典序递增列出四元组 $\delta(s,\sqcup),\ldots$；停机状态<em>不单独列</em>，靠「从不作为任何四元组的第一个分量出现」间接判定。若 $M$ 判定一个语言且停机状态为 $\{y,n\}$，约定 $y$ 是字典序较小的那个。</li>
+        </ol>
+        <h4>讲义的例子（P11）</h4>
+        <div class="box">$K=\{s,q,h\}$，$\Sigma=\{\sqcup,\triangleright,a\}$，$|K|=3,|\Sigma|=3$，故 $i=2,j=3$。<br>
+        状态：$s\mapsto q00,\ q\mapsto q01,\ h\mapsto q11$；<br>
+        符号：$\sqcup\mapsto a000,\ \triangleright\mapsto a001,\ \rightarrow\mapsto a010,\ \leftrightarrow\mapsto a011,\ a\mapsto a100$。<br>
+        于是 $\lceil M\rceil=(q00,a100,q01,a000),\ (q00,a000,q11,a000),\ldots$ 这样一串四元组。</div>
+        <p>这一步解决的是 P6 那个 Problem：$U$ 是固定的，只能有一个字母表，所以必须把千变万化的 $M$ 压成同一套字母表上的串。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t04" data-tags="UTM 通用 模拟 universal 三带 5.2 p12 p13 p14 p15 p16">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T4</span>
+        <div class="item-body">
+          <div class="item-title">通用图灵机（UTM）存在</div>
+          <div class="gist">人话：存在一台固定的机器 U，喂给它「某台机器的代码 + 某个输入」，它就照着那台机器的样子跑。这就是「计算机」这个概念的数学版本。</div>
+          <div class="stmt">存在固定的图灵机 $U$，使得 $U(\lceil M\rceil\lceil w\rceil)=\lceil M\rceil(w)$，且 $U$ 在 $\lceil M\rceil\lceil w\rceil$ 上停机 $\iff$ $M$ 在 $w$ 上停机。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-52">§5.2</a> · P12–P16</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>先造三带机 $U'$</h4>
+        <p>三条带子的分工：</p>
+        <ol>
+          <li><strong>#1 带</strong>：$M$ 的纸带内容（编码后）。</li>
+          <li><strong>#2 带</strong>：$M$ 本身的编码 $\lceil M\rceil$，即四元组列表。</li>
+          <li><strong>#3 带</strong>：$M$ 当前状态的编码。</li>
+        </ol>
+        <h4>运行步骤</h4>
+        <ol>
+          <li>输入 $\lceil M\rceil\lceil w\rceil$：把 $\lceil M\rceil$ 复制到第 2 带，把 $w$ 放到第 1 带左端，第 3 带写入起始状态编码 $q0^i$。</li>
+          <li>在第 2 带上查找「当前状态 + 第 1 带当前扫描符号」对应的那个四元组；按它改写第 1 带的格子、移动读写头，并更新第 3 带的状态。</li>
+          <li>重复第 2 步，直到第 3 带出现停机状态的编码——这一步可能永远不会发生，那正是 $M$ 不停机的情形。</li>
+        </ol>
+        <h4>收尾</h4>
+        <p>$U'$ 停机当且仅当 $M$ 停机，且停机时留下的就是 $M$ 的输出。多带图灵机与标准单带图灵机等价（TC04 已证），所以把 $U'$ 转成标准机 $U$ 即可。</p>
+        <div class="box green">讲义 P13 的图把这个关系画得很直白：$M$ 在 $w$ 上跑到 $x$，则 $U$ 在 $\lceil M\rceil\lceil w\rceil$ 上跑到 $\lceil x\rceil$——U 是在<strong>模拟</strong>，不是在解题。</div>
+      </div>
+    </article>
+
+    <!-- ============ 5.3 ============ -->
+    <h3 class="grp" id="grp-53">5.3 The Halting Problem <small>对角化与停机语言</small></h3>
+
+    <article class="item" id="t05" data-tags="停机 halting H 对角化 diagonal 递归 不可判定 5.3 p17 p18 p19">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T5</span>
+        <div class="item-body">
+          <div class="item-title">停机语言 $H$ 不可判定</div>
+          <div class="gist">人话：不可能写这么一个程序——给它任意代码和输入，它总能正确回答「这段代码会不会停」。</div>
+          <div class="stmt">$H=\{\lceil M\rceil\lceil w\rceil: \text{TM } M \text{ halts on input } w\}$ 不是递归语言。因此递归语言类是 r.e. 语言类的真子集。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P17–P19</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>对角化：程序版</h4>
+        <p>假设 <code>halts(P, X)</code> 存在：P 在 X 上停机就返回 "yes"，否则返回 "no"。写一个程序：</p>
+        <div class="box"><code>diagonal(X):<br>&nbsp;&nbsp;a: if halt(X,X) then goto a else halt</code></div>
+        <p>问：<code>diagonal(diagonal)</code> 停不停？</p>
+        <ul>
+          <li>若 <code>halt(diagonal, diagonal) = yes</code>，则它跳到标签 <code>a</code> 反复跳转，<strong>永远不停</strong>。</li>
+          <li>若 <code>halt(diagonal, diagonal) = no</code>，则它直接 <strong>halt</strong>，也就是停了。</li>
+        </ul>
+        <div class="box red"><strong>矛盾：</strong><code>diagonal(diagonal)</code> 停机 $\iff$ <code>halt(diagonal, diagonal)</code> 回答 no。假设不成立。</div>
+        <h4>语言版（讲义的写法）</h4>
+        <p>令 $H_1=\{\lceil M\rceil: M \text{ halts on input } \lceil M\rceil\}$。若 $H$ 递归，被 $M_0$ 判定，则构造 $M_1$ 判定 $H_1$：</p>
+        <ol>
+          <li>把输入带从 $\triangleright u\sqcup$ 改写成 $\triangleright\lceil M\rceil\sqcup\lceil M\rceil\sqcup$。</li>
+          <li>在改写后的带上模拟 $M_0$。</li>
+        </ol>
+        <p>于是 $H$ 递归 $\Rightarrow H_1$ 递归。但 $H_1$ 递归会导致 $\overline{H_1}$ 递归（递归语言对补封闭），而 $\overline{H_1}$ 连 r.e. 都不是（见 <a href="#t06">T6</a>）。所以 $H$ 不递归。</p>
+        <div class="box">顺带记两句讲义原话：$H$ 是停机问题的形式化版本；$H$ 是 r.e. 的，因为通用图灵机半判定它（$L(U)=H$）。</div>
+      </div>
+    </article>
+
+    <article class="item" id="t06" data-tags="H1 补 complement r.e. 对角化 diagonal 5.3 p20 p21 p22">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T6</span>
+        <div class="item-body">
+          <div class="item-title">$\overline{H_1}$ 不是 r.e. 语言</div>
+          <div class="gist">人话：连「列出所有会自我停机的机器」都做不到，更别说列出它们的反面。这一步靠的是拿机器自己的编码喂给自己。</div>
+          <div class="stmt">$\overline{H_1}=\{\lceil M\rceil: M \text{ 不是合法编码，或 } M \text{ 在 } \lceil M\rceil \text{ 上不停机}\}$ 不是 r.e. 语言。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P20–P22</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>反证</h4>
+        <p>假设 $M^*$ 半判定 $\overline{H_1}$。把 $M^*$ 自己的编码记为 $\lceil M^*\rceil$，问它属不属于 $\overline{H_1}$：</p>
+        <div class="box">$\lceil M^*\rceil\in\overline{H_1}\iff M^*$ 在 $\lceil M^*\rceil$ 上不停机（$\overline{H_1}$ 的定义）<br>
+        $\iff M^*$ 在输入 $\lceil M^*\rceil$ 上停机（因为 $M^*$ 半判定 $\overline{H_1}$，属于就必停）</div>
+        <div class="box red"><strong>矛盾：</strong>同一台机器在同一个输入上既停又不停。所以这样的 $M^*$ 不存在。</div>
+        <h4>表格视角（讲义 P22）</h4>
+        <p>把 $H_1$ 看成一张表：行是 $M_i$，列是 $\lceil M_j\rceil$，格子 $(M_i,\lceil M_j\rceil)$ 填 Y 当且仅当 $M_i$ 在 $\lceil M_j\rceil$ 上停机。$\overline{H_1}$ 对应的是<strong>对角线取反</strong>——它不可能等于任何一行，也不可能由某个机器枚举出来。这就是对角化这个名字的来源。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t07" data-tags="H r.e. 半判定 UTM 递归可枚举 5.3 p19">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T7</span>
+        <div class="item-body">
+          <div class="item-title">$H$ 是 r.e. 语言</div>
+          <div class="gist">人话：停机问题虽然不可判定，但「半可判定」——真停机的话，你等下去总能等到答案；不停机的话就永远等不到。</div>
+          <div class="stmt">$H$ 递归可枚举：$L(U)=H$，通用图灵机 $U$ 半判定 $H$。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P19</div>
+        </div>
+        <span class="caret">▾ 点开看说明</span>
+      </div>
+      <div class="proof">
+        <h4>为什么成立</h4>
+        <p>把 $\lceil M\rceil\lceil w\rceil$ 喂给 $U$。$U$ 老老实实模拟 $M$ 在 $w$ 上的运行：</p>
+        <ul>
+          <li>若 $M$ 真的停了，$U$ 会在有限步后停机并接受 —— r.e. 的要求满足。</li>
+          <li>若 $M$ 永远不停，$U$ 也永远不停 —— 这没关系，半判定不要求拒绝。</li>
+        </ul>
+        <p>对比 T5：$H$ 是 r.e. 但不是递归，这正是「r.e. 真包含递归」的一个具体见证。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t08" data-tags="完备 complete reduction H r.e. 5.3 p23">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T8</span>
+        <div class="item-body">
+          <div class="item-title">所有 r.e. 语言都递归 $\iff$ $H$ 递归</div>
+          <div class="gist">人话：H 是 r.e. 世界里最难的那一个。只要 H 能判定，所有 r.e. 语言都能判定；H 不能，就说明 r.e. 里确实有判不了的。</div>
+          <div class="stmt">每个 r.e. 语言都是递归的 $\iff$ 这个特定的 r.e. 语言 $H$ 是递归的。等价说法：任意 r.e. 语言都可归约到 $H$，$H$ 对 r.e. 语言是完备的。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P23</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>⇒ 方向（构造判定器）</h4>
+        <p>假设 $H$ 被某个图灵机判定。取任意 r.e. 语言 $H'$，由某个 $M_0$ 半判定。现在造 $M'$ 来判定 $L(M_0)$：</p>
+        <ol>
+          <li>输入 $w$，先把带子从 $\triangleright w\sqcup$ 改写成 $\triangleright\lceil M_0\rceil\sqcup\lceil w\rceil\sqcup$。</li>
+          <li>在改写后的带上模拟那个判定 $H$ 的机器。</li>
+        </ol>
+        <p>第 2 步一定停机，因为 $H$ 递归。所以 $L(M_0)$ 递归。$M_0$ 是任意的，结论对所有 r.e. 语言成立。</p>
+        <h4>⇐ 方向</h4>
+        <p>其实用不上直接证：T5 已经给出 $H$ 不递归，而 $H$ 自己就是 r.e.（T7），所以「所有 r.e. 都递归」必然是假的。</p>
+        <div class="box green">讲义 Remark：从<strong>所有</strong> r.e. 语言到 $H$ 都有归约——这就是 $H$ 对 r.e. 语言完备（complete）的含义。</div>
+      </div>
+    </article>
+
+    <article class="item" id="t09" data-tags="补 complement 封闭 closure r.e. H1 5.3 p24">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T9</span>
+        <div class="item-body">
+          <div class="item-title">r.e. 语言类对补不封闭</div>
+          <div class="gist">人话：能「列出所有肯定答案」的语言，它的反面未必也能列出来。停机问题就是那个反例。</div>
+          <div class="stmt">递归可枚举语言类不封闭于补集。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P24</div>
+        </div>
+        <span class="caret">▾ 点开看反例</span>
+      </div>
+      <div class="proof">
+        <h4>反例：$H_1$</h4>
+        <p>$H_1=\{\lceil M\rceil: M \text{ halts on } \lceil M\rceil\}$ 是 r.e.：用 $U$ 模拟 $M$ 在 $\lceil M\rceil$ 上的运行，停了就接受。</p>
+        <p>但 $\overline{H_1}$ 不是 r.e.（T6）。所以 r.e. 类对补不封闭。</p>
+        <div class="box">对比：<strong>递归</strong>语言类对补是封闭的（TC04 Theorem 4.2.2），这正是 T5 证明里用的一步。两者别混。</div>
+      </div>
+    </article>
+
+    <!-- ============ 5.4 ============ -->
+    <h3 class="grp" id="grp-54">5.4 Undecidable Problems about TM <small>归约与七个不可判定问题</small></h3>
+
+    <article class="item" id="t10" data-tags="reduction 归约 tau 递归函数 5.4 p26">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T10</span>
+        <div class="item-body">
+          <div class="item-title">归约的定义</div>
+          <div class="gist">人话：把问题 A 的每个实例，用一个总能算完的函数翻译成问题 B 的实例；翻译前后答案是同一个。这样 B 会做，A 也会做。</div>
+          <div class="stmt">$\tau:\Sigma^*\to\Sigma^*$ 是递归函数，且 $x\in L_1\iff \tau(x)\in L_2$。称 $\tau$ 是从 $L_1$ 到 $L_2$ 的归约，记作 $L_1\le L_2$。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P26</div>
+        </div>
+        <span class="caret">▾ 点开看说明</span>
+      </div>
+      <div class="proof">
+        <h4>三个要件，缺一不可</h4>
+        <ol>
+          <li>$\tau$ 是<strong>函数</strong>：每个 $x$ 只对应一个 $\tau(x)$。</li>
+          <li>$\tau$ 是<strong>递归</strong>的：存在处处停机的图灵机计算它。翻译本身不能卡住。</li>
+          <li><strong>答案保持</strong>：$x\in L_1\iff\tau(x)\in L_2$。是双向 iff，不是单向蕴含。</li>
+        </ol>
+        <p>讲义配图：一个「$\tau$ computable」的箭头，把 $L_1$ 里的点送进 $L_2$ 里的点，集合外的点送到集合外。核心就是这张图。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t11" data-tags="reduction 归约 不可判定 传递 5.4 p27">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T11</span>
+        <div class="item-body">
+          <div class="item-title">归约传递不可判定性</div>
+          <div class="gist">人话：如果「难问题」能翻译成「这问题」，而「这问题」是可判定的，那难问题也就可判定了——矛盾。所以这问题也难。</div>
+          <div class="stmt">若 $L_1$ 不递归，且存在从 $L_1$ 到 $L_2$ 的归约，则 $L_2$ 也不递归。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P27</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>证明（反证）</h4>
+        <p>假设 $L_2$ 递归，被图灵机 $M_2$ 判定。设 $T$ 是计算归约函数 $\tau$ 的图灵机（$T$ 处处停机）。造新机器 $TM_2$：</p>
+        <ol>
+          <li>输入 $x$，先跑 $T$ 得到 $\tau(x)$；</li>
+          <li>再把 $\tau(x)$ 喂给 $M_2$，按它的回答回答。</li>
+        </ol>
+        <p>因为 $T$ 处处停机、$M_2$ 处处停机，$TM_2$ 处处停机。又由归约的定义</p>
+        <div class="box">$x\in L_1\iff \tau(x)\in L_2\iff M_2$ 接受 $\tau(x)$</div>
+        <p>所以 $TM_2$ 判定 $L_1$，与 $L_1$ 不可判定矛盾。</p>
+        <div class="box red">讲义 Remark 的正反两个方向，考试直接写：<br>
+        若 $L_1\le L_2$ 且 $L_2$ 可判定，则 $L_1$ 可判定；<br>
+        若 $L_1\le L_2$ 且 $L_1$ 不可判定，则 $L_2$ 不可判定。</div>
+      </div>
+    </article>
+
+    <article class="item" id="t12" data-tags="七个 问题 undecidable halt empty tape all strings same regular context-free 5.4 p28 p32">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T12</span>
+        <div class="item-body">
+          <div class="item-title">七个关于图灵机的不可判定问题</div>
+          <div class="gist">人话：这一页是后面所有归约练习的题库。看懂每个问题在问什么，比背证明重要。</div>
+          <div class="stmt">下列问题都不可判定（讲义 (a)–(g)）。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P28、P32</div>
+        </div>
+        <span class="caret">▾ 点开看题目原文</span>
+      </div>
+      <div class="proof">
+        <ol>
+          <li>(a) 给定 TM $M$ 和输入 $w$，$M$ 在 $w$ 上停机吗？</li>
+          <li>(b) 给定 TM $M$，$M$ 在空带上停机吗？</li>
+          <li>(c) 给定 TM $M$，存在某个串使 $M$ 在其上停机吗？</li>
+          <li>(d) 给定 TM $M$，$M$ 在<strong>每个</strong>输入串上都停机吗？</li>
+          <li>(e) 给定两台 TM $M_1,M_2$，它们停机的输入串集合相同吗？</li>
+          <li>(f) 给定 TM $M$，它半判定的语言是正则的吗？是上下文无关的吗？是递归的吗？</li>
+          <li>(g) 进一步：存在某台固定的机器 $M$，使得「给定 $w$，$M$ 在 $w$ 上停机吗？」不可判定。</li>
+        </ol>
+        <p>(a) 就是 T5。(b)–(e) 的归约在下面四条。(f)(g) 讲义注明 omitted——(g) 的答案是把 $H$ 编码进一台固定机的输入部分。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t13" data-tags="b 空带 empty tape reduction H 5.4 p29">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T13</span>
+        <div class="item-body">
+          <div class="item-title">(b) 空带停机不可判定</div>
+          <div class="gist">人话：把任意输入 $w$ 事先写进一台新机器里，让「在 $w$ 上跑」变成「在空带上跑」。</div>
+          <div class="stmt">$L=\{\lceil M\rceil: M \text{ halts on } \varepsilon\}$ 不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P29</div>
+        </div>
+        <span class="caret">▾ 点开看归约</span>
+      </div>
+      <div class="proof">
+        <h4>归约：$H\le L$</h4>
+        <p>给定 $\lceil M\rceil\lceil w\rceil$，构造一台新机器 $M_w$：先在空带上写出 $w$，然后运行 $M$。</p>
+        <div class="box">若 $w=a_1a_2\cdots a_n$，则 $M_w$ 就是<br>
+        $R\,a_1\,R\,a_2\,R\cdots R\,a_n\,L\,M$<br>
+        （右移写符号，最后左移回到左端，再交给 $M$）</div>
+        <p>于是 $M$ 在 $w$ 上停机 $\iff M_w$ 在空带上停机。函数 $\tau:\lceil M\rceil\lceil w\rceil\mapsto \lceil M_w\rceil$ 是递归的——它只是机械地把 $w$ 的符号拼成一串指令。</p>
+        <p>由 T11，$H$ 不可判定 $\Rightarrow L$ 不可判定。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t14" data-tags="c 某些输入 some input reduction 5.4 p30">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T14</span>
+        <div class="item-body">
+          <div class="item-title">(c) 「存在某输入停机」不可判定</div>
+          <div class="gist">人话：造一个「把输入全擦掉」的壳子，于是它在任何输入上的行为都等于 $M$ 在空串上的行为。</div>
+          <div class="stmt">$L'=\{\lceil M\rceil: M \text{ halts on some input}\}$ 不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P30</div>
+        </div>
+        <span class="caret">▾ 点开看归约</span>
+      </div>
+      <div class="proof">
+        <h4>归约：$\{\lceil M\rceil: M \text{ halts on }\varepsilon\}\le L'$</h4>
+        <p>给定 $\lceil M\rceil$，构造 $M'$：</p>
+        <ol>
+          <li>抹掉带上所有输入（不管来的是什么）；</li>
+          <li>在空串 $\varepsilon$ 上模拟 $M$。</li>
+        </ol>
+        <div class="box">$M'$ 在某个输入上停机 $\iff M'$ 在<strong>所有</strong>输入上停机 $\iff M$ 在空串上停机</div>
+        <p>第一个等号是因为 $M'$ 的第一步无条件抹掉输入，之后的行为与输入无关。第二个等号来自构造。由此得不可判定。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t15" data-tags="d 所有输入 every input reduction 5.4 p30">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T15</span>
+        <div class="item-body">
+          <div class="item-title">(d) 「所有输入都停机」不可判定</div>
+          <div class="gist">人话：和 (c) 用的是同一个机器——擦掉输入再跑 $M$。「存在一个」和「全部」在这里同时成立或同时不成立。</div>
+          <div class="stmt">$\{\lceil M\rceil: M \text{ halts on every input string}\}$ 不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P30</div>
+        </div>
+        <span class="caret">▾ 点开看归约</span>
+      </div>
+      <div class="proof">
+        <p>讲义原文：the argument for part (c) works here as well。</p>
+        <p>用同一个 $M'$（先抹输入，再在 $\varepsilon$ 上模拟 $M$）：</p>
+        <div class="box">$M'$ 在某些输入上停机 $\iff M'$ 在所有输入上停机 $\iff M$ 在空串上停机</div>
+        <p>因为 $M'$ 忽略输入，它的行为对全体输入完全一致，所以「存在」与「全体」在这里等价。空串停机不可判定（T13），故本问题不可判定。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t16" data-tags="e 两台 相同 same halting set reduction 5.4 p31">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T16</span>
+        <div class="item-body">
+          <div class="item-title">(e) 两台 TM 停机集合相同不可判定</div>
+          <div class="gist">人话：拿一台「什么输入都立刻接受」的机器当标尺。M 和它等价，就等于 M 在所有输入上都停机。</div>
+          <div class="stmt">给定 $M_1,M_2$，判定它们停机的输入串集合是否相同，是不可判定的。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P31</div>
+        </div>
+        <span class="caret">▾ 点开看归约</span>
+      </div>
+      <div class="proof">
+        <h4>把 (d) 归约到这里</h4>
+        <p>给定 $\lceil M\rceil$，令 $\tau(\lceil M\rceil)=\lceil M\rceil\lceil y\rceil$，其中 $y$ 是「立即接受任何输入」的机器描述。</p>
+        <p>于是：</p>
+        <div class="box">$M$ 与 $y$ 停机于相同的输入串 $\iff M$ 在所有输入串上都停机</div>
+        <p>因为 $y$ 在 $\Sigma^*$ 上处处停机，它的停机集合就是 $\Sigma^*$；$M$ 与它相同当且仅当 $M$ 的停机集合也是 $\Sigma^*$。这正是 (d) 的问题。(d) 不可判定（T15），故 (e) 不可判定。</p>
+      </div>
+    </article>
+
+    <!-- ============ 5.5 ============ -->
+    <h3 class="grp" id="grp-55">5.5 Properties of Recursive Languages <small>递归语言、枚举与 Rice 定理</small></h3>
+
+    <article class="item" id="t17" data-tags="递归 补 complement r.e. 交替 交错 5.5 p33">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T17</span>
+        <div class="item-body">
+          <div class="item-title">$L$ 递归 $\iff$ $L$ 与 $\overline L$ 都 r.e.</div>
+          <div class="gist">人话：如果「是」和「否」两边都能被列出，那交替跑这两个列表，必有一个先给出答案——就得到判定器。</div>
+          <div class="stmt">$L$ 是递归语言，当且仅当 $L$ 和 $\overline L$ 都是递归可枚举的。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P33</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>⇒ 两个方向分别看</h4>
+        <ul>
+          <li>$L$ 递归 $\Rightarrow L$ r.e.：递归一定 r.e.（判定器改造成半判定器，已证）。</li>
+          <li>$L$ 递归 $\Rightarrow \overline L$ 递归（递归语言对补封闭，TC04 Theorem 4.2.2）$\Rightarrow \overline L$ r.e.</li>
+        </ul>
+        <h4>⇐ 交替运行</h4>
+        <p>给定 $w\in\Sigma^*$，手上有 $L$ 和 $\overline L$ 的两个半判定过程。交替执行它们，比如一轮走一步：</p>
+        <ol>
+          <li>先跑 $L$ 的半判定器一步，再跑 $\overline L$ 的半判定器一步；</li>
+          <li>如此轮流。因为 $w$ 要么在 $L$ 里、要么在 $\overline L$ 里，<strong>两者之一必然最终停机</strong>；</li>
+          <li>先停的那个给出答案：$L$ 停就接受，$\overline L$ 停就拒绝。</li>
+        </ol>
+        <div class="box green">这是全章最常用的构造之一：从「双边 r.e.」到「递归」，靠的就是交替（dovetail）。</div>
+      </div>
+    </article>
+
+    <article class="item" id="t18" data-tags="Turing-enumerable 枚举 r.e. dovetail 5.5 p34 p35 p36 p37">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T18</span>
+        <div class="item-body">
+          <div class="item-title">r.e. $\iff$ Turing 可枚举</div>
+          <div class="gist">人话：「能半判定」和「能把成员一个个打印出来」是同一件事，只是换了个说法。</div>
+          <div class="stmt">语言 $L$ 是 r.e. $\iff$ 存在图灵机枚举 $L$。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P34–P37</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>定义先摆清楚</h4>
+        <p>称 $M$ <strong>枚举</strong> $L$，若存在 $M$ 的某个固定状态 $q$，使得</p>
+        <div class="box">$L=\{w: (s,\triangleright\sqcup w\sqcup)\vdash_M^*(q,\triangleright\sqcup w\sqcup)\}$</div>
+        <p>即：在输入 $w$ 上跑到特殊状态 $q$ 时，$w$ 就出现在带上（被「打印」出来了）。</p>
+        <h4>⇒ 半判定 → 枚举</h4>
+        <p>设 $M$ 半判定 $L$。造 $M'$：系统地在字母表上生成所有串 $w_0,w_1,\ldots$，在上面跑 $M$；若 $M$ 在某串上停机，就把该串写到输出带上。</p>
+        <p>关键是不能在一串上死等。做法是 <span class="kw">dovetail</span>：</p>
+        <ol>
+          <li>对 $w_0$ 做 1 步；</li>
+          <li>对 $w_0,w_1$ 各做 2 步；</li>
+          <li>对 $w_0,w_1,w_2$ 各做 3 步；……</li>
+        </ol>
+        <p>这里 $w_0,w_1,\ldots$ 是 $\Sigma^*$ 的字典序枚举。任何一次停机，都会在有限轮内被这一流程发现。</p>
+        <h4>⇐ 枚举 → 半判定</h4>
+        <p>设 $M$ 枚举 $L$。给定 $w$，在空带上运行 $M$；每当 $M$ 经过状态 $q$（「枚举状态」），就暂停检查一下 $w$ 是否已在输出带上，是则停机接受。</p>
+        <p>这个过程半判定的语言，恰好就是 $M$ 枚举出的语言。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t19" data-tags="字典序 lexicographically Turing-enumerable 递归 5.5 p38 p39">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T19</span>
+        <div class="item-body">
+          <div class="item-title">递归 $\iff$ 字典序 Turing 可枚举</div>
+          <div class="gist">人话：如果枚举是按字典序排队输出的，那判定就变得很简单——等到 w 或者比 w 更靠后的串出来，就能下结论。</div>
+          <div class="stmt">$L$ 递归 $\iff$ $L$ 可按字典序 Turing 枚举。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P38–P39</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>字典序枚举的定义</h4>
+        <p>设 $M$ 枚举 $L$，$q$ 是特殊的「显示」状态。称 $M$ <em>按字典序</em>枚举 $L$，若每当</p>
+        <div class="box">$(q,\triangleright\sqcup w\sqcup)\vdash_M^+(q,\triangleright\sqcup w'\sqcup)$，则 $w'$ 在字典序上严格晚于 $w$</div>
+        <p>即输出串一个比一个靠后，不回头。</p>
+        <h4>⇒</h4>
+        <p>若 $L$ 递归，就按字典序生成 $\Sigma^*$ 中所有串，逐个判定是否属于 $L$，属于的就输出。输出的序列自然按字典序。</p>
+        <h4>⇐</h4>
+        <p>给定 $w$，按字典序枚举 $L$，一直等，直到出现两种情况之一：</p>
+        <ul>
+          <li>$w$ 被输出了 —— 接受；</li>
+          <li>某个字典序<strong>晚于</strong> $w$ 的串被输出了 —— 拒绝（因为输出不回头，$w$ 以后不可能再出现）。</li>
+        </ul>
+        <p>因为枚举按字典序前进，这个过程必然停机，所以 $L$ 递归。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t20" data-tags="Rice 莱斯 index 指标集 r.e. 性质 5.5 p40 p41 p42 p43 p44 p45 p46 p47 p48">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T20</span>
+        <div class="item-body">
+          <div class="item-title">Rice 定理</div>
+          <div class="gist">人话：关于「这台机器接受的语言是什么样」的任何非平凡问题，都不可判定。别一个个证明，直接用它。</div>
+          <div class="stmt">若 $S$ 是 r.e. 语言的一个类，且指标集 $\mathscr I(S)=\{\lceil M\rceil: L(M)\in S\}$ 既非空、也不是全体指标集，则 $\mathscr I(S)$ 不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P40–P48</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>名词</h4>
+        <p><span class="kw">index（指标）</span>就是某台图灵机的编码 $\lceil M\rceil$；称 $\lceil M\rceil$ 是 r.e. 集 $L(M)$ 的一个 index。对 r.e. 语言类 $\mathscr C$，它的指标集是 $\mathscr I(\mathscr C)=\{\lceil M\rceil: L(M)\in\mathscr C\}$。</p>
+        <div class="box">讲义例子：<br>
+        $S=\varnothing$ 的指标集：所有在空串上不停机的机器的编码；<br>
+        $S=\{S': S'\text{ is finite}\}$：所有只在有限多输入上停机的机器；<br>
+        $\mathscr I(\mathscr C)$ 其中 $\mathscr C=\{S\subseteq\Sigma^*: S\text{ is r.e. and }\varepsilon\in S\}$：接受空串的所有机器。</div>
+        <h4>证明：归约自「空串停机」</h4>
+        <p>记 $H_\varepsilon=\{\lceil M\rceil:M\text{ halts on }\varepsilon\}$，已知它不可判定（T13）。假设 $\mathscr I(S)\ne\varnothing$ 且不是全体指标集，且假设 $\mathscr I(S)$ 可判定，判定器叫 $B$。</p>
+        <p>讲义处理 $\varnothing\notin S$ 的情形（$\varnothing\in S$ 时用对称论证）。取某个 $M^*$ 使 $L(M^*)\in S$——存在，因为 $\mathscr I(S)$ 非空。</p>
+        <p>构造 $M_e$ 来判定 $H_\varepsilon$。输入 $\lceil M\rceil$：</p>
+        <ol>
+          <li>造一台 $M^{**}$：先在输入 $\varepsilon$ 上模拟 $M$；若 $M$ 停了，就转去模拟 $M^*$；若 $M$ 永不停机，$M^{**}$ 也永不停机。</li>
+          <li>于是 $L(M^{**})=L(M^*)$（若 $M$ 在 $\varepsilon$ 停机），否则 $L(M^{**})=\varnothing$。</li>
+          <li>把 $\lceil M^{**}\rceil$ 喂给 $B$。</li>
+        </ol>
+        <div class="box">$B$ 回答 yes $\Rightarrow L(M^{**})=L(M^*)\in S\Rightarrow M$ 在 $\varepsilon$ 停机；<br>
+        $B$ 回答 no $\Rightarrow L(M^{**})=\varnothing\notin S\Rightarrow M$ 不在 $\varepsilon$ 停机。</div>
+        <p>于是 $M_e$ 判定 $H_\varepsilon$，矛盾。</p>
+        <p>对称情形（$\varnothing\in S$）：取 $L(M^*)\notin S$，构造 $M^{**}$ 使「$M$ 停机 $\Rightarrow L(M^{**})=\varnothing$；否则 $L(M^{**})=L(M^*)$」，论证完全一样。</p>
+        <div class="box green">一句话记住：<strong>非平凡 + 只依赖 $L(M)$ 的性质 ⇒ 不可判定</strong>。它不依赖于你用什么机器实现这个语言。</div>
+      </div>
+    </article>
+
+    <!-- ============ 5.6 ============ -->
+    <h3 class="grp" id="grp-56">5.6 More unsolvable problems <small>文法与铺砖</small></h3>
+
+    <article class="item" id="t21" data-tags="文法 grammar 成员 membership 不可判定 5.6 p49">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T21</span>
+        <div class="item-body">
+          <div class="item-title">文法成员判定不可判定</div>
+          <div class="gist">人话：给一个任意文法（不是 CFG，是 0 型文法）和一个串，问这个串能不能被推导出来——没有算法。</div>
+          <div class="stmt">不存在算法，给定任意文法 $G$ 和任意串 $w$，判定 $w\in L(G)$ 是否成立。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-56">§5.6</a> · P49</div>
+        </div>
+        <span class="caret">▾ 点开看证明</span>
+      </div>
+      <div class="proof">
+        <h4>证明：归约到停机问题</h4>
+        <p>假设存在这样的判定过程。给定 $M$ 和 $w$：</p>
+        <ol>
+          <li>构造一个文法 $G$，使 $L(G)=L(M)$（0 型文法与图灵机等价，TC04 已证）；</li>
+          <li>用假设的判定过程检查 $w\in L(G)$。</li>
+        </ol>
+        <p>这就判定了「$M$ 在 $w$ 上接受」——但停机问题不可判定。矛盾。</p>
+        <div class="box red">对比：对 <strong>CFG</strong>，成员判定是可判定的（CYK 算法）。这里不可判定的前提是「任意文法」，即 0 型文法。别记反。</div>
+      </div>
+    </article>
+
+    <article class="item" id="t22" data-tags="CFG 交为空 intersection empty 推导 derivation 5.6 p49 p50 p51 p52">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T22</span>
+        <div class="item-body">
+          <div class="item-title">两个 CFG 的交是否为空：不可判定</div>
+          <div class="gist">人话：把「w 能否由 G 推导出来」编码成「两个 CFL 有没有公共串」。有公共串 ⇔ 存在一条从 S 到 w 的合法推导。</div>
+          <div class="stmt">给定两个上下文无关文法 $G_1,G_2$，判定 $L(G_1)\cap L(G_2)=\varnothing$ 是不可判定的。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-56">§5.6</a> · P49–P52</div>
+        </div>
+        <span class="caret">▾ 点开看构造</span>
+      </div>
+      <div class="proof">
+        <h4>归约起点</h4>
+        <p>从 T21 的问题「给定文法 $G$ 和串 $w$，是否有 $w\in L(G)$」归约过来。写一个可计算函数 $(w,G)\mapsto(G_1,G_2)$，使</p>
+        <div class="box">$w\in L(G)\iff L(G_1)\cap L(G_2)\ne\varnothing$</div>
+        <h4>两个 CFL 在构造什么</h4>
+        <p>设 $G=(V,\Sigma,R,S)$，取 $\$\notin V$。讲义定义：</p>
+        <div class="box">$L_1=\{u_1\$ v_1^R\$ u_2\$ v_2^R\cdots u_n\$ v_n^R: n\ge1,\ u_i,v_i\in V^*,\ u_i\Rightarrow_G v_i\ \forall i\}$<br>
+        $L_2=\{\$ u_1^R\$ u_2^R\cdots \$ u_n^R\$ w^R: n\ge0,\ u_1,\ldots,u_n\in V^*\}$</div>
+        <p>讲义给出 $G_1$ 的规则（$L_1=L(G_1)$）：</p>
+        <div class="code box"><code>S → S₁<br>S → S₁$S<br>S₁ → aS₁a&nbsp;&nbsp;(对每个 a∈V)<br>S₁ → aS₂β^R&nbsp;&nbsp;(对每条规则 α→β∈R)<br>S₂ → aS₂a&nbsp;&nbsp;(对每个 a∈V)<br>S₂ → $</code></div>
+        <p>$G_2$ 的规则（$L_2=L(G_2)$）形如：</p>
+        <div class="code box"><code>S' → S$S''$w^R<br>S'' → S₁S'' | ε<br>S₁ → aS₁a&nbsp;&nbsp;(对每个 a∈V)<br>S₁ → $</code></div>
+        <h4>为什么交非空 ⇔ 有推导</h4>
+        <div class="box">$L_1\cap L_2=\{u_0\$ u_1^R\$ u_1\$ u_2^R\cdots\$ u_n\$ w^R:$<br>
+        &nbsp;&nbsp;$u_0=S,\quad u_n=w,\quad u_{i-1}\Rightarrow_G u_i\ (i=0,\ldots,n-1),\quad n\ge1\}$</div>
+        <p>这个串就是在编码「$S\Rightarrow u_1\Rightarrow\cdots\Rightarrow w$」的一条<strong>合法推导</strong>：$u_1$ 的左半来自 $L_2$、右半来自 $L_1$，两半相等才配得上；每段 $u_{i-1}\Rightarrow u_i$ 由 $G_1$ 里那条 $S_1\to aS_2\beta^R$ 保证。</p>
+        <p>所以 $L_1\cap L_2\ne\varnothing\iff w\in L(G)$。若交为空可判定，则 $w\in L(G)$ 可判定，与 T21 矛盾。</p>
+      </div>
+    </article>
+
+    <article class="item" id="t23" data-tags="tiling 铺砖 瓷砖 平面 象限 5.6 p53 p54">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">T23</span>
+        <div class="item-body">
+          <div class="item-title">铺砖问题不可判定</div>
+          <div class="gist">人话：给定几种带颜色的方块，问能不能铺满平面且相邻边对得上——办不到。限定「固定原点、铺满第一象限」后，证明就简单了。</div>
+          <div class="stmt">给定有限方形瓷砖图案集合，能否铺满整个平面且相邻边匹配，是不可判定的。固定原点砖、只问第一象限的版本同样不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · <a href="#grp-56">§5.6</a> · P53–P54</div>
+        </div>
+        <span class="caret">▾ 点开看归约</span>
+      </div>
+      <div class="proof">
+        <p>讲义注明：不加限制的版本不可判定，但证明不容易。允许固定原点、只问第一象限的版本更容易证，用归约：</p>
+        <div class="box">把图灵机 $M$ 映到一组瓷砖 $T(M)$，使得<br>
+        $M$ 在 $\varepsilon$ 上<strong>不停机</strong> $\iff T(M)$ 能铺满第一象限</div>
+        <h4>怎么把计算变成砖</h4>
+        <p>讲义 P54 的图：横轴是纸带格（Tape Cell $0,1,2,3,\ldots$），纵轴是时间步（Time Step $0,1,2,3,\ldots$）。</p>
+        <ul>
+          <li>一格 $(i,t)$ 代表「第 $t$ 时刻、纸带第 $i$ 格」。</li>
+          <li>砖块<strong>边上的标记</strong>记录该格的纸带符号；如果读写头正好在这里，还会记录机器的状态。</li>
+          <li>相邻边颜色必须匹配，正好对应「$M$ 的一步转移是合法的」。</li>
+        </ul>
+        <p>于是「能铺满整个第一象限」等价于「存在一条无限合法的计算历史」，也就是 $M$ 在空带上永不停机。空带停机不可判定（T13），故铺砖问题不可判定。</p>
+      </div>
+    </article>
+
+    <!-- ============ 高频结论 ============ -->
+    <h2 class="sec" id="sec-toolbox">二、高频题目结论速查</h2>
+    <p class="sec-desc">这些本来是题目，但结论在证明里反复被引用。想不起来时点开看一眼构造，不用回去翻整章。</p>
+
+    <article class="item c" id="c01" data-tags="对角化 diagonal H1 自指 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C1</span>
+        <div class="item-body">
+          <div class="item-title">对角化三连</div>
+          <div class="gist">考试里最常被引用的三句话。</div>
+          <div class="stmt">$H_1=\{\lceil M\rceil:M\text{ halts on }\lceil M\rceil\}$ 不可判定；$\overline{H_1}$ 不是 r.e.；$H_1$ 本身是 r.e.</div>
+          <div class="src">来源：<b>讲义</b> · §5.3 · 见 <a href="#t05">T5</a>、<a href="#t06">T6</a>、<a href="#t07">T7</a></div>
+        </div>
+        <span class="caret">▾ 点开看套路</span>
+      </div>
+      <div class="proof">
+        <h4>对角化的固定套路</h4>
+        <ol>
+          <li>先假设有个判定器/半判定器 $D$。</li>
+          <li>构造一台新机器，把 $D$ 作用在<strong>自己的编码</strong>上。</li>
+          <li>让新机器做与 $D$ 的回答相反的事，得到「停机 ⇔ 不停机」。</li>
+        </ol>
+        <p>写证明时不必重造轮子，直接说「由对角化，$\overline{H_1}$ 不是 r.e.（T6）」即可。</p>
+      </div>
+    </article>
+
+    <article class="item c" id="c02" data-tags="H r.e. 非递归 完备 complete 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C2</span>
+        <div class="item-body">
+          <div class="item-title">$H$ 的三个身份</div>
+          <div class="gist">一句话背下来，能省很多证明。</div>
+          <div class="stmt">$H$ 是 r.e.；$H$ 不是递归；$H$ 对 r.e. 语言完备（所有 r.e. 语言都归约到它）。</div>
+          <div class="src">来源：<b>讲义</b> · §5.3 · 见 <a href="#t05">T5</a>、<a href="#t07">T7</a>、<a href="#t08">T8</a></div>
+        </div>
+        <span class="caret">▾ 点开看理由</span>
+      </div>
+      <div class="proof">
+        <ul>
+          <li>r.e.：通用机 $U$ 模拟 $M$ 在 $w$ 上的运行，停了就接受（$L(U)=H$）。</li>
+          <li>非递归：对角化（T5）。</li>
+          <li>完备：给定任意 r.e. 集 $L(M_0)$，把 $w$ 翻译成 $\lceil M_0\rceil\lceil w\rceil$ 就得到到 $H$ 的归约。</li>
+        </ul>
+        <p>注意「r.e. 但非递归」是本章最典型的例子，后面凡是问「r.e. 类是否对某运算封闭」，先拿 $H$ 和 $\overline{H_1}$ 试。</p>
+      </div>
+    </article>
+
+    <article class="item c" id="c03" data-tags="空串 epsilon 停机 不可判定 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C3</span>
+        <div class="item-body">
+          <div class="item-title">「在空串上停机」不可判定</div>
+          <div class="gist">Rice 定理证明的起点，也是最常拿来当归约源的问题。</div>
+          <div class="stmt">$H_\varepsilon=\{\lceil M\rceil:M\text{ halts on }\varepsilon\}$ 不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · §5.4 (b) · 见 <a href="#t13">T13</a></div>
+        </div>
+        <span class="caret">▾ 点开看构造</span>
+      </div>
+      <div class="proof">
+        <p>$H\le H_\varepsilon$：给定 $\lceil M\rceil\lceil w\rceil$，造 $M_w=R a_1 R a_2\cdots R a_n L M$，它先在空带上写下 $w$，再跑 $M$。</p>
+        <p>于是 $M$ 在 $w$ 上停机 $\iff M_w$ 在空串上停机。$\tau$ 显然是递归的。</p>
+        <div class="box green">这个小机器 $R a_1\cdots R a_n L M$ 值得单独记——后面很多归约都要「把输入提前写进机器」。</div>
+      </div>
+    </article>
+
+    <article class="item c" id="c04" data-tags="存在 全体 停机 不可判定 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C4</span>
+        <div class="item-body">
+          <div class="item-title">「存在 / 全体」停机都不可判定</div>
+          <div class="gist">一个「擦掉输入」的壳子，同时解决两条。</div>
+          <div class="stmt">$\{\lceil M\rceil: M\text{ halts on some input}\}$ 与 $\{\lceil M\rceil:M\text{ halts on every input}\}$ 都不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · §5.4 (c)(d) · 见 <a href="#t14">T14</a>、<a href="#t15">T15</a></div>
+        </div>
+        <span class="caret">▾ 点开看构造</span>
+      </div>
+      <div class="proof">
+        <p>造 $M'$：无论输入是什么，先全部抹掉，然后在 $\varepsilon$ 上模拟 $M$。</p>
+        <div class="box">$M'$ 在某输入停机 $\iff M'$ 在所有输入停机 $\iff M$ 在空串停机</div>
+        <p>因为第一步之后的行为与输入完全无关，「存在一个」和「所有」同时成立或同时不成立。</p>
+      </div>
+    </article>
+
+    <article class="item c" id="c05" data-tags="Rice 空语言 有限 全集 空串 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C5</span>
+        <div class="item-body">
+          <div class="item-title">Rice 定理的四个常见实例</div>
+          <div class="gist">看到这些问法，直接用 Rice，别从头归因约。</div>
+          <div class="stmt">给定 $\lceil M\rceil$，判定 $L(M)=\varnothing$、$L(M)$ 有限、$L(M)=\Sigma^*$、$\varepsilon\in L(M)$，全都不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · §5.5 · 见 <a href="#t20">T20</a></div>
+        </div>
+        <span class="caret">▾ 点开看理由</span>
+      </div>
+      <div class="proof">
+        <p>四个性质都只依赖于 $L(M)$ 本身（不依赖代码怎么写），且都是非平凡的：</p>
+        <ul>
+          <li>$L(M)=\varnothing$：有的机器接受空语言，有的不接受 → 非平凡。</li>
+          <li>$L(M)$ 有限：有的有限、有的无限 → 非平凡。</li>
+          <li>$L(M)=\Sigma^*$：有的全接受、有的不是 → 非平凡。</li>
+          <li>$\varepsilon\in L(M)$：有的接受空串、有的不接受 → 非平凡。</li>
+        </ul>
+        <p>套 Rice 定理即得不可判定。四个性质都是「语义性质」，这正是 Rice 的适用范围。</p>
+        <div class="box red">Rice 不适用于「$M$ 有 ≥ 5 个状态」这类问题——它问的是<strong>语法</strong>（代码长什么样），不是 $L(M)$ 的性质。</div>
+      </div>
+    </article>
+
+    <article class="item c" id="c06" data-tags="归约 方向 口诀 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C6</span>
+        <div class="item-body">
+          <div class="item-title">归约方向口诀</div>
+          <div class="gist">写归约前先确认方向，写反了整题就废。</div>
+          <div class="stmt">$L_1\le L_2$：$L_2$ 可判定 $\Rightarrow L_1$ 可判定；$L_1$ 不可判定 $\Rightarrow L_2$ 不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · §5.4 · 见 <a href="#t11">T11</a></div>
+        </div>
+        <span class="caret">▾ 点开看理由</span>
+      </div>
+      <div class="proof">
+        <p>把 $\tau$ 想成翻译器：$x\in L_1\iff\tau(x)\in L_2$。</p>
+        <ul>
+          <li>会做 $L_2$ ⇒ 先翻译再做 $L_2$，就会做 $L_1$。</li>
+          <li>若 $L_1$ 根本做不了，那 $L_2$ 也做不了——否则上一句就把它做出来了。</li>
+        </ul>
+        <div class="box red">常见错误：想证 $B$ 不可判定，却写了 $B\le H$（把 $B$ 翻译到已知难题）。方向反了。应该是 <strong>已知难题 $\le B$</strong>，即 $H\le B$。</div>
+      </div>
+    </article>
+
+    <article class="item c" id="c07" data-tags="枚举 三等价 r.e. 递归 字典序 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C7</span>
+        <div class="item-body">
+          <div class="item-title">三种「可枚举」的对应关系</div>
+          <div class="gist">考试问「某语言是不是 r.e. / 递归」时，换一个等价说法往往更好证。</div>
+          <div class="stmt">r.e. $\iff$ Turing 可枚举；递归 $\iff$ 字典序 Turing 可枚举；递归 $\iff$ $L$ 与 $\overline L$ 都 r.e.</div>
+          <div class="src">来源：<b>讲义</b> · §5.5 · 见 <a href="#t17">T17</a>–<a href="#t19">T19</a></div>
+        </div>
+        <span class="caret">▾ 点开看要点</span>
+      </div>
+      <div class="proof">
+        <ul>
+          <li>r.e. → 枚举：dovetail 所有候选串上的计算，避免死等。</li>
+          <li>枚举 → r.e.：跑枚举机，每次经过「显示」状态就检查目标串。</li>
+          <li>递归 → 字典序枚举：按字典序生成并逐个判定。</li>
+          <li>字典序枚举 → 递归：等到 $w$ 或更靠后的串出现。</li>
+          <li>双边 r.e. → 递归：交替跑两个半判定器。</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="item c" id="c08" data-tags="UTM 通用机 等式 模拟 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C8</span>
+        <div class="item-body">
+          <div class="item-title">通用机的关键等式</div>
+          <div class="gist">一句话说清 UTM 在干什么。</div>
+          <div class="stmt">$U(\lceil M\rceil\lceil w\rceil)=\lceil M\rceil(w)$，且 $U$ 停机 $\iff M$ 在 $w$ 上停机。</div>
+          <div class="src">来源：<b>讲义</b> · §5.2 · 见 <a href="#t04">T4</a></div>
+        </div>
+        <span class="caret">▾ 点开看含义</span>
+      </div>
+      <div class="proof">
+        <p>左边是「$U$ 把 $M$ 的代码和 $w$ 当数据读进去」，右边是「$M$ 自己跑在 $w$ 上的结果」。两者相等，说明 $U$ 真的在模拟而不是在特殊处理。</p>
+        <p>构造上：三带 $U'$（#1 编码 $M$ 的带、#2 编码 $M$、#3 编码当前状态），一步一查四元组，直到状态编码变成停机状态。</p>
+      </div>
+    </article>
+
+    <article class="item c" id="c09" data-tags="文法 成员 CFG 交 空 铺砖 常用 结论">
+      <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+        <span class="tid">C9</span>
+        <div class="item-body">
+          <div class="item-title">文法与铺砖的不可判定清单</div>
+          <div class="gist">5.6 的结论集中放这儿。</div>
+          <div class="stmt">0 型文法的成员判定、两个 CFG 交为空、平面/象限铺砖，全部不可判定。</div>
+          <div class="src">来源：<b>讲义</b> · §5.6 · 见 <a href="#t21">T21</a>–<a href="#t23">T23</a></div>
+        </div>
+        <span class="caret">▾ 点开看要点</span>
+      </div>
+      <div class="proof">
+        <ul>
+          <li><strong>0 型文法成员判定</strong>：因为 0 型文法 ⇔ 图灵机，判定成员就是判定停机。</li>
+          <li><strong>CFG 交为空</strong>：交集中的串编码了一条合法推导 $S\Rightarrow\cdots\Rightarrow w$，非空 ⇔ $w\in L(G)$。</li>
+          <li><strong>铺砖</strong>：砖块边上的标记记录纸带符号和状态，铺满第一象限 ⇔ 存在无限合法计算 ⇔ $M$ 在 $\varepsilon$ 上不停机。</li>
+        </ul>
+        <div class="box red">别记错：CFG 的<strong>成员判定</strong>是可判定的（CYK），不可判定的是两个 CFG 的<strong>交为空</strong>。</div>
+      </div>
+    </article>
+
+  </main>
+</div>
+
+<footer>
+  来源：TC05.pdf（Chapter 5 Undecidability，54 页）· 讲义署名 Weizhong Zhang，复旦大学大数据学院 · 教材 Lewis &amp; Papadimitriou, <em>Elements of the Theory of Computation</em> 2nd ed.<br>
+  公式由离线 KaTeX 渲染，断网可用。点击任意条目展开 / 收起证明。
+</footer>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script>
+(function () {
+  // KaTeX
+  function render() {
+    if (!window.renderMathInElement) return;
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false}
+      ],
+      throwOnError: false,
+      errorColor: "#dc2626",
+      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "option"]
+    });
+  }
+  render();
+
+  // 点击展开 / 收起
+  var items = Array.prototype.slice.call(document.querySelectorAll(".item"));
+  items.forEach(function (item) {
+    var head = item.querySelector(".item-head");
+    var caret = item.querySelector(".caret");
+    function toggle() {
+      var open = item.classList.toggle("open");
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      caret.textContent = open ? "▴ 点开收起" : "▾ 点开看" + (item.classList.contains("c") ? "要点" : "证明");
+    }
+    // 初始化文案
+    caret.textContent = "▾ 点开看" + (item.classList.contains("c") ? "要点" : "证明");
+    head.addEventListener("click", toggle);
+    head.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  });
+
+  // 全部展开 / 收起（只对当前可见的条目生效）
+  document.getElementById("expandAll").addEventListener("click", function () {
+    items.forEach(function (item) {
+      if (item.classList.contains("hidden")) return;
+      item.classList.add("open");
+      item.querySelector(".item-head").setAttribute("aria-expanded", "true");
+      item.querySelector(".caret").textContent = "▴ 点开收起";
+    });
+  });
+  document.getElementById("collapseAll").addEventListener("click", function () {
+    items.forEach(function (item) {
+      item.classList.remove("open");
+      item.querySelector(".item-head").setAttribute("aria-expanded", "false");
+      item.querySelector(".caret").textContent = "▾ 点开看" + (item.classList.contains("c") ? "要点" : "证明");
+    });
+  });
+
+  // 搜索过滤
+  var q = document.getElementById("q");
+  q.addEventListener("input", function () {
+    var s = (q.value || "").trim().toLowerCase();
+    var hit = 0;
+    items.forEach(function (item) {
+      var hay = (item.textContent + " " + (item.getAttribute("data-tags") || "")).toLowerCase();
+      var ok = !s || hay.indexOf(s) >= 0;
+      item.classList.toggle("hidden", !ok);
+      if (ok) hit++;
+    });
+    var old = document.getElementById("noResult");
+    if (old) old.parentNode.removeChild(old);
+    if (!hit) {
+      var d = document.createElement("div");
+      d.id = "noResult";
+      d.className = "empty";
+      d.textContent = "没有匹配的条目。换个关键词试试，比如「Rice」「对角化」「空带」。";
+      document.querySelector(".content").appendChild(d);
+    }
+  });
+
+  // 目录锚点跳转时自动展开目标
+  Array.prototype.slice.call(document.querySelectorAll("#toc a")).forEach(function (a) {
+    a.addEventListener("click", function () {
+      var id = a.getAttribute("href").slice(1);
+      var target = document.getElementById(id);
+      if (target && target.classList.contains("item") && !target.classList.contains("open")) {
+        target.querySelector(".item-head").click();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
