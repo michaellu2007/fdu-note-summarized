@@ -220,34 +220,38 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
   <aside class="sidebar">
     <div class="toc-title">目录</div>
     <ul class="toc-list" id="toc">
-      <li class="toc-group-h">核心定理</li>
-      <li><a href="#t01"><span class="tid">T1</span> Church–Turing 论题</a></li>
-      <li><a href="#t02"><span class="tid">T2</span> 算法与递归</a></li>
-      <li><a href="#t03"><span class="tid">T3</span> 图灵机可编码</a></li>
-      <li><a href="#t04"><span class="tid">T4</span> 通用图灵机 UTM</a></li>
+      <li class="toc-group-h">核心定理 · 论题与通用机</li>
+      <li><a href="#t01"><span class="tid">T1</span> Church–Turing 论题（模型等价）</a></li>
+      <li><a href="#t02"><span class="tid">T2</span> 算法 ⇒ 递归函数</a></li>
+      <li><a href="#t03"><span class="tid">T3</span> TM 编码引理</a></li>
+      <li><a href="#t04"><span class="tid">T4</span> 通用图灵机 UTM（存在定理）</a></li>
+      <li class="toc-group-h">核心定理 · 停机与对角化</li>
       <li><a href="#t05"><span class="tid">T5</span> 停机语言 H 不可判定</a></li>
-      <li><a href="#t06"><span class="tid">T6</span> H₁ 的补不是 r.e.</a></li>
-      <li><a href="#t07"><span class="tid">T7</span> H 是 r.e.</a></li>
-      <li><a href="#t08"><span class="tid">T8</span> r.e. 全递归 ⇔ H 递归</a></li>
-      <li><a href="#t09"><span class="tid">T9</span> r.e. 对补不封闭</a></li>
+      <li><a href="#t06"><span class="tid">T6</span> 对角化引理（H̄₁ 非 r.e.）</a></li>
+      <li><a href="#t07"><span class="tid">T7</span> H 的 r.e. 性（U 半判定）</a></li>
+      <li><a href="#t08"><span class="tid">T8</span> H 的 r.e. 完备性</a></li>
+      <li><a href="#t09"><span class="tid">T9</span> r.e. 对补不封闭（反例 H₁）</a></li>
+      <li class="toc-group-h">核心定理 · 归约</li>
       <li><a href="#t10"><span class="tid">T10</span> 归约的定义</a></li>
       <li><a href="#t11"><span class="tid">T11</span> 归约传递不可判定</a></li>
-      <li><a href="#t12"><span class="tid">T12</span> 七个 TM 问题</a></li>
-      <li><a href="#t13"><span class="tid">T13</span> 空带停机 (b)</a></li>
-      <li><a href="#t14"><span class="tid">T14</span> 某输入停机 (c)</a></li>
-      <li><a href="#t15"><span class="tid">T15</span> 全输入停机 (d)</a></li>
-      <li><a href="#t16"><span class="tid">T16</span> 两机等价 (e)</a></li>
-      <li><a href="#t17"><span class="tid">T17</span> 递归 ⇔ 双边 r.e.</a></li>
-      <li><a href="#t18"><span class="tid">T18</span> r.e. ⇔ Turing 可枚举</a></li>
-      <li><a href="#t19"><span class="tid">T19</span> 递归 ⇔ 字典序枚举</a></li>
-      <li><a href="#t20"><span class="tid">T20</span> Rice 定理</a></li>
-      <li><a href="#t21"><span class="tid">T21</span> 文法成员判定</a></li>
-      <li><a href="#t22"><span class="tid">T22</span> CFG 交为空</a></li>
-      <li><a href="#t23"><span class="tid">T23</span> 铺砖问题</a></li>
+      <li><a href="#t12"><span class="tid">T12</span> TM 七大不可判定问题</a></li>
+      <li><a href="#t13"><span class="tid">T13</span> 空带停机 (b)｜H ≤ 空带</a></li>
+      <li><a href="#t14"><span class="tid">T14</span> 某输入停机 (c)｜擦输入壳</a></li>
+      <li><a href="#t15"><span class="tid">T15</span> 全输入停机 (d)｜同一壳</a></li>
+      <li><a href="#t16"><span class="tid">T16</span> 两机等价 (e)｜全接受机标尺</a></li>
+      <li class="toc-group-h">核心定理 · 递归与枚举</li>
+      <li><a href="#t17"><span class="tid">T17</span> 双边 r.e. ⇒ 递归（重点）</a></li>
+      <li><a href="#t18"><span class="tid">T18</span> Turing 可枚举等价定理</a></li>
+      <li><a href="#t19"><span class="tid">T19</span> 字典序枚举定理</a></li>
+      <li class="toc-group-h">核心定理 · Rice 与不可判定</li>
+      <li><a href="#t20"><span class="tid">T20</span> Rice 定理（语义性质）</a></li>
+      <li><a href="#t21"><span class="tid">T21</span> 0 型文法成员判定</a></li>
+      <li><a href="#t22"><span class="tid">T22</span> CFG 交为空不可判定</a></li>
+      <li><a href="#t23"><span class="tid">T23</span> 铺砖不可判定</a></li>
       <li class="toc-group-h">高频题目结论</li>
       <li><a href="#c01"><span class="tid">C1</span> 对角化三连</a></li>
       <li><a href="#c02"><span class="tid">C2</span> H 的三个身份</a></li>
-      <li><a href="#c03"><span class="tid">C3</span> ε 停机不可判定</a></li>
+      <li><a href="#c03"><span class="tid">C3</span> 空串停机不可判定</a></li>
       <li><a href="#c04"><span class="tid">C4</span> 存在/全体停机</a></li>
       <li><a href="#c05"><span class="tid">C5</span> Rice 四大常见例</a></li>
       <li><a href="#c06"><span class="tid">C6</span> 归约方向口诀</a></li>
@@ -285,7 +289,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T1</span>
         <div class="item-body">
-          <div class="item-title">Church–Turing 论题</div>
+          <div class="item-title">Church–Turing 论题：所有计算模型给出同一个函数集</div>
           <div class="gist">人话：直觉里「能算出来的」，恰好就是图灵机能算的。这是个赌注，不是能证的定理。</div>
           <div class="stmt">直觉的「可计算」函数 $=$ 由图灵机计算的函数。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-51">§5.1</a> · P2–P4</div>
@@ -304,7 +308,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T2</span>
         <div class="item-body">
-          <div class="item-title">算法、递归与可判定</div>
+          <div class="item-title">算法必然递归：处处停机 ⇒ 全递归函数</div>
           <div class="gist">人话：「算法」比「程序」强——它还保证停下来。所以算法算出来的函数一定是全的、递归的。</div>
           <div class="stmt">算法 $=$ 总是停机并给出正确答案的程序 $\Rightarrow$ 它计算的函数是递归的；问题可判定 $\iff$ 它对应的语言是递归的。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-51">§5.1</a> · P5</div>
@@ -330,7 +334,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T3</span>
         <div class="item-body">
-          <div class="item-title">图灵机的可编码性</div>
+          <div class="item-title">TM 编码引理：把任意机器压成固定字母表的串</div>
           <div class="gist">人话：状态数和字母表大小没有上界，但通用机 U 是固定的，所以它没法给每个符号配一个专属符号——得先把 M 编码成一串统一格式的文字。</div>
           <div class="stmt">任意图灵机 $M$ 的状态、符号与转移函数都可编码为固定字母表上的串 $\lceil M\rceil$。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-52">§5.2</a> · P6–P11</div>
@@ -357,7 +361,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T4</span>
         <div class="item-body">
-          <div class="item-title">通用图灵机（UTM）存在</div>
+          <div class="item-title">通用图灵机存在定理：一台机器模拟所有机器</div>
           <div class="gist">人话：存在一台固定的机器 U，喂给它「某台机器的代码 + 某个输入」，它就照着那台机器的样子跑。这就是「计算机」这个概念的数学版本。</div>
           <div class="stmt">存在固定的图灵机 $U$，使得 $U(\lceil M\rceil\lceil w\rceil)=\lceil M\rceil(w)$，且 $U$ 在 $\lceil M\rceil\lceil w\rceil$ 上停机 $\iff$ $M$ 在 $w$ 上停机。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-52">§5.2</a> · P12–P16</div>
@@ -391,7 +395,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T5</span>
         <div class="item-body">
-          <div class="item-title">停机语言 $H$ 不可判定</div>
+          <div class="item-title">停机语言不可判定定理（对角化）</div>
           <div class="gist">人话：不可能写这么一个程序——给它任意代码和输入，它总能正确回答「这段代码会不会停」。</div>
           <div class="stmt">$H=\{\lceil M\rceil\lceil w\rceil: \text{TM } M \text{ halts on input } w\}$ 不是递归语言。因此递归语言类是 r.e. 语言类的真子集。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P17–P19</div>
@@ -423,7 +427,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T6</span>
         <div class="item-body">
-          <div class="item-title">$\overline{H_1}$ 不是 r.e. 语言</div>
+          <div class="item-title">对角化引理：$H_1$ 的补连 r.e. 都不是</div>
           <div class="gist">人话：连「列出所有会自我停机的机器」都做不到，更别说列出它们的反面。这一步靠的是拿机器自己的编码喂给自己。</div>
           <div class="stmt">$\overline{H_1}=\{\lceil M\rceil: M \text{ 不是合法编码，或 } M \text{ 在 } \lceil M\rceil \text{ 上不停机}\}$ 不是 r.e. 语言。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P20–P22</div>
@@ -445,7 +449,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T7</span>
         <div class="item-body">
-          <div class="item-title">$H$ 是 r.e. 语言</div>
+          <div class="item-title">$H$ 的 r.e. 性：通用机 $U$ 半判定 $H$</div>
           <div class="gist">人话：停机问题虽然不可判定，但「半可判定」——真停机的话，你等下去总能等到答案；不停机的话就永远等不到。</div>
           <div class="stmt">$H$ 递归可枚举：$L(U)=H$，通用图灵机 $U$ 半判定 $H$。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P19</div>
@@ -467,7 +471,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T8</span>
         <div class="item-body">
-          <div class="item-title">所有 r.e. 语言都递归 $\iff$ $H$ 递归</div>
+          <div class="item-title">$H$ 的 r.e. 完备性：所有 r.e. 语言都归约到 $H$</div>
           <div class="gist">人话：H 是 r.e. 世界里最难的那一个。只要 H 能判定，所有 r.e. 语言都能判定；H 不能，就说明 r.e. 里确实有判不了的。</div>
           <div class="stmt">每个 r.e. 语言都是递归的 $\iff$ 这个特定的 r.e. 语言 $H$ 是递归的。等价说法：任意 r.e. 语言都可归约到 $H$，$H$ 对 r.e. 语言是完备的。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P23</div>
@@ -492,7 +496,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T9</span>
         <div class="item-body">
-          <div class="item-title">r.e. 语言类对补不封闭</div>
+          <div class="item-title">r.e. 类对补不封闭定理（反例 $H_1$）</div>
           <div class="gist">人话：能「列出所有肯定答案」的语言，它的反面未必也能列出来。停机问题就是那个反例。</div>
           <div class="stmt">递归可枚举语言类不封闭于补集。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-53">§5.3</a> · P24</div>
@@ -514,7 +518,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T10</span>
         <div class="item-body">
-          <div class="item-title">归约的定义</div>
+          <div class="item-title">归约的定义：递归翻译器 + 答案保持</div>
           <div class="gist">人话：把问题 A 的每个实例，用一个总能算完的函数翻译成问题 B 的实例；翻译前后答案是同一个。这样 B 会做，A 也会做。</div>
           <div class="stmt">$\tau:\Sigma^*\to\Sigma^*$ 是递归函数，且 $x\in L_1\iff \tau(x)\in L_2$。称 $\tau$ 是从 $L_1$ 到 $L_2$ 的归约，记作 $L_1\le L_2$。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P26</div>
@@ -536,7 +540,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T11</span>
         <div class="item-body">
-          <div class="item-title">归约传递不可判定性</div>
+          <div class="item-title">归约传递不可判定性定理：难 ⇒ 难</div>
           <div class="gist">人话：如果「难问题」能翻译成「这问题」，而「这问题」是可判定的，那难问题也就可判定了——矛盾。所以这问题也难。</div>
           <div class="stmt">若 $L_1$ 不递归，且存在从 $L_1$ 到 $L_2$ 的归约，则 $L_2$ 也不递归。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P27</div>
@@ -563,7 +567,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T12</span>
         <div class="item-body">
-          <div class="item-title">七个关于图灵机的不可判定问题</div>
+          <div class="item-title">TM 七大不可判定问题清单</div>
           <div class="gist">人话：这一页是后面所有归约练习的题库。看懂每个问题在问什么，比背证明重要。</div>
           <div class="stmt">下列问题都不可判定（讲义 (a)–(g)）。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P28、P32</div>
@@ -588,7 +592,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T13</span>
         <div class="item-body">
-          <div class="item-title">(b) 空带停机不可判定</div>
+          <div class="item-title">空带停机不可判定：归约 $H\le$ 空带停机</div>
           <div class="gist">人话：把任意输入 $w$ 事先写进一台新机器里，让「在 $w$ 上跑」变成「在空带上跑」。</div>
           <div class="stmt">$L=\{\lceil M\rceil: M \text{ halts on } \varepsilon\}$ 不可判定。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P29</div>
@@ -610,7 +614,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T14</span>
         <div class="item-body">
-          <div class="item-title">(c) 「存在某输入停机」不可判定</div>
+          <div class="item-title">「某输入停机」不可判定：擦输入壳子</div>
           <div class="gist">人话：造一个「把输入全擦掉」的壳子，于是它在任何输入上的行为都等于 $M$ 在空串上的行为。</div>
           <div class="stmt">$L'=\{\lceil M\rceil: M \text{ halts on some input}\}$ 不可判定。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P30</div>
@@ -633,7 +637,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T15</span>
         <div class="item-body">
-          <div class="item-title">(d) 「所有输入都停机」不可判定</div>
+          <div class="item-title">「全输入停机」不可判定：同一个擦输入壳子</div>
           <div class="gist">人话：和 (c) 用的是同一个机器——擦掉输入再跑 $M$。「存在一个」和「全部」在这里同时成立或同时不成立。</div>
           <div class="stmt">$\{\lceil M\rceil: M \text{ halts on every input string}\}$ 不可判定。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P30</div>
@@ -652,7 +656,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T16</span>
         <div class="item-body">
-          <div class="item-title">(e) 两台 TM 停机集合相同不可判定</div>
+          <div class="item-title">两机停机集合相同不可判定：全接受机当标尺</div>
           <div class="gist">人话：拿一台「什么输入都立刻接受」的机器当标尺。M 和它等价，就等于 M 在所有输入上都停机。</div>
           <div class="stmt">给定 $M_1,M_2$，判定它们停机的输入串集合是否相同，是不可判定的。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-54">§5.4</a> · P31</div>
@@ -675,8 +679,8 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T17</span>
         <div class="item-body">
-          <div class="item-title">$L$ 递归 $\iff$ $L$ 与 $\overline L$ 都 r.e.</div>
-          <div class="gist">人话：如果「是」和「否」两边都能被列出，那交替跑这两个列表，必有一个先给出答案——就得到判定器。</div>
+          <div class="item-title">双边 r.e. 判定定理：$L$ 与 $\overline{L}$ 都 r.e. $\Rightarrow L$ 递归</div>
+          <div class="gist">人话：这就是「一个语言和它的补集都 r.e.，则它递归」那条定理。做法是交替跑两边的半判定器，必有一个先给出答案。</div>
           <div class="stmt">$L$ 是递归语言，当且仅当 $L$ 和 $\overline L$ 都是递归可枚举的。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P33</div>
         </div>
@@ -703,7 +707,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T18</span>
         <div class="item-body">
-          <div class="item-title">r.e. $\iff$ Turing 可枚举</div>
+          <div class="item-title">Turing 可枚举等价定理：r.e. ⇔ 能打印出成员</div>
           <div class="gist">人话：「能半判定」和「能把成员一个个打印出来」是同一件事，只是换了个说法。</div>
           <div class="stmt">语言 $L$ 是 r.e. $\iff$ 存在图灵机枚举 $L$。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P34–P37</div>
@@ -734,7 +738,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T19</span>
         <div class="item-body">
-          <div class="item-title">递归 $\iff$ 字典序 Turing 可枚举</div>
+          <div class="item-title">字典序枚举定理：递归 ⇔ 按序打印成员</div>
           <div class="gist">人话：如果枚举是按字典序排队输出的，那判定就变得很简单——等到 w 或者比 w 更靠后的串出来，就能下结论。</div>
           <div class="stmt">$L$ 递归 $\iff$ $L$ 可按字典序 Turing 枚举。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P38–P39</div>
@@ -762,7 +766,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T20</span>
         <div class="item-body">
-          <div class="item-title">Rice 定理</div>
+          <div class="item-title">Rice 定理：非平凡的语义性质皆不可判定</div>
           <div class="gist">人话：关于「这台机器接受的语言是什么样」的任何非平凡问题，都不可判定。别一个个证明，直接用它。</div>
           <div class="stmt">若 $S$ 是 r.e. 语言的一个类，且指标集 $\mathscr I(S)=\{\lceil M\rceil: L(M)\in S\}$ 既非空、也不是全体指标集，则 $\mathscr I(S)$ 不可判定。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-55">§5.5</a> · P40–P48</div>
@@ -800,7 +804,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T21</span>
         <div class="item-body">
-          <div class="item-title">文法成员判定不可判定</div>
+          <div class="item-title">0 型文法成员判定不可判定</div>
           <div class="gist">人话：给一个任意文法（不是 CFG，是 0 型文法）和一个串，问这个串能不能被推导出来——没有算法。</div>
           <div class="stmt">不存在算法，给定任意文法 $G$ 和任意串 $w$，判定 $w\in L(G)$ 是否成立。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-56">§5.6</a> · P49</div>
@@ -823,7 +827,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T22</span>
         <div class="item-body">
-          <div class="item-title">两个 CFG 的交是否为空：不可判定</div>
+          <div class="item-title">CFG 交为空不可判定：合法推导编码法</div>
           <div class="gist">人话：把「w 能否由 G 推导出来」编码成「两个 CFL 有没有公共串」。有公共串 ⇔ 存在一条从 S 到 w 的合法推导。</div>
           <div class="stmt">给定两个上下文无关文法 $G_1,G_2$，判定 $L(G_1)\cap L(G_2)=\varnothing$ 是不可判定的。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-56">§5.6</a> · P49–P52</div>
@@ -854,7 +858,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">T23</span>
         <div class="item-body">
-          <div class="item-title">铺砖问题不可判定</div>
+          <div class="item-title">铺砖不可判定：计算历史编码法</div>
           <div class="gist">人话：给定几种带颜色的方块，问能不能铺满平面且相邻边对得上——办不到。限定「固定原点、铺满第一象限」后，证明就简单了。</div>
           <div class="stmt">给定有限方形瓷砖图案集合，能否铺满整个平面且相邻边匹配，是不可判定的。固定原点砖、只问第一象限的版本同样不可判定。</div>
           <div class="src">来源：<b>讲义</b> · <a href="#grp-56">§5.6</a> · P53–P54</div>
@@ -884,7 +888,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C1</span>
         <div class="item-body">
-          <div class="item-title">对角化三连</div>
+          <div class="item-title">对角化三连：$H_1$ 非递归 / $\overline{H_1}$ 非 r.e. / $H_1$ 是 r.e.</div>
           <div class="gist">考试里最常被引用的三句话。</div>
           <div class="stmt">$H_1=\{\lceil M\rceil:M\text{ halts on }\lceil M\rceil\}$ 不可判定；$\overline{H_1}$ 不是 r.e.；$H_1$ 本身是 r.e.</div>
           <div class="src">来源：<b>讲义</b> · §5.3 · 见 <a href="#t05">T5</a>、<a href="#t06">T6</a>、<a href="#t07">T7</a></div>
@@ -906,7 +910,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C2</span>
         <div class="item-body">
-          <div class="item-title">$H$ 的三个身份</div>
+          <div class="item-title">$H$ 的三重身份：r.e.、非递归、r.e.-完备</div>
           <div class="gist">一句话背下来，能省很多证明。</div>
           <div class="stmt">$H$ 是 r.e.；$H$ 不是递归；$H$ 对 r.e. 语言完备（所有 r.e. 语言都归约到它）。</div>
           <div class="src">来源：<b>讲义</b> · §5.3 · 见 <a href="#t05">T5</a>、<a href="#t07">T7</a>、<a href="#t08">T8</a></div>
@@ -927,7 +931,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C3</span>
         <div class="item-body">
-          <div class="item-title">「在空串上停机」不可判定</div>
+          <div class="item-title">空串停机不可判定：Rice 的常用起点</div>
           <div class="gist">Rice 定理证明的起点，也是最常拿来当归约源的问题。</div>
           <div class="stmt">$H_\varepsilon=\{\lceil M\rceil:M\text{ halts on }\varepsilon\}$ 不可判定。</div>
           <div class="src">来源：<b>讲义</b> · §5.4 (b) · 见 <a href="#t13">T13</a></div>
@@ -945,7 +949,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C4</span>
         <div class="item-body">
-          <div class="item-title">「存在 / 全体」停机都不可判定</div>
+          <div class="item-title">「存在 / 全体」停机不可判定：擦输入壳</div>
           <div class="gist">一个「擦掉输入」的壳子，同时解决两条。</div>
           <div class="stmt">$\{\lceil M\rceil: M\text{ halts on some input}\}$ 与 $\{\lceil M\rceil:M\text{ halts on every input}\}$ 都不可判定。</div>
           <div class="src">来源：<b>讲义</b> · §5.4 (c)(d) · 见 <a href="#t14">T14</a>、<a href="#t15">T15</a></div>
@@ -963,7 +967,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C5</span>
         <div class="item-body">
-          <div class="item-title">Rice 定理的四个常见实例</div>
+          <div class="item-title">Rice 四例：空语言 / 有限 / 全集 / 含空串</div>
           <div class="gist">看到这些问法，直接用 Rice，别从头归因约。</div>
           <div class="stmt">给定 $\lceil M\rceil$，判定 $L(M)=\varnothing$、$L(M)$ 有限、$L(M)=\Sigma^*$、$\varepsilon\in L(M)$，全都不可判定。</div>
           <div class="src">来源：<b>讲义</b> · §5.5 · 见 <a href="#t20">T20</a></div>
@@ -987,7 +991,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C6</span>
         <div class="item-body">
-          <div class="item-title">归约方向口诀</div>
+          <div class="item-title">归约方向口诀：已知难题 ≤ 待证问题</div>
           <div class="gist">写归约前先确认方向，写反了整题就废。</div>
           <div class="stmt">$L_1\le L_2$：$L_2$ 可判定 $\Rightarrow L_1$ 可判定；$L_1$ 不可判定 $\Rightarrow L_2$ 不可判定。</div>
           <div class="src">来源：<b>讲义</b> · §5.4 · 见 <a href="#t11">T11</a></div>
@@ -1008,7 +1012,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C7</span>
         <div class="item-body">
-          <div class="item-title">三种「可枚举」的对应关系</div>
+          <div class="item-title">枚举三等价：r.e. / 递归的三种换说法</div>
           <div class="gist">考试问「某语言是不是 r.e. / 递归」时，换一个等价说法往往更好证。</div>
           <div class="stmt">r.e. $\iff$ Turing 可枚举；递归 $\iff$ 字典序 Turing 可枚举；递归 $\iff$ $L$ 与 $\overline L$ 都 r.e.</div>
           <div class="src">来源：<b>讲义</b> · §5.5 · 见 <a href="#t17">T17</a>–<a href="#t19">T19</a></div>
@@ -1030,7 +1034,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C8</span>
         <div class="item-body">
-          <div class="item-title">通用机的关键等式</div>
+          <div class="item-title">UTM 关键等式：$U(\lceil M\rceil\lceil w\rceil)=\lceil M\rceil(w)$</div>
           <div class="gist">一句话说清 UTM 在干什么。</div>
           <div class="stmt">$U(\lceil M\rceil\lceil w\rceil)=\lceil M\rceil(w)$，且 $U$ 停机 $\iff M$ 在 $w$ 上停机。</div>
           <div class="src">来源：<b>讲义</b> · §5.2 · 见 <a href="#t04">T4</a></div>
@@ -1047,7 +1051,7 @@ footer { border-top: 1px solid var(--line); padding: 20px 26px 40px; text-align:
       <div class="item-head" role="button" tabindex="0" aria-expanded="false">
         <span class="tid">C9</span>
         <div class="item-body">
-          <div class="item-title">文法与铺砖的不可判定清单</div>
+          <div class="item-title">文法 / CFG / 铺砖不可判定清单</div>
           <div class="gist">5.6 的结论集中放这儿。</div>
           <div class="stmt">0 型文法的成员判定、两个 CFG 交为空、平面/象限铺砖，全部不可判定。</div>
           <div class="src">来源：<b>讲义</b> · §5.6 · 见 <a href="#t21">T21</a>–<a href="#t23">T23</a></div>
