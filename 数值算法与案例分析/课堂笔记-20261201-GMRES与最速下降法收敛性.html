@@ -70,7 +70,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <p class="eyebrow">数值算法与案例分析 Ⅰ · 邵美悦 · 12 月 1 日</p>
 <h1>GMRES 为什么可能不收敛，以及最速下降那一步老师卡在哪</h1>
-<p class="lede">这天的板书从多重网格收尾，接 Krylov 子空间、GMRES、预条件，最后落到对称正定情形的最速下降法。<strong>最后一张板书停在 $\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}$ 上，$L(x_{k+1})\le\gamma L(x_k)$ 没证完。</strong>本文把这步补完，并说明板书最后一行少了一个平方。</p>
+<p class="lede">这天的笔记从「12.1」的分裂迭代与阻尼修正开始，接 GMRES、预条件，最后落到对称正定情形的最速下降法。第 1 张照片「12.1」以上的旧板不收。<strong>最后一张板书停在 $\gamma=\frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}$ 上，$L(x_{k+1})\le\gamma L(x_k)$ 没证完。</strong>本文把这步补完，并说明板书最后一行少了一个平方。</p>
 
 <div class="box warn">
 <p class="label">来源判据（先看这个再看正文）</p>
@@ -80,16 +80,14 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <li><span class="tag a">讲义 §x.y</span> 本篇<strong>没有</strong>——8 份 PDF 里查不到对应章节；</li>
 <li>没有标签的段落 = <strong>我按教材补的推导</strong>。最速下降收敛性证明的收口、GMRES 反例的解释、Kantorovich 与 Chebyshev 两条备用路线都属于这一类。</li>
 </ul>
-<p>五张照片是 <code>课堂板书拍照/12.1/1.jpg</code> 到 <code>5.jpg</code>。第 1 张上半部是<strong>上一课多重网格的旧板</strong>（和 11.17 笔记第五部分接得上），下半部才写了「12.1」。</p>
+<p>五张照片是 <code>课堂板书拍照/12.1/1.jpg</code> 到 <code>5.jpg</code>。<strong>第 1 张只取「12.1」以下的内容</strong>；上半部是上一课的旧板，不收。</p>
 </div>
 
 <nav class="toc">
 <p class="label" style="font-size:12.5px;letter-spacing:.06em;color:var(--ink3);margin:0">目录</p>
 <ol>
-<li><a href="#p1">第一部分 · 开场：多重网格留下的两个问题</a>
-  <ol><li><a href="#s11">1.1 差分矩阵与那个不对的三角恒等式</a> <span class="tag">板书 1</span></li>
-  <li><a href="#s12">1.2 Krylov 子空间：为什么精确解在 $K_n$ 里</a> <span class="tag">板书 1</span></li>
-  <li><a href="#s13">1.3 分裂迭代、阻尼修正与收缩因子</a> <span class="tag">板书 1</span></li></ol>
+<li><a href="#p1">第一部分 · 12.1 开场：分裂迭代与阻尼修正</a>
+  <ol><li><a href="#s11">1.1 分裂迭代、阻尼修正与收缩因子</a> <span class="tag">板书 1</span></li></ol>
 </li>
 <li><a href="#p2">第二部分 · GMRES：把大问题压成小最小二乘</a>
   <ol><li><a href="#s21">2.1 极小残差条件的四种写法</a> <span class="tag">板书 2</span></li>
@@ -122,57 +120,31 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <hr>
 
-<h2 id="p1">第一部分 · 开场：多重网格留下的两个问题</h2>
+<h2 id="p1">第一部分 · 12.1 开场：分裂迭代与阻尼修正</h2>
 <div class="box warn">
 <p class="label">本部分来源表</p>
 <table>
 <tr><th>小节</th><th>来源</th><th>说明</th></tr>
-<tr><td><a href="#s11">1.1</a> 差分矩阵与三角恒等式</td><td><span class="tag">板书 1</span></td><td>上一课旧板，11.17 笔记第五部分已提过那个 <code>+</code> 号笔误</td></tr>
-<tr><td><a href="#s12">1.2</a> Krylov 子空间</td><td><span class="tag">板书 1</span></td><td>被划掉的一行原样保留并解释</td></tr>
-<tr><td><a href="#s13">1.3</a> 分裂迭代与阻尼修正</td><td><span class="tag">板书 1</span></td><td>标着「12.1」的第一块，右半张的迭代差递推下标潦草，按标准格式读</td></tr>
+<tr><td><a href="#s11">1.1</a> 分裂迭代与阻尼修正</td><td><span class="tag">板书 1</span></td><td>只取第 1 张照片「12.1」以下；上半部旧板不收</td></tr>
 </table>
 </div>
 
-<h3 id="s11">1.1 差分矩阵与那个不对的三角恒等式 <span class="tag">板书 1</span></h3>
-<p>板书从一维 Poisson 方程重新开始：</p>
-\[-u''=f,\qquad -\frac{u_{i+1}+u_{i-1}-2u_i}{h^2}=f_i.\]
-<p>左图画的是一条带高频振荡的解和它的粗网格表示；中间写了 <code>[[2,−1],[−1,2]]</code> 这样的三对角块，配一句中文：</p>
-<pre>先粗网格，半直值（字迹难辨），然后 splitting 出多级平差
-把粗网格的解作为 pre conditioner</pre>
-<p>右手写的是</p>
-\[2+2\cos\frac{2k\pi}{n+1}=4\sin^2\frac{k\pi}{n+1}\gt 0.\]
-<div class="box warn">
-<p class="label">板书笔误，不是读数问题</p>
-<p>放大 5 倍后左边确实是加号、右边确实是 $\sin^2$。但恒等式
-\(2-2\cos\theta=4\sin^2(\theta/2)\)，而 \(2+2\cos\theta=4\cos^2(\theta/2)\)。
-要得到右边那个正的 $4\sin^2\frac{k\pi}{n+1}$，左边必须是减号。11.17 笔记的附录已经记录过同一处；这天的板是重复写了一遍。<strong>正定性结论不受影响</strong>：一维离散 Laplace 的特征值是 \(2-2\cos\frac{k\pi}{n+1}=4\sin^2\frac{k\pi}{2(n+1)}\gt 0\)。</p>
-</div>
-
-<h3 id="s12">1.2 Krylov 子空间：为什么精确解在 $K_n$ 里 <span class="tag">板书 1</span></h3>
-<p>板书定义：</p>
-\[K(A,r,k)=\operatorname{span}\{r,Ar,\dots,A^{k-1}r\}.\]
-<p>接着写 \(A^*=p(A)\)、\(A^{-1}b=p(A)b\in K(A,b,n)\)，然后<strong>把后半句划掉</strong>，旁边补了一句「在 $K(A,b,n)$ 中对 $A^{-1}b$ 有好的多项式」。这句被划掉的话其实是对的，条件要说清：</p>
-<div class="box key">
-<p class="label">Cayley–Hamilton 给出的精确终止</p>
-<p>设 \(A\) 非奇异，特征多项式 \(\det(tI-A)=t^n+c_{n-1}t^{n-1}+\cdots+c_0\)，\(c_0\neq0\)。由 Cayley–Hamilton，</p>
-\[A^n+c_{n-1}A^{n-1}+\cdots+c_1A+c_0I=0\]
-<p>两边右乘 \(A^{-1}b\) 并除以 \(c_0\)：</p>
-\[A^{-1}b=-\frac{1}{c_0}\left(A^{n-1}+c_{n-1}A^{n-2}+\cdots+c_1I\right)b.\]
-<p>右边是 \(b,Ab,\dots,A^{n-1}b\) 的线性组合，所以 \(x_*=A^{-1}b\in K(A,b,n)\)。<strong>这正是 GMRES 至多 n 步终止的理由</strong>；板书划掉的写法大概是嫌「对任意 A」说得太满——A 奇异时解可能根本不存在。</p>
-</div>
-<p>再把迭代写成 Krylov 形式：</p>
-\[r=b-Ax,\qquad x=x_0+A^{-1}r=x_0+p(A)r,\qquad x_k=x_0+\Delta x_k,\qquad \Delta x_k\in K(A,r,k).\]
-<p>「找一个次数 $\le k-1$ 的多项式逼近 $A^{-1}$」从此变成主线索。板书写下的下一句就是 <strong>How to choose P_k(?)</strong>。</p>
-
-<h3 id="s13">1.3 分裂迭代、阻尼修正与收缩因子 <span class="tag">板书 1</span></h3>
-<p>标着「12.1」的左半张复习了分裂迭代：</p>
+<h3 id="s11">1.1 分裂迭代、阻尼修正与收缩因子 <span class="tag">板书 1</span></h3>
+<p>「12.1」的左半张复习了分裂迭代：</p>
 \[A=M-N,\qquad Mx_{k+1}=b+Nx_k,\qquad \rho(M^{-1}N)\lt 1.\]
-<p>误差 \(e_k=x_k-x_*\) 满足 \(e_{k+1}=M^{-1}Ne_k\)，谱半径判据保证 \(e_k\to0\)。右半张把「精确修正」和「阻尼修正」并排放：</p>
-\[x_{k+1}=x_k+A^{-1}r_k,\qquad \widehat x_{k+1}=x_k+(I+\sigma A)^{-1}(b-Ax_k),\]
-\[B_\sigma=I-(I+\sigma A)^{-1}A.\]
-<p>于是相邻两次迭代之差按 \(B_\sigma\) 收缩：</p>
-\[\|\widehat x_{k+1}-\widehat x_k\|\le \|B_\sigma\|\;\|\widehat x_k-\widehat x_{k-1}\|,\qquad \|B_\sigma\|\lt 1.\]
-<p>板书右端下标写得潦草；这里按标准误差递推读。<strong>直观</strong>：\((I+\sigma A)^{-1}\) 对高频分量（大 $\lambda$）压得更狠，所以它天然像一个平滑器——和多重网格「先磨掉高频」是同一件事。</p>
+<p>误差 \(e_k=x_k-x_*\) 满足 \(e_{k+1}=M^{-1}Ne_k\)，谱半径判据保证 \(e_k\to0\)。右半张把「精确修正」和「带 $\Delta A$ 的修正」并排放：</p>
+\[x_{k+1}=x_k+A^{-1}r_k,\qquad \widehat x_{k+1}=x_k+(A+\Delta A)^{-1}(b-Ax_k),\]
+\[B_K=I-(A+\Delta A)^{-1}A.\]
+<p>于是相邻两次迭代之差按 \(B_K\) 收缩：</p>
+\[\|\widehat x_{k+1}-\widehat x_k\|\le \|B_K\|\;\|\widehat x_k-\widehat x_{k-1}\|,\qquad \|B_K\|\lt 1.\]
+<div class="box warn">
+<p class="label">符号按板书改回</p>
+<p>板书这里写的是大写 $\Delta A$ 和大写 $B_K$，不是 $\sigma A$ / $B_\sigma$——上一版识别错了，已按原板改正。$(A+\Delta A)^{-1}$ 就是「给矩阵加一个扰动后再求逆」，$B_K$ 是这一步的误差传播阵。</p>
+</div>
+<p>右半张接着把「找 $A^{-1}$ 的多项式近似」写成：</p>
+\[A^{-1}=p(A)=P_k(A),\qquad r=b-Ax_0,\]
+\[x=x_0+P(A)r_0=x_0+P_k(A)r_0\in K(A,r_0,k).\]
+<p>板书收尾一行：<strong>How to choose P_k(?)</strong>。</p>
 
 <hr>
 
@@ -182,7 +154,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <table>
 <tr><th>小节</th><th>来源</th><th>说明</th></tr>
 <tr><td><a href="#s21">2.1</a> 极小残差条件</td><td><span class="tag">板书 2</span></td><td>四条等价/相关写法逐字抄录</td></tr>
-<tr><td><a href="#s22">2.2</a> Arnoldi 分解</td><td><span class="tag">板书 2</span></td><td>板书 H 的下标写法不统一，正文按标准 (k+1)×k 记号</td></tr>
+<tr><td><a href="#s22">2.2</a> Arnoldi 分解</td><td><span class="tag">板书 2</span></td><td>板书同一关系写了 H_{k+1} / H_k / H_{k-1} 三种下标，正文统一为 H_k</td></tr>
 <tr><td><a href="#s23">2.3</a> 残差 → 最小二乘</td><td><span class="tag">板书 2</span></td><td>酉不变性那一步板书写得跳，正文补全</td></tr>
 <tr><td><a href="#s24">2.4</a> Givens 旋转</td><td><span class="tag">板书 2</span></td><td>板书把 Givens 写成「Given」，年份写 1996；正文按 1986（Saad–Schultz）</td></tr>
 <tr><td><a href="#s25">2.5</a> 循环置换反例</td><td><span class="tag">板书 3</span></td><td>矩阵字迹潦草；按残差行 <code>[0; I_k; 0]</code> 反推出是循环移位</td></tr>
@@ -201,22 +173,20 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 \[\|r_k\|_2=\min,\qquad \min_{y_k}\|b-Ax_0-AQ_ky_k\|_2=\min_{y_k}\|r_0-AQ_ky_k\|_2.\]
 
 <h3 id="s22">2.2 Arnoldi 分解与 Hessenberg 矩阵 <span class="tag">板书 2</span></h3>
-<p>板书把 Arnoldi 的展开式及答案矩阵写成：</p>
-\[A\,[q_1,q_2,\dots,q_{k+1}]=[q_1,q_2,\dots,q_{k+1},q_{k+2}]\,\underline H_{k+1},\]
-<p>并在 \(\underline H\) 下面标注 <em>Hessenberg</em>；矩阵形式写为</p>
-\[AQ_k=Q_{k+1}\underline H_k,\qquad \underline H_k\in\mathbb C^{(k+1)\times k}\ \text{上 Hessenberg}.\]
-<p>板书这里下标 \(k\) 与 \(k+1\) 混用（矩阵形式那行还画了个 <code>k×(k−1)</code> 的小括号），属于手写赶速度的记号漂移。<strong>要记住的只有一件事</strong>：多出来的一列 \(q_{k+1}\) 携带「本次正交化没装下的那一维」，对应 Hessenberg 的次对角元 \(h_{k+1,k}\)。</p>
+<p>板书把 Arnoldi 的展开式写成 \(A[q_1,\dots,q_{k-1}]=[q_1,\dots,q_{k+1}]H_{k+1}+\cdots\)，并在 \(H\) 下面标注 <em>Hessenberg</em>；矩阵形式写为</p>
+\[AQ_k=Q_{k+1}H_k,\qquad H_k\in\mathbb C^{(k+1)\times k}\ \text{上 Hessenberg}.\]
+<p>板书同一关系还写过 \(AQ_{k-1}=Q_kH_{k-1}\)（旁边画了 <code>k×(k−1)</code> 的小括号）和残差行的 \(Q_{k+1}H_k\)。它们是同一件事的 k 平移，<strong>下文统一用 \(H_k\)</strong>，不再换下标。多出来的一列 \(q_{k+1}\) 携带「本次正交化没装下的那一维」，对应 Hessenberg 的次对角元 \(h_{k+1,k}\)。</p>
 <p>为什么必须是 Hessenberg：由 Arnoldi 的构造，\(Aq_j\in\operatorname{span}\{q_1,\dots,q_{j+1}\}\)，所以 \(Aq_j\) 对 \(q_i\)（\(i\gt j+1\)）的投影为零，\(H\) 在主对角线以下第二行起全是 0。</p>
 
 <h3 id="s23">2.3 残差最小化 → (k+1)×k 最小二乘 <span class="tag">板书 2</span></h3>
 <p>板书的链式等式：</p>
-\[\|r_0-AQ_ky_k\|_2=\|r_0-Q_{k+1}\underline H_ky_k\|_2.\]
+\[\|r_0-AQ_ky_k\|_2=\|r_0-Q_{k+1}H_ky_k\|_2.\]
 <p>把 \(Q=[Q_{k+1},\,Q_\perp]\) 补成酉阵，并用 \(r_0=q_1\|r_0\|_2\)，则</p>
-\[Q^*r_0=\begin{bmatrix}\|r_0\|_2\\0\end{bmatrix}=\|r_0\|_2e_1,\qquad Q^*Q_{k+1}=\begin{bmatrix}I_k\\0\end{bmatrix}.\]
+\[Q^*r_0=\begin{bmatrix}\|r_0\|_2\\0\end{bmatrix}=\|r_0\|_2e_1,\qquad Q^*Q_{k+1}=\begin{bmatrix}I_{k+1}\\0\end{bmatrix}.\]
 <p>左乘酉阵不改变 2-范数，所以板书下一步</p>
-\[\|Q^*(r_0-Q_{k+1}\underline H_ky_k)\|_2
- =\Big\|\|r_0\|_2e_1-\begin{bmatrix}\underline H_k\\0\end{bmatrix}y_k\Big\|_2
- =\|\|r_0\|_2e_1-\underline H_ky_k\|_2.\]
+\[\|Q^*(r_0-Q_{k+1}H_ky_k)\|_2
+ =\Big\|\|r_0\|_2e_1-\begin{bmatrix}H_k\\0\end{bmatrix}y_k\Big\|_2
+ =\|\|r_0\|_2e_1-H_ky_k\|_2.\]
 <p>最后一步把底部长度为 \(n-k-1\) 的零块扔掉了——它不贡献范数。<strong>这一步是 GMRES 的全部魔法</strong>：在 \(\mathbb C^n\) 里 minimization 变成在 \(\mathbb C^{k+1}\) 里解一个小最小二乘，代价从 \(O(n^3)\) 降到 \(O(k^2n)\)。</p>
 
 <figure>
@@ -246,14 +216,14 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 </figure>
 
 <h3 id="s24">2.4 Givens 旋转与 $\eta$ 判停 <span class="tag">板书 2</span></h3>
-<p>板书把 \(\underline H_k\) 经过 Givens（写作「Given」）旋转成上三角：</p>
-\[Q_R\underline H_k=\begin{bmatrix}R_k\\0\end{bmatrix},\qquad Q_R(\|r_0\|_2e_1)=\begin{bmatrix}g_k\\ \eta_k\end{bmatrix}.\]
+<p>板书把 \(H_k\) 经过 Givens（写作「Given」）旋转成上三角：</p>
+\[Q_RH_k=\begin{bmatrix}R_k\\0\end{bmatrix},\qquad Q_R(\|r_0\|_2e_1)=\begin{bmatrix}g_k\\ \eta_k\end{bmatrix}.\]
 <p>于是最小二乘的解由 \(R_ky_k=g_k\) 回代给出，而最小残差<strong>不用算 \(x_k\) 就知道</strong>：</p>
-\[\min_{y_k}\|\|r_0\|_2e_1-\underline H_ky_k\|_2=|\eta_k|.\]
-<p>板书最后的图示就是带一圈 <code>×</code> 的 <code>(k+1)×k</code> Hessenberg 加一个 <code>0</code> 行，右端向量是 $[g;\xi]$。逐年核对：Saad 与 Schultz 的 GMRES 论文是 <strong>1986</strong>，板书写 1996，属笔误。</p>
+\[\min_{y_k}\|\|r_0\|_2e_1-H_ky_k\|_2=|\eta_k|.\]
+<p>板书最后的图示就是带一圈 <code>×</code> 的 <code>(k+1)×k</code> Hessenberg 加一个 <code>0</code> 行，右端向量用三个 <code>†</code> 占位；正文按标准记号写作 $[g_k;\eta_k]$。逐年核对：Saad 与 Schultz 的 GMRES 论文是 <strong>1986</strong>，板书写 1996，属笔误。</p>
 
 <h3 id="s25">2.5 GMRES 收敛性未知：循环置换反例 <span class="tag">板书 3</span></h3>
-<p>板书顶部写「GMRES 收敛性未知」，给了一个 3×3 的循环移位阵、\(b=r_0=e_1\)、\(x_0=0\)，并写</p>
+<p>板书顶部写「GMRES 收敛性未知」，给了一个 3×3 的循环移位阵、\(b=r_0=[\delta,0,0]^{\mathsf T}\)（取 $\delta=1$）、\(x_0=0\)，并写</p>
 \[K(A,r_0,k)=\operatorname{span}\begin{bmatrix}I_k\\0\end{bmatrix},\qquad
 \|r_0-AQ_ky_k\|_2=\Big\|\begin{bmatrix}\delta\\0\\0\end{bmatrix}
 -\begin{bmatrix}0\\I_k\\0\end{bmatrix}y_k\Big\|_2=1.\]
@@ -264,14 +234,14 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 0&1&\cdots&0&0\\
 \vdots&&\ddots&\vdots&\vdots\\
 0&0&\cdots&1&0
-\end{bmatrix},\qquad b=e_1,\qquad x_0=0.\]
+\end{bmatrix},\qquad b=r_0=[\delta,0,0]^{\mathsf T},\qquad x_0=0.\]
 <p>这是把 \(e_j\mapsto e_{j+1}\)、\(e_n\mapsto e_1\) 的循环置换。前 \(k\lt n\) 步：</p>
 \[A^j b=e_{j+1}\ (j\le n-1),\qquad K(A,r_0,k)=\operatorname{span}\{e_1,\dots,e_k\},\]
 \[AQ_ky_k=(0,y_1,\dots,y_k,0,\dots,0)^{\mathsf T}.\]
 <p>于是残差的第一分量恒为 1，\(\|r_k\|_2\ge 1\)；取 \(y_k=0\) 就达到 1，所以 \(\|r_k\|_2=1\) <strong>一直停滞到第 n−1 步</strong>，第 n 步取 \(y=e_n\) 才一步变成 0。</p>
 <div class="box key">
 <p class="label">这个反例在说什么</p>
-<p>不是「GMRES 不收敛」——非奇异时 1.2 节的 Cayley–Hamilton 保证 n 步精确终止。它说的是：<strong>残差范数作为 k 的函数没有单调下降的通用速率界</strong>。非正规矩阵（这里是置换阵，特征值全在单位圆上但离正规很远）上，Krylov 空间可以整整 n−1 步都没「看见」解所在的那个方向。</p>
+<p>不是「GMRES 不收敛」——非奇异时由 Cayley–Hamilton 保证 n 步精确终止（那块旧板已按你要求删掉，这里只留结论）。它说的是：<strong>残差范数作为 k 的函数没有单调下降的通用速率界</strong>。非正规矩阵（这里是置换阵，特征值全在单位圆上但离正规很远）上，Krylov 空间可以整整 n−1 步都没「看见」解所在的那个方向。</p>
 </div>
 
 <figure>
@@ -389,7 +359,7 @@ d_k = −∇L / ‖∇L‖   (负梯度单位方向)</pre>
 <h3 id="s41">4.1 把能量写成 $A^{-1/2}$ 作用后的范数 <span class="tag">板书 4</span></h3>
 <p>板书这几行是整个证明的骨架：</p>
 \[L(x_k)=(x_k-x_*)^*A(x_k-x_*)=r_k^*A^{-1}r_k,\qquad A=Q\operatorname{diag}(\lambda_1,\dots,\lambda_n)Q^*,\]
-\[L(x_{k+1})=r_{k+1}^*A^{-1}r_{k+1}=r_k^*A^{-1}\big(q_k(A)\big)^*r_k,\qquad f(A)=Q\operatorname{diag}\big(f(\lambda_1),\dots,f(\lambda_n)\big)Q^*.\]
+\[L(x_{k+1})=r_{k+1}^*A^{-1}r_{k+1}=r_k^*A^{-1}\big(q_k(A)\big)^2r_k,\qquad f(A)=Q\operatorname{diag}\big(f(\lambda_1),\dots,f(\lambda_n)\big)Q^*.\]
 <p>把中间那步补全：\(q_k(A)=I-\alpha_kA\) 是 Hermite 阵的多项式，与 \(A^{-1/2}\) 交换，所以令</p>
 \[u:=A^{-1/2}r_k,\qquad \|u\|_2^2=r_k^*A^{-1}r_k=L(x_k),\]
 \[L(x_{k+1})=\|A^{-1/2}r_{k+1}\|_2^2=\|A^{-1/2}q_k(A)r_k\|_2^2=\|q_k(A)u\|_2^2.\]
@@ -518,12 +488,10 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 
 <h2 id="p5">附录</h2>
 
-<h3 id="s51">A · 五张板书逐张对照</h3>
+<h3 id="s51">A · 五张板书逐张对照（第 1 张只收 12.1 以下）</h3>
 <table>
 <tr><th>板书</th><th>逐字原文（要点）</th><th>对应小节</th></tr>
-<tr><td>1（上）</td><td>multigrid method；−u″=f；−(u_{i+1}+u_{i−1}−2u_i)/h²=f_i；[[2,−1],[−1,2]]；2+2cos(2kπ/(n+1))=4sin²(kπ/(n+1))&gt;0；「先粗网格，半直值，然后 splitting 出多级平差；把粗网格的解作为 pre conditioner」</td><td><a href="#s11">1.1</a></td></tr>
-<tr><td>1（中）</td><td>Krylov subspace：K(A,r,k)=span{r,Ar,…,A^{k−1}r}；A*=p(A)；A⁻¹b=p(A)b∈K(A,b,n)〔划掉〕；r=b−Ax；x=x₀+A⁻¹r=x₀+p(A)r；x_k=x₀+Δx_k；Δx_k∈K(A,r,k)</td><td><a href="#s12">1.2</a></td></tr>
-<tr><td>1（下）</td><td>12.1；A=M−N；Mx_{k+1}=b+Nx_k；ρ(M⁻¹N)&lt;1；r_k=b−Ax_k；x_{k+1}=x_k+A⁻¹r_k；x̂_{k+1}=x_k+(I+σA)⁻¹(b−Ax_k)；B_σ=I−(I+σA)⁻¹A；‖B_σ‖&lt;1 ⇒ …；「现在要算法是：A⁻¹=p(A)=P_k(A)」；「How to choose P_k(?)?」</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>1（12.1 以下）</td><td>12.1；A=M−N；Mx_{k+1}=b+Nx_k；ρ(M⁻¹N)&lt;1；r_k=b−Ax_k；x_{k+1}=x_k+A⁻¹r_k；x̂_{k+1}=x_k+(A+ΔA)⁻¹(b−Ax_k)；B_K=I−(A+ΔA)⁻¹A；‖B_K‖&lt;1 ⇒ ‖x̂_{k+1}−x̂_k‖≤‖B_K‖‖x̂_k−x̂_{k−1}‖；A⁻¹=p(A)=P_k(A)；r=b−Ax₀；x=x₀+P(A)r₀=x₀+P_k(A)r₀∈K(A,r₀,k)；「How to choose P_k(?)?」</td><td><a href="#s11">1.1</a></td></tr>
 <tr><td>2</td><td>四条 GMRES 条件；Arnoldi：A[q₁,…,q_{k+1}]=[q₁,…]H_{k+1}、Hessenberg、AQ_k=Q_{k+1}H_{k+1}；Q=[Q_{k+1},Q⊥]、Q*r₀=e₁‖r₀‖；残差四行等式链；GMRES (Generalized minimal residual) 1996；Givens 旋转后的小最小二乘；「一直从 $x_0$ 到 $x_{10}$，为省空间，从 $x_{10}$ 开始重新 GMRES」</td><td><a href="#s21">2.1</a>–<a href="#s26">2.6</a></td></tr>
 <tr><td>3</td><td>「GMRES 收敛性未知」；A=循环移位、b=r₀=e₁、x₀=0；K(A,r₀,k)=span([I_k;0])；‖r₀−AQ_ky_k‖=‖[δ;0;0]−[0;I_k;0]y_k‖=1；restarting / preconditioning；M⁻¹v；(M⁻¹A)x=M⁻¹b；(AM⁻¹)(Mx)=b；「共轭梯度法，最速下降法」；min‖b−Ax‖；L(x)=x*Ax−2Re(b*x)；∂L/∂x=2(Ax−b)；∇L(x)=−(x−x*)*r；L(x₀+tΔx) 展开；L(x_k+r_kd_k) 展开</td><td><a href="#s25">2.5</a>–<a href="#s33">3.3</a></td></tr>
 <tr><td>4</td><td>α_k=−Re(r_k*Ae_k)/(r_k*Ar_k)=r_k*r_k/(r_k*Ar_k)；Steepest descent loop；r_{k+1}−r_k=−A(x_{k+1}−x_k)；「SD 的收敛性」；x_k∈x₀+K(A,r₀,k)；L(x_{k+1})=L(x_k)−(r_k*r_k)²/(r_k*Ar_k)；r_k=p_k(A)r₀；P_k(M)=∏(1−α_jM)；L(x_k)=r_k*A⁻¹r_k；A=Qdiag(λ)Q*；‖q(A)u‖²≤‖q‖∞²‖u‖²</td><td><a href="#s32">3.2</a>–<a href="#s43">4.3</a></td></tr>
@@ -533,23 +501,24 @@ q_*(\lambda_n)=1-\frac{2\lambda_n}{\lambda_1+\lambda_n}=-\gamma.\]
 <h3 id="s52">B · 符号对照表</h3>
 <table>
 <tr><th>符号</th><th>含义</th><th>首次出现</th></tr>
-<tr><td>\(M,N\)</td><td>分裂 \(A=M-N\) 中的矩阵；\(M^{-1}N\) 是迭代矩阵</td><td><a href="#s13">1.3</a></td></tr>
-<tr><td>\(B_\sigma\)</td><td>阻尼修正的误差传播阵 \(I-(I+\sigma A)^{-1}A\)</td><td><a href="#s13">1.3</a></td></tr>
-<tr><td>\(Q_k,\underline H_k\)</td><td>Arnoldi 的正交基与 (k+1)×k 上 Hessenberg 矩阵</td><td><a href="#s22">2.2</a></td></tr>
+<tr><td>\(M,N\)</td><td>分裂 \(A=M-N\) 中的矩阵；\(M^{-1}N\) 是迭代矩阵</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>\(B_K,\ \Delta A\)</td><td>板书原文就是大写 K 与大写 Delta：\(B_K=I-(A+\Delta A)^{-1}A\)。上一版误写成 \(B_\sigma\) / \(\sigma A\)，已改回</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>\(Q_k,H_k\)</td><td>Arnoldi 的正交基与 (k+1)×k 上 Hessenberg 矩阵</td><td><a href="#s22">2.2</a></td></tr>
 <tr><td>\(Q_R\)</td><td>Givens 旋转的酉阵（与 Arnoldi 的 Q 不是同一个）</td><td><a href="#s24">2.4</a></td></tr>
-<tr><td>\(r_k\)</td><td><strong>残差</strong> \(b-Ax_k\)</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>\(r_k\)</td><td><strong>残差</strong> \(b-Ax_k\)</td><td><a href="#s11">1.1</a></td></tr>
 <tr><td>\(r_k\)（板书 3 局部）</td><td><strong>步长参数</strong>，在 \(L(x_k+r_kd_k)\) 里用；本文正文改写为 α 以免撞车</td><td><a href="#s31">3.1</a></td></tr>
 <tr><td>\(e_k\)</td><td>误差 \(x_k-x_*\)</td><td><a href="#s32">3.2</a></td></tr>
+<tr><td>\(\partial_k\) / \(\alpha_k\)</td><td>板书把步长写成 \(\partial_k\)（长得像偏导符号，但不是偏导）；正文为排版统一写作 \(\alpha_k\)</td><td><a href="#s32">3.2</a></td></tr>
 <tr><td>\(p_k,q_k\)</td><td>残差多项式 \(p_k(t)=\prod(1-\alpha_jt)\)；单步因子 \(q_k(t)=1-\alpha_kt\)</td><td><a href="#s33">3.3</a></td></tr>
 <tr><td>\(u\)</td><td>谱展开用的向量 \(A^{-1/2}r_k\)（4.3 节比较时改用 \(A^{1/2}e_k\)，同一类量）</td><td><a href="#s41">4.1</a></td></tr>
 <tr><td>\(\gamma,\kappa\)</td><td>\(\gamma=(\lambda_n-\lambda_1)/(\lambda_n+\lambda_1)=(\kappa-1)/(\kappa+1)\)，\(\kappa=\lambda_n/\lambda_1\)</td><td><a href="#s42">4.2</a></td></tr>
-<tr><td>\(\xi\)</td><td>板书 5 图上标的量，就是 γ（手写 ξ 与 γ 混用）</td><td><a href="#s42">4.2</a></td></tr>
+<tr><td>\(\xi\)</td><td>板书 5 图上标的量，数值上等于 γ；图里写 ξ，最后一行写 γ</td><td><a href="#s42">4.2</a></td></tr>
 </table>
 
 <h3 id="s53">C · 本篇补了什么、没讲什么</h3>
-<p><strong>补的</strong>：① <a href="#s12">1.2</a> Cayley–Hamilton 完整写出的精确终止理由；② <a href="#s25">2.5</a> 循环置换反例从矩阵到「第一分量恒为 1」的解释；③ <a href="#s32">3.2</a> 步长分子的代入验算；④ <a href="#s42">4.2</a> 极小极大引理的上下界证明；⑤ <a href="#s43">4.3</a> 老师卡住的收敛性收口与「γ 要平方」的结论；⑥ <a href="#s44">4.4</a> Kantorovich 独立验证；⑦ <a href="#s45">4.5</a> Chebyshev 全局界。</p>
-<p><strong>没讲</strong>：共轭梯度法（板书 3 只提了名字）、GMRES 的完整收敛定理、限制与插值算子的构造（都是 11.17 那块多重网格遗留）。这些以后讲到了再补，不要当成本课内容。</p>
-<p><strong>板书存疑两处</strong>：1.1 的三角恒等式加号（已确认笔误，与 11.17 笔记记录一致）；2.4 的 GMRES 年份 1996（应为 1986）。另外板书 1 中「半直值」字迹难辨，按原样抄录。</p>
+<p><strong>补的</strong>：① <a href="#s25">2.5</a> 循环置换反例从矩阵到「第一分量恒为 1」的解释；② <a href="#s32">3.2</a> 步长分子的代入验算；③ <a href="#s42">4.2</a> 极小极大引理的上下界证明；④ <a href="#s43">4.3</a> 老师卡住的收敛性收口与「γ 要平方」的结论；⑤ <a href="#s44">4.4</a> Kantorovich 独立验证；⑥ <a href="#s45">4.5</a> Chebyshev 全局界。</p>
+<p><strong>没讲</strong>：共轭梯度法（板书 3 只提了名字）、GMRES 的完整收敛定理、限制与插值算子的构造（都是 11.17 那块多重网格遗留）。第一张图 12.1 以上的 Krylov / 多重网格旧板也不收。这些以后讲到了再补，不要当成本课内容。</p>
+<p><strong>板书存疑一处</strong>：2.4 的 GMRES 年份 1996（应为 1986）。第一张图 12.1 以上的旧板（含那个三角恒等式加号笔误）已按你要求整块不收；它的笔误 11.17 笔记里已经记过。</p>
 </div>
 
 <script src="assets/katex/katex.min.js"></script>
