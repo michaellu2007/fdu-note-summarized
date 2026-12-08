@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂笔记 · 2026-12-08 · 共轭梯度法、长递推变短递推与 Chebyshev 收敛界</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<style>
+:root{
+  --ink:#1b1b1f; --ink2:#4a4a52; --ink3:#77777f;
+  --line:#e3e2dd; --bg:#ffffff; --bg2:#f7f6f3; --bg3:#fbfaf8;
+  --accent:#185fa5; --accent-bg:#e6f1fb;
+  --warn:#993c1d; --warn-bg:#faece7;
+  --ok:#0f6e56; --ok-bg:#e1f5ee;
+  --gold:#854f0b; --gold-bg:#faeeda;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --ink:#ececef; --ink2:#b8b8c0; --ink3:#8a8a93;
+  --line:#34343a; --bg:#17171a; --bg2:#1f1f24; --bg3:#1b1b20;
+  --accent:#85b7eb; --accent-bg:#12304d;
+  --warn:#f0997b; --warn-bg:#3d1f13;
+  --ok:#5dcaa5; --ok-bg:#0d3227;
+  --gold:#ef9f27; --gold-bg:#3a2a0c;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15.5px;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:56px 32px 96px}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
+h1{font-size:29px;line-height:1.36;font-weight:600;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:600;margin:56px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:-.01em}
+h3{font-size:17px;font-weight:600;margin:34px 0 12px}
+h4{font-size:15px;font-weight:600;margin:24px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:24px}
+li{margin:6px 0}
+strong{font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.2px;background:var(--bg2);padding:1px 5px;border-radius:4px}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;padding:0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+.lede{font-size:15px;color:var(--ink2)}
+.toc{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:18px 24px;margin:28px 0 8px}
+.toc ol{margin:8px 0 0;padding-left:22px}
+.toc li{margin:3px 0;font-size:14.5px}
+.toc ol ol{margin:2px 0 8px;padding-left:20px;border-left:1px solid var(--line)}
+.toc ol ol li{font-size:13.5px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;background:var(--gold-bg);color:var(--gold);white-space:nowrap}
+.tag.a{background:var(--accent-bg);color:var(--accent)}
+.tag.o{background:var(--ok-bg);color:var(--ok)}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:20px 0;background:var(--bg3)}
+.box.key{background:var(--accent-bg);border-color:transparent}
+.box.warn{background:var(--warn-bg);border-color:transparent}
+.box.ok{background:var(--ok-bg);border-color:transparent}
+.box .label{font-size:12.5px;font-weight:600;letter-spacing:.06em;margin:0 0 6px}
+.box p:first-of-type{margin-top:0}
+.box p:last-of-type{margin-bottom:0}
+table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+figure{margin:26px 0}
+figcaption{font-size:13px;color:var(--ink3);text-align:center;margin-top:8px}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3)}
+</style>
+</head>
+<body><div class="wrap">
+
+<p class="eyebrow">数值算法与案例分析 Ⅰ · 邵美悦 · 12 月 8 日</p>
+<h1>共轭梯度法：两组正交关系、长递推变短递推，以及 Chebyshev 从哪里来</h1>
+<p class="lede">这天的课从 GMRES 的 breakdown 收尾，主力是共轭梯度法（CG），最后落到收敛性证明与 Chebyshev 多项式。板书 6 张照片里 <strong>3.jpg 和 4.jpg 是同一页拍了两遍</strong>，有效内容 5 页。老师把 $r_i^*r_j=0$、$p_i^*Ap_j=0$ 的验证和 Chebyshev 定理的证明写得比较散，本文按「先猜后证」和「先目标后工具」重新组织，并保留板书中三空间同一性、zigzag 图这些直观材料。</p>
+
+<div class="box warn">
+<p class="label">来源判据（先看这个再看正文）</p>
+<p>讲义 PDF 4《Krylov 子空间方法》§4.3 系统讲了最速下降、共轭梯度、收敛性分析与预条件；课上只在板上写了关键词、草稿和算法骨架。本篇三态：</p>
+<ul>
+<li><span class="tag">板书 N</span> 第 N 张照片上真实写过的内容（附录 A 有逐字原文）；</li>
+<li><span class="tag a">讲义 §4.3.x</span> 讲义里有、课上没写的推导，补进对应小节，<strong>顺序仍按板书走</strong>；</li>
+<li>没有标签的段落 = <strong>我按教材补的推导或验算</strong>，包括「先猜后证」的归纳骨架、Chebyshev 归一化链条、$\sqrt\kappa$ 的代数化简、板书符号笔误的 2×2 验证。</li>
+</ul>
+<p>照片在 <code>课堂板书拍照/12.8/</code>，共 6 张；<code>3.jpg</code> 与 <code>4.jpg</code> 的 MD5 相同，是重复拍摄，正文一律记作「板书 3」。</p>
+</div>
+
+<nav class="toc">
+<p class="label" style="font-size:12.5px;letter-spacing:.06em;color:var(--ink3);margin:0">目录</p>
+<ol>
+<li><a href="#p1">第一部分 · 承上：GMRES 的 breakdown 与能量函数</a>
+  <ol><li><a href="#s11">1.1 Krylov 空间与「提前收敛是好事」</a> <span class="tag">板书 1</span></li>
+  <li><a href="#s12">1.2 残差的多项式表示</a> <span class="tag">板书 1</span></li>
+  <li><a href="#s13">1.3 最速下降：从残差范数到能量范数</a> <span class="tag">板书 1</span></li></ol>
+</li>
+<li><a href="#p2">第二部分 · CG 的构造：把 zigzag 拉直</a>
+  <ol><li><a href="#s21">2.1 下降方向不再取负梯度</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s22">2.2 最优性与投影算子视角</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s23">2.3 两个引理：正交分解与共轭基</a> <span class="tag">板书 2</span></li></ol>
+</li>
+<li><a href="#p3">第三部分 · 三空间同一性与两组正交关系</a>
+  <ol><li><a href="#s31">3.1 同一个平面，三套基底</a> <span class="tag">板书 2</span></li>
+  <li><a href="#s32">3.2 先猜后证（一）：$r_0^*r_1=0$ 怎么算出来</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s33">3.3 先猜后证（二）：$p_i^*Ap_j=0$ 与归纳骨架</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s34">3.4 谁先谁后：正交性的依赖图</a></li></ol>
+</li>
+<li><a href="#p4">第四部分 · 长递推改短递推</a>
+  <ol><li><a href="#s41">4.1 一条反复用的等价关系</a></li>
+  <li><a href="#s42">4.2 老实的共轭化：长递推</a> <span class="tag">板书 2、3</span></li>
+  <li><a href="#s43">4.3 三项事实砍掉历史项</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s44">4.4 $\beta_k$ 的化简与板书符号笔误</a> <span class="tag">板书 3、5</span></li>
+  <li><a href="#s45">4.5 CG 算法与每步代价</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s46">4.6 MINRES 与方法选择图</a> <span class="tag">板书 5</span></li></ol>
+</li>
+<li><a href="#p5">第五部分 · 收敛性：SD 慢在哪，Chebyshev 快在哪</a>
+  <ol><li><a href="#s51">5.1 从最优性到极小极大问题</a> <span class="tag">板书 5、6</span></li>
+  <li><a href="#s52">5.2 SD 为什么慢：$(1-\epsilon)^{1/\epsilon}\approx e^{-1}$</a> <span class="tag">板书 5、6</span></li>
+  <li><a href="#s53">5.3 Chebyshev 多项式：定义与两条性质</a> <span class="tag">板书 6</span></li>
+  <li><a href="#s54">5.4 极小极大定理：数零点的反证法</a> <span class="tag">板书 6</span></li>
+  <li><a href="#s55">5.5 归一化：$\sqrt\kappa$ 到底从哪冒出来</a></li>
+  <li><a href="#s56">5.6 最终界与 SD / CG 对比</a> <span class="tag">板书 6</span></li></ol>
+</li>
+<li><a href="#p6">附录</a>
+  <ol><li><a href="#s61">A · 六张板书逐张对照（含重复页说明）</a></li>
+  <li><a href="#s62">B · 符号对照表</a></li>
+  <li><a href="#s63">C · 本篇补了什么、师板书没写什么</a></li></ol>
+</li>
+</ol>
+</nav>
+
+<hr>
+
+<!-- ===== 第一部分 ===== -->
+<h2 id="p1">第一部分 · 承上：GMRES 的 breakdown 与能量函数</h2>
+
+<h3 id="s11">1.1 Krylov 空间与「提前收敛是好事」 <span class="tag">板书 1</span></h3>
+
+<p>板书开头先把 GMRES 的记号钉死：</p>
+
+\[K(A,r,k)=\operatorname{span}\{r_0,\,Ar_0,\,\ldots,\,A^{k-1}r_0\}\]
+
+<p>其中 $r_0=b-Ax_0$。GMRES 在第 $k$ 步做</p>
+
+\[x_k=\arg\min_{x\in x_0+K(A,r,k)}\|b-Ax\|_2\]
+
+<p>老师在旁边写了两句关键的话：<strong>「以后在 $k$ 停了，breakdown，这是好事」</strong>，以及 <strong>「$A^{-1}r_0=p(A)r_0$ 是精确解」</strong>。这两句是同一个意思，展开说说。</p>
+
+<p>精确解满足 $x_*=x_0+A^{-1}r_0$。如果 $A^{-1}r_0$ 恰好可以写成次数不超过 $k-1$ 的多项式作用在 $r_0$ 上，即 $A^{-1}r_0=p(A)r_0$，那么 $x_*\in x_0+K(A,r,k)$，GMRES 第 $k$ 步就直接命中精确解。板书给了一个具体例子：</p>
+
+\[r+2Ar+3A^2r+A^3r=0\quad\Longrightarrow\quad A^{-1}r=-2r-3Ar-A^2r\]
+
+<p>左边这个式子就是 $A$ 的一个低次零化关系；右边把 $A^{-1}r$ 表示成了 $r,Ar,A^2r$ 的线性组合，于是 $A^{-1}r\in K(A,r,3)$。图上画的 Hessenberg 矩阵在某一列之后「卡住，矩阵变成方阵」，说的正是这件事：Arnoldi 过程提前终止，$K$ 不再长大，精确解已经在里面了。</p>
+
+<div class="box key">
+<p class="label">结论</p>
+<p>breakdown 不是算法坏了，是<strong>运气好</strong>：Krylov 空间提前装下了精确解。这也解释了为什么讲义里说 GMRES「理论上是直接法」——最多 $n$ 步必然终止。</p>
+</div>
+
+<h3 id="s12">1.2 残差的多项式表示 <span class="tag">板书 1</span></h3>
+
+<p>把 $x_k\in x_0+K$ 写成 $x_k=x_0+p_{k-1}(A)r_0$，其中 $\deg p_{k-1}\le k-1$。两边左乘 $A$ 并从 $b$ 里减掉：</p>
+
+\[r_k=b-Ax_k=b-Ax_0-Ap_{k-1}(A)r_0=r_0-p_{k-1}(A)Ar_0\]
+
+<p>令 $q(\lambda)=1-\lambda p_{k-1}(\lambda)$，则 $q(0)=1$、$\deg q\le k$，且</p>
+
+\[r_k=q(A)r_0,\qquad e_k=x_k-x_*=q(A)e_0\]
+
+<p>这里用了 $r_0=-Ae_0$。<strong>「$q(0)=1$」这个约束后面会反复出现</strong>，它是整个收敛性证明的起点，见 <a href="#s51">5.1 节</a>。板书 5 上写的 $x_k=x_0+p_k(A)r_0$ 和「$p(0)=1$」用的是同一件事，只是把多项式记成了 $p$；严格说满足 $p(0)=1$ 的是上面这个 $q$。</p>
+
+<h3 id="s13">1.3 最速下降：从残差范数到能量范数 <span class="tag">板书 1</span></h3>
+
+<p>板书接着写：</p>
+
+\[b-Ax_k=A(x_*-x_k),\qquad \|b-Ax_k\|_2^2=\|x_*-x_k\|_{A^*A}^2\]
+
+<p>也就是最小化 2-范数残差等价于最小化 $A^*A$ 能量下的误差。当 $A^*=A\succ0$ 时，老师换成更自然的<strong>能量函数</strong>：</p>
+
+\[L(x)=\|x_*-x\|_A^2=(x_*-x)^*A(x_*-x)\]
+
+\[\frac{\partial L}{\partial x}=-2r\quad(r=b-Ax)\]
+
+<p>沿负梯度方向 $p=r$ 做精确线搜索，就是最速下降法（SD）。板书画了经典的 zigzag 图：相邻两步的残差互相垂直，路径像锯齿一样来回反弹。</p>
+
+<figure>
+<svg viewBox="0 0 680 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>最速下降的锯齿路径与共轭梯度的直达路径</title>
+<desc>左侧为最速下降沿交替正交的残差方向来回反弹的锯齿路径；右侧为共轭梯度沿不同方向逐步逼近中心的路径。</desc>
+<defs>
+<marker id="arrZig" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker>
+</defs>
+<text x="18" y="24" font-size="13" fill="var(--ink2)">SD：方向交替正交，锯齿反弹</text>
+<path d="M70,180 L200,120 L150,70 L280,50 L230,100 L360,45" fill="none" stroke="var(--warn)" stroke-width="2"/>
+<circle cx="360" cy="45" r="5" fill="var(--accent)"/>
+<text x="360" y="30" font-size="12" fill="var(--accent)">x*</text>
+<path d="M70,180 L200,120" fill="none" stroke="var(--ink3)" stroke-width="1" marker-end="url(#arrZig)"/>
+<text x="118" y="208" font-size="12" fill="var(--ink3)">r₀ ⟂ r₁ ⟂ r₂</text>
+<line x1="385" y1="18" x2="385" y2="210" stroke="var(--line)"/>
+<text x="410" y="24" font-size="13" fill="var(--ink2)">CG：方向 A-共轭，一步一个方向</text>
+<ellipse cx="560" cy="110" rx="130" ry="70" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>
+<path d="M425,180 L520,140 L580,105 L620,88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#arrZig)"/>
+<circle cx="620" cy="88" r="5" fill="var(--accent)"/>
+<text x="626" y="78" font-size="12" fill="var(--accent)">x*</text>
+<text x="425" y="208" font-size="12" fill="var(--ink3)">p₀, p₁, p₂ 各自共轭</text>
+</svg>
+<figcaption>图 1 · 板书 zigzag 示意图的重绘。左边是 SD 的贪心路径，右边是 CG 的共轭方向路径。</figcaption>
+</figure>
+
+<div class="box warn">
+<p class="label">板书没写、但要知道</p>
+<p>SD 的收敛界是 $\dfrac{\lambda_{\max}-\lambda_{\min}}{\lambda_{\max}+\lambda_{\min}}$ 每步的幂，形如 $\left(\frac{\kappa-1}{\kappa+1}\right)^k$。老师把它留到了板书 5，并在板书 6 用 $\epsilon$ 解释了「为什么慢」。详见 <a href="#s52">5.2 节</a>。</p>
+</div>
+
+<hr>
+
+<!-- ===== 第二部分 ===== -->
+<h2 id="p2">第二部分 · CG 的构造：把 zigzag 拉直</h2>
+
+<h3 id="s21">2.1 下降方向不再取负梯度 <span class="tag">板书 2</span></h3>
+
+<p>板书 2 开头写：</p>
+
+\[\text{CG (conjugate gradient)},\quad A^*=A\succ0\]
+
+\[x_k=\arg\min\|x_*-x\|_A^2,\qquad x_k\in x_0+K(A,r_0,k)\]
+
+<p>老师在第 1 步仍然沿用最速下降：$x_1=x_0+t\,r_0$，最优步长 $t=\dfrac{r_0^*r_0}{r_0^*Ar_0}$。但第 2 步不沿新的负梯度 $r_1$ 走，而是在 $r_0,Ar_0$ 张成的二维平面里找「全局更好」的方向 $p_1$。</p>
+
+<p>板书右侧有一行被划掉的表达式，值得单拎出来：</p>
+
+\[x_1-x_*=\left(I-\frac{r_0r_0^*}{r_0^*Ar_0}\right)(x_0-x_*)\quad\text{（板书划掉）}\]
+
+<div class="box warn">
+<p class="label">这行为什么被划掉</p>
+<p>因为 $r_0=-A(x_0-x_*)$，所以 $r_0^*(x_0-x_*)=-r_0^*A^{-1}r_0$，并不是 $r_0^*r_0$；这个「投影算子」写成了 $A$-正交投影的样子却少了 $A$。正确的算子是</p>
+\[P=I-\frac{p_0p_0^*A}{p_0^*Ap_0},\qquad P(x_0-x_*)=x_1-x_*\]
+<p>板书下半段自己写的 $x_2-x_*=(I-Q_1Q_1^*A)(x_0-x_*)$ 就是这个正确形式（$Q_1$ 是 $p_0$ 的归一化）。划掉的那行是老师在试写时发现的笔误，笔记里按正确的记。</p>
+</div>
+
+<h3 id="s22">2.2 最优性与投影算子视角 <span class="tag">板书 2</span></h3>
+
+<p>因为 $x_k$ 是能量函数在 $x_0+K$ 上的极小点，而 $K(A,r_0,k)=\operatorname{span}\{p_0,\ldots,p_{k-1}\}$，所以误差 $e_k=x_k-x_*$ 与整个空间 $A$-正交：</p>
+
+\[e_k^*Ap_j=0,\quad j=0,\ldots,k-1\]
+
+<p>板书把这件事写成一串投影算子。若 $Q_k$ 的列是 $p_0,\ldots,p_{k-1}$ 的 $A$-标准正交化（即 $Q_k^*AQ_k=I_k$），则</p>
+
+\[e_k=(I-Q_kQ_k^*A)\,e_0\]
+
+<p>老师特别用红字标注<strong>「真正计算时 $x_*$ 不能出现」</strong>——这个式子只能用来分析，不能拿来算。于是下一步是把 $e_k$ 直接展开成搜索方向的线性组合：</p>
+
+\[e_k=x_k-x_*=\sum_{j=0}^{k-1}p_j d_j\]
+
+<p>板书上把 $k=1,2$ 的情形写出来当草稿：</p>
+
+\[x_1-x_*=-(p_0d_0+\cdots+p_{n-1}d_{n-1}),\qquad x_2-x_*=-(p_0d_2+\cdots+p_{n-1}d_{n-1})\]
+
+<p>这两行是老师边想边划的中间态，不必照抄。真正要记的是最后那句：每迭代一步，$x$ 和 $r$ 都只增加一个方向的分量。</p>
+
+<h3 id="s23">2.3 两个引理：正交分解与共轭基 <span class="tag">板书 2</span></h3>
+
+<p>板书中间框了两条 lemma，是上面展开式的依据。</p>
+
+<p><strong>引理一（正交分解）</strong>：任一 $u$ 可写成 $u=u_1+u_2$，其中 $u_1\in\operatorname{span}\{r_0,Ar_0\}$，$u_2$ 与该平面 $A$-正交。板书接着写</p>
+
+\[r_0^*Au=r_0^*Au_1+r_0^*Au_2=u_1\]
+
+<p>这里第二项为零是因为 $u_2$ 落在 $A$-正交补里；板书简写成「$u_2\perp r_0$」，严格说应是 $u_2\perp_A\operatorname{span}\{r_0,Ar_0\}$。这条引理的用意是：<strong>要找下降方向，只需在这个二维平面里找</strong>，平面外的分量对 $r_0^*Au$ 没有贡献。</p>
+
+<p><strong>引理二（$A$-共轭基下的展开）</strong>：若 $q_i^*Aq_j=\delta_{ij}$，则 $u=q_1d_1+\cdots+q_nd_n$ 的系数是</p>
+
+\[d_i=q_i^*Au,\qquad q_id_i=q_iq_i^*Au\]
+
+<p>把 $u$ 换成 $e_0$，把 $q_i$ 换成 $p_i$，就得到上面 $e_k=\sum p_jd_j$ 的展开形式。</p>
+
+<div class="box ok">
+<p class="label">直觉</p>
+<p>普通正交基用 $q_i^*u$ 取系数；$A$-共轭基要把内积换成 $q_i^*Au$。CG 的全部技巧就是：把「互相垂直」改成「关于 $A$ 互相垂直」，于是 zigzag 变成了每个方向各走一次、互不干扰。</p>
+</div>
+
+<hr>
+
+<!-- ===== 第三部分 ===== -->
+<h2 id="p3">第三部分 · 三空间同一性与两组正交关系</h2>
+
+<h3 id="s31">3.1 同一个平面，三套基底 <span class="tag">板书 2</span></h3>
+
+<p>板书 2 下半页有一组并列的写法，这是整节课最值得保留的直观：</p>
+
+\[\operatorname{span}\{r_0,Ar_0\}=\operatorname{span}\{r_0,r_1\}\]
+
+<p>紧跟其后是四行对照：</p>
+
+<pre><code>r₀, Ar₀, A²r₀, A³r₀      ← A 反复作用
+r₀, r₁, r₂, r₃            ← 迭代产生的残差
+p₀, p₁, p₂, p₃            ← 共轭化后的搜索方向
+pᵢ* A pⱼ = 0  (i ≠ j)</code></pre>
+
+<p>三行是<strong>同一个 $k$ 维平面的三套坐标</strong>。why：</p>
+
+<ol>
+<li>第一行是定义：$K(A,r_0,k)=\operatorname{span}\{r_0,Ar_0,\ldots\}$。</li>
+<li>第二行：因为 $r_{j+1}=r_j-\alpha_jAp_j$，而 $p_j\in\operatorname{span}\{r_0,\ldots,r_j\}$，所以 $r_{j+1}$ 只是 $r_0,\ldots,r_j$ 与 $A$ 作用结果的线性组合。<strong>每做一步，只是换了一组基，没有把空间变大</strong>。</li>
+<li>第三行：$p_{j+1}=r_{j+1}-\beta_{j+1}p_j$，又是一次换基。共轭化保证 $p_i^*Ap_j=0$。</li>
+</ol>
+
+<figure>
+<svg viewBox="0 0 680 300" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>同一个二维平面的三套基底</title>
+<desc>左侧平面用 r0 和 Ar0 做基底，中间用 r0 和 r1，右侧用 p0 和 p1，三者张成同一平面。</desc>
+<defs>
+<marker id="arrSpace" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink2)"/></marker>
+</defs>
+<g transform="translate(20,20)">
+<polygon points="30,200 170,200 205,110 65,110" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.5"/>
+<line x1="65" y1="200" x2="65" y2="120" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrSpace)"/>
+<line x1="65" y1="200" x2="165" y2="135" stroke="var(--gold)" stroke-width="2" marker-end="url(#arrSpace)"/>
+<text x="72" y="140" font-size="12" fill="var(--accent)">r₀</text>
+<text x="150" y="128" font-size="12" fill="var(--gold)">Ar₀</text>
+<text x="60" y="248" font-size="13" fill="var(--ink2)">① A 作用生成</text>
+</g>
+<g transform="translate(245,20)">
+<polygon points="30,200 170,200 205,110 65,110" fill="var(--ok-bg)" stroke="var(--ok)" stroke-width="1.5"/>
+<line x1="65" y1="200" x2="65" y2="120" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrSpace)"/>
+<line x1="65" y1="200" x2="165" y2="125" stroke="var(--ok)" stroke-width="2" marker-end="url(#arrSpace)"/>
+<text x="72" y="140" font-size="12" fill="var(--accent)">r₀</text>
+<text x="150" y="120" font-size="12" fill="var(--ok)">r₁</text>
+<text x="60" y="248" font-size="13" fill="var(--ink2)">② 迭代换基</text>
+</g>
+<g transform="translate(470,20)">
+<polygon points="30,200 170,200 205,110 65,110" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.5"/>
+<line x1="65" y1="200" x2="65" y2="120" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrSpace)"/>
+<line x1="65" y1="200" x2="165" y2="125" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrSpace)"/>
+<text x="72" y="140" font-size="12" fill="var(--warn)">p₀</text>
+<text x="150" y="120" font-size="12" fill="var(--accent)">p₁</text>
+<text x="60" y="248" font-size="13" fill="var(--ink2)">③ 共轭化换基</text>
+</g>
+<text x="190" y="272" font-size="14" fill="var(--ink)" text-anchor="middle">r₁ = r₀ − α₀Ar₀</text>
+<text x="420" y="272" font-size="14" fill="var(--ink)" text-anchor="middle">p₁ = r₁ − β₁p₀</text>
+<text x="335" y="295" font-size="13" fill="var(--ink3)" text-anchor="middle">每一步只换坐标，平面本身不变</text>
+</svg>
+<figcaption>图 2 · 把板书 2 的三行对照画成同一平面的三套基底。</figcaption>
+</figure>
+
+<div class="box key">
+<p class="label">一句话</p>
+<p>$\operatorname{span}\{r_0,Ar_0,\ldots\}=\operatorname{span}\{r_0,r_1,\ldots\}=\operatorname{span}\{p_0,p_1,\ldots\}$。CG 做的事情不是扩大搜索空间，而是<strong>在这个固定的 Krylov 空间里换一组彼此 $A$-共轭的基</strong>，让每个方向只走一次。</p>
+</div>
+
+<h3 id="s32">3.2 先猜后证（一）：$r_0^*r_1=0$ 怎么算出来 <span class="tag">板书 3</span></h3>
+
+<p>板书 3 中间有一块「验证区」，写得顺序很乱：先把 $r_0^*r_1$、$p_1^*r_1$、$r_0^*r_2$ 一起算，最后才在框里写下结论 $r_i^*r_j=0$、$p_i^*Ap_j=0\ (i\ne j)$。这里按<strong>「先算两个例子 → 猜出规律 → 再归纳」</strong>重排。</p>
+
+<p><strong>第 0 步（初始化）</strong>：$r_0=b-Ax_0$，$p_0=r_0$，$d_0=\dfrac{r_0^*r_0}{p_0^*Ap_0}$，$x_1=x_0+p_0d_0$。</p>
+
+<p><strong>第 1 步（第一个例子）</strong>：由 $x_{k+1}=x_k+\alpha_kp_k$ 得 $r_1=r_0-Ap_0d_0$，于是</p>
+
+\[r_0^*r_1=r_0^*r_0-r_0^*Ap_0d_0=r_0^*r_0-\frac{r_0^*r_0}{p_0^*Ap_0}\,r_0^*Ap_0=0\]
+
+<p>这一步的实质性内容只有一句：<strong>步长 $d_0$ 就是专门选来让 $r_0^*r_1=0$ 的</strong>。不是巧合，是设计。</p>
+
+<p><strong>第 2 步（第二个例子）</strong>：再看 $r_0^*r_2$。板书写的是 $r_0^*(r_1-Ap_0d_1)$，把 $Ap_0$ 换成 $\dfrac{r_0-r_1}{d_0}$：</p>
+
+\[r_0^*r_2=r_0^*r_1-d_1\,r_0^*Ap_0=0-d_1\,\frac{(r_0-r_1)^*r_0}{d_0}=-d_1\,\frac{r_0^*r_0}{d_0}\]
+
+<p>板书接着用 $Ap_1\in\operatorname{span}\{r_1,r_2\}$（见 <a href="#s41">4.1 节</a>）把 $d_1$ 展开，最后化到 0。关键的结构是：</p>
+
+\[Ap_0\in\operatorname{span}\{r_0,r_1\}\quad\Longrightarrow\quad r_0^*Ap_1=(Ap_0)^*p_1\in\operatorname{span}\{r_0,r_1\}^*p_1\]
+
+<p>而 $p_1$ 与 $r_0,r_1$ 的关系恰好让这一项抵消。两个例子算完，规律就猜出来了。</p>
+
+<div class="box key">
+<p class="label">猜出来的结论（板书框里的两行）</p>
+\[r_i^*r_j=0\quad(i\ne j),\qquad p_i^*Ap_j=0\quad(i\ne j)\]
+<p>白话：残差彼此垂直；搜索方向彼此「关于 $A$ 垂直」。前者让 zigzag 的每一步都直角反弹，后者让 CG 的每个方向互不重复。</p>
+</div>
+
+<h3 id="s33">3.3 先猜后证（二）：$p_i^*Ap_j=0$ 与归纳骨架 <span class="tag">板书 3</span></h3>
+
+<p>讲义 §4.3.4 给了完整的归纳法，顺序和板书一致。设命题 $\mathcal{P}_k$ 包含四条：</p>
+
+<ul>
+<li>(a) $r_i^*r_j=0$，$i\ne j\le k$；</li>
+<li>(b) $p_i^*Ap_j=0$，$i\ne j\le k$；</li>
+<li>(c) $r_i^*p_j=0$，$i\gt j$（早的残差垂直于晚的方向）；</li>
+<li>(d) $\operatorname{span}\{r_0,\ldots,r_k\}=\operatorname{span}\{p_0,\ldots,p_k\}=K(A,r_0,k+1)$。</li>
+</ul>
+
+<p>$k=0$ 时只有 $r_0=p_0$，成立。假设 $\mathcal{P}_k$ 成立，推 $\mathcal{P}_{k+1}$：</p>
+
+<h4>① 证 $r_{k+1}^*r_j=0$（$j\le k$）</h4>
+
+<p>由 $r_{k+1}=r_k-\alpha_kAp_k$，</p>
+
+\[r_j^*r_{k+1}=r_j^*r_k-\alpha_k(Ap_j)^*p_k\]
+
+<p>当 $j\le k-1$：$r_j^*r_k=0$ 来自归纳 (a)；$Ap_j\in\operatorname{span}\{r_j,r_{j+1}\}$ 来自 <a href="#s41">4.1 节</a>，而 $p_k$ 与这两条残差都正交（归纳 c），故 $(Ap_j)^*p_k=0$。</p>
+
+<p>当 $j=k$：用 $r_k=p_k+\beta_kp_{k-1}$（见 <a href="#s44">4.4 节</a>）与归纳 (b)，得 $r_k^*Ap_k=p_k^*Ap_k$，于是</p>
+
+\[r_k^*r_{k+1}=r_k^*r_k-\frac{r_k^*r_k}{p_k^*Ap_k}\,p_k^*Ap_k=0\]
+
+<h4>② 证 $p_{k+1}^*Ap_j=0$（$j\le k$）</h4>
+
+<p>由 $p_{k+1}=r_{k+1}-\beta_{k+1}p_k$：</p>
+
+<p>当 $j\le k-1$：$r_{k+1}^*Ap_j=0$（因为 $Ap_j\in\operatorname{span}\{r_j,r_{j+1}\}$，而①说 $r_{k+1}$ 与它们正交），且 $p_k^*Ap_j=0$（归纳 b），两项都为零。</p>
+
+<p>当 $j=k$：这一步正是板书 3 顶部想做而没写完的——把 $\beta_{k+1}$ 选成 $\dfrac{p_k^*Ar_{k+1}}{p_k^*Ap_k}$，则 $p_{k+1}^*Ap_k=0$ 自动成立。板书 5 把这个 $\beta$ 继续化简成了 $\dfrac{r_{k+1}^*r_{k+1}}{r_k^*r_k}$（符号细节见 <a href="#s44">4.4 节</a>）。</p>
+
+<h4>③ 证 (c) 与 (d)</h4>
+
+<p>$p_{k+1}=r_{k+1}-\beta_{k+1}p_k$，对 $i\le k$ 有 $r_i^*p_{k+1}=r_i^*r_{k+1}-\beta_{k+1}r_i^*p_k$。第一项由①为零，第二项当 $i\le k-1$ 时由归纳 (c) 为零，当 $i=k$ 时 $r_k^*p_k=r_k^*r_k\ne0$——所以 (c) 的范围是 $i\gt j$，对 $p_{k+1}$ 应写 $r_i^*p_{k+1}=0\ (i\le k)$，成立。</p>
+
+<p>(d) 来自 $r_{k+1}$ 与 $p_{k+1}$ 都落在 $K(A,r_0,k+2)$ 内，且各自与前面 $k+1$ 个向量正交，因此都是线性无关的，维数恰好 $k+2$。</p>
+
+<div class="box ok">
+<p class="label">为什么先猜后证比直接归纳好读</p>
+<p>直接上 $\mathcal{P}_k$ 会把人淹没在四条命题里。先看 $r_0^*r_1=0$ 这个具体算式，明白「步长是为正交而选的」；再看 $r_0^*r_2$，明白「$Ap_j$ 落在相邻两个残差张成的小空间里」；这时再猜出两条结论，归纳的每一步就都有直觉支撑了。</p>
+</div>
+
+<h3 id="s34">3.4 谁先谁后：正交性的依赖图</h3>
+
+<p>两条性质不是同时成立的，它们有先后。把依赖画出来：</p>
+
+<figure>
+<svg viewBox="0 0 680 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>正交性与短递推的依赖图</title>
+<desc>从步长选择出发，先得到残差正交，再由 Ap 的二维表示得到方向共轭，最后得到短递推。</desc>
+<defs>
+<marker id="arrDep" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker>
+</defs>
+<rect x="14" y="30" width="150" height="52" rx="9" fill="var(--bg2)" stroke="var(--line)"/>
+<text x="89" y="52" font-size="13" fill="var(--ink)" text-anchor="middle">步长选得让</text>
+<text x="89" y="70" font-size="12" fill="var(--ink2)" text-anchor="middle">r₀*r₁ = 0</text>
+<rect x="258" y="30" width="170" height="52" rx="9" fill="var(--accent-bg)" stroke="var(--accent)"/>
+<text x="343" y="52" font-size="13" fill="var(--ink)" text-anchor="middle">残差正交</text>
+<text x="343" y="70" font-size="12" fill="var(--ink2)" text-anchor="middle">rᵢ*rⱼ = 0</text>
+<rect x="258" y="150" width="170" height="52" rx="9" fill="var(--ok-bg)" stroke="var(--ok)"/>
+<text x="343" y="172" font-size="13" fill="var(--ink)" text-anchor="middle">方向共轭</text>
+<text x="343" y="190" font-size="12" fill="var(--ink2)" text-anchor="middle">pᵢ*Apⱼ = 0</text>
+<rect x="512" y="90" width="152" height="52" rx="9" fill="var(--warn-bg)" stroke="var(--warn)"/>
+<text x="588" y="112" font-size="13" fill="var(--ink)" text-anchor="middle">短递推</text>
+<text x="588" y="130" font-size="12" fill="var(--ink2)" text-anchor="middle">pₖ₊₁ = rₖ₊₁ − βpₖ</text>
+<line x1="164" y1="56" x2="252" y2="56" stroke="var(--ink3)" stroke-width="1.5" marker-end="url(#arrDep)"/>
+<line x1="343" y1="82" x2="343" y2="144" stroke="var(--ink3)" stroke-width="1.5" marker-end="url(#arrDep)"/>
+<line x1="428" y1="56" x2="506" y2="100" stroke="var(--ink3)" stroke-width="1.5" marker-end="url(#arrDep)"/>
+<line x1="428" y1="176" x2="506" y2="132" stroke="var(--ink3)" stroke-width="1.5" marker-end="url(#arrDep)"/>
+<text x="178" y="48" font-size="11" fill="var(--ink3)">归纳</text>
+<text x="350" y="118" font-size="11" fill="var(--ink3)">Apⱼ ∈ span{rⱼ,rⱼ₊₁}</text>
+</svg>
+<figcaption>图 3 · 正交关系与短递推的依赖顺序。先有残差正交，才有方向共轭，两者一起把长递推砍成短递推。</figcaption>
+</figure>
+
+<hr>
+
+<!-- ===== 第四部分 ===== -->
+<h2 id="p4">第四部分 · 长递推改短递推</h2>
+
+<h3 id="s41">4.1 一条反复用的等价关系</h3>
+
+<p>先把这条写死，后面到处都用：</p>
+
+\[x_{k+1}=x_k+\alpha_kp_k\quad\Longleftrightarrow\quad r_{k+1}=r_k-\alpha_kAp_k\]
+
+<p>两边同时作用 $b-A(\cdot)$ 即得。它的价值在于立刻给出</p>
+
+\[Ap_k=\frac{r_k-r_{k+1}}{\alpha_k}\in\operatorname{span}\{r_k,r_{k+1}\}\]
+
+<div class="box key">
+<p class="label">这条为什么重要</p>
+<p>它把「$A$ 乘一个方向」变成「两个相邻残差之差」。于是 $r_2=r_1-\alpha_1Ap_1$，而 $Ap_0\in\operatorname{span}\{r_0,r_1\}$——整条递推链条就串起来了。板书 3 上那句 $p_0^*Ar_2=(Ap_0)^*r_2=(r_0\square+r_1\square)^*r_2=0$ 用的正是这条：$Ap_0$ 是 $r_0,r_1$ 的线性组合，所以和 $r_2$ 正交。</p>
+</div>
+
+<h3 id="s42">4.2 老实的共轭化：长递推 <span class="tag">板书 2、3</span></h3>
+
+<p>如果只要求「新方向与所有旧方向 $A$-共轭」，最老实的做法是对 $r_{k+1}$ 做 modified Gram–Schmidt：</p>
+
+\[p_{k+1}=r_{k+1}-\sum_{j=0}^{k}\frac{p_j^*Ar_{k+1}}{p_j^*Ap_j}\,p_j\]
+
+<p>这就是<strong>长递推</strong>：每一步要减去全部 $k+1$ 个历史方向，存储 $O(kn)$。板书 2 里写的 $p_1=r_1-\dfrac{p_0^*Ar_1}{p_0^*Ap_0}p_0$ 就是 $k=0$ 的情形，板书 3 顶部把它推广到一般 $k$，然后划掉——因为老师要说明的是：</p>
+
+<div class="box warn">
+<p class="label">板书 3 的红字</p>
+<p>顶部划掉的那行旁写了「长递推无法转变，不如退回时一部分的」（字迹模糊），意思是：如果按长递推做，每步都要和所有历史方向耦合，代价太大；得找到理由把求和号里的项消去，只留最后一项。</p>
+</div>
+
+<h3 id="s43">4.3 三项事实砍掉历史项 <span class="tag">板书 3</span></h3>
+
+<p>把求和号打开，逐项看 $p_j^*Ar_{k+1}$ 什么时候为零。三件事实：</p>
+
+<ol>
+<li><strong>残差正交</strong>（<a href="#s32">3.2 节</a>）：$r_{k+1}^*r_j=0$，$j\le k$。</li>
+<li><strong>$Ap_j$ 只活在相邻两个残差里</strong>（<a href="#s41">4.1 节</a>）：$Ap_j\in\operatorname{span}\{r_j,r_{j+1}\}$。</li>
+<li>两者合起来：当 $j\le k-1$ 时，$r_{j+1}$ 的下标不超过 $k$，所以 $r_{k+1}\perp r_j$ 且 $r_{k+1}\perp r_{j+1}$，于是</li>
+</ol>
+
+\[p_j^*Ar_{k+1}=(Ap_j)^*r_{k+1}=0,\qquad j=0,\ldots,k-1\]
+
+<p>求和号里<strong>只剩 $j=k$ 一项</strong>：</p>
+
+\[p_{k+1}=r_{k+1}-\frac{p_k^*Ar_{k+1}}{p_k^*Ap_k}\,p_k=r_{k+1}-\beta_{k+1}p_k\]
+
+<div class="box key">
+<p class="label">这就是「长变短」的全部内容</p>
+<p>不是近似，是<strong>精确相等</strong>。原因是 $A$-共轭性让历史方向对新方向的影响自动归零，只剩紧邻的一项。存储从 $O(kn)$ 降到 $O(n)$，每步从 $O(kn)$ 次内积降到 1 次。</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 680 210" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>长递推与短递推的对比</title>
+<desc>长递推中 r(k+1) 与所有历史方向相连；短递推中只与最后一个方向 p(k) 相连。</desc>
+<defs>
+<marker id="arrRec" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker>
+</defs>
+<text x="16" y="24" font-size="13" fill="var(--ink2)">长递推：与全部历史方向耦合</text>
+<circle cx="80" cy="120" r="13" fill="var(--accent-bg)" stroke="var(--accent)"/><text x="80" y="125" font-size="12" fill="var(--ink)" text-anchor="middle">p₀</text>
+<circle cx="160" cy="120" r="13" fill="var(--accent-bg)" stroke="var(--accent)"/><text x="160" y="125" font-size="12" fill="var(--ink)" text-anchor="middle">p₁</text>
+<circle cx="240" cy="120" r="13" fill="var(--accent-bg)" stroke="var(--accent)"/><text x="240" y="125" font-size="12" fill="var(--ink)" text-anchor="middle">p₂</text>
+<circle cx="320" cy="120" r="13" fill="var(--gold-bg)" stroke="var(--gold)"/><text x="320" y="125" font-size="12" fill="var(--ink)" text-anchor="middle">rₖ₊₁</text>
+<line x1="95" y1="115" x2="305" y2="115" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrRec)"/>
+<line x1="95" y1="125" x2="305" y2="125" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrRec)"/>
+<line x1="175" y1="125" x2="305" y2="125" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrRec)"/>
+<line x1="255" y1="125" x2="305" y2="125" stroke="var(--warn)" stroke-width="1.5" marker-end="url(#arrRec)"/>
+<line x1="360" y1="30" x2="360" y2="185" stroke="var(--line)"/>
+<text x="390" y="24" font-size="13" fill="var(--ink2)">短递推：只剩相邻一项</text>
+<circle cx="430" cy="120" r="13" fill="var(--bg2)" stroke="var(--line)"/><text x="430" y="125" font-size="12" fill="var(--ink3)" text-anchor="middle">p₀</text>
+<circle cx="510" cy="120" r="13" fill="var(--bg2)" stroke="var(--line)"/><text x="510" y="125" font-size="12" fill="var(--ink3)" text-anchor="middle">p₁</text>
+<circle cx="590" cy="120" r="13" fill="var(--ok-bg)" stroke="var(--ok)"/><text x="590" y="125" font-size="12" fill="var(--ink)" text-anchor="middle">pₖ</text>
+<circle cx="650" cy="120" r="13" fill="var(--gold-bg)" stroke="var(--gold)"/><text x="650" y="125" font-size="12" fill="var(--ink)" text-anchor="middle">r</text>
+<line x1="605" y1="120" x2="636" y2="120" stroke="var(--ok)" stroke-width="2" marker-end="url(#arrRec)"/>
+<text x="430" y="170" font-size="12" fill="var(--ink3)">j ≤ k−1 的项全部为 0</text>
+</svg>
+<figcaption>图 4 · 长递推与短递推。灰掉的箭头正是被 $r_{k+1}\perp r_j,\ r_{j+1}$ 杀掉的历史项。</figcaption>
+</figure>
+
+<h3 id="s44">4.4 $\beta_k$ 的化简与板书符号笔误 <span class="tag">板书 3、5</span></h3>
+
+<p>现在把 $\beta_{k+1}=\dfrac{p_k^*Ar_{k+1}}{p_k^*Ap_k}$ 化成只含残差内积的形式。用 <a href="#s41">4.1 节</a> 的 $Ap_k=\dfrac{r_k-r_{k+1}}{\alpha_k}$：</p>
+
+\[\beta_{k+1}=\frac{(r_k-r_{k+1})^*r_{k+1}}{(r_k-r_{k+1})^*p_k}=\frac{-r_{k+1}^*r_{k+1}}{-r_k^*p_k}=\frac{r_{k+1}^*r_{k+1}}{r_k^*r_k}\]
+
+<p>其中分子用了 $r_k^*r_{k+1}=0$，分母用了 $r_{k+1}^*p_k=0$ 和 $r_k^*p_k=r_k^*r_k$（因为 $r_k=p_k+\beta_kp_{k-1}$ 且 $r_k^*p_{k-1}=0$）。板书 5 把中间两步写成</p>
+
+\[\frac{(r_{k+1}-r_k)^*r_{k+1}}{(r_{k+1}-r_k)^*p_k}=\frac{r_{k+1}^*r_{k+1}}{r_{k+1}^*r_k-r_k^*p_k}\]
+
+<p>然后直接跳到 $\dfrac{r_{k+1}^*r_{k+1}}{r_k^*r_k}$。这里<strong>跳掉了一个负号</strong>：$r_{k+1}^*r_k=0$、$r_k^*p_k=r_k^*r_k$，所以分母应是 $-r_k^*r_k$，与分子的负号相消才得到正的结果。板书分子写成了正的 $r_{k+1}^*r_{k+1}$（用了 $r_{k+1}-r_k$ 而非 $r_k-r_{k+1}$），跳步后就看不出符号了。结论不变，中间要补齐。</p>
+
+<div class="box warn">
+<p class="label">板书 3 算法框里还有一处符号笔误</p>
+<p>算法框最后一行写 $p_{k+1}=r_{k+1}-p_k\beta_{k+1}$，配 $\beta_{k+1}=\dfrac{r_{k+1}^*r_{k+1}}{r_k^*r_k}$（正号）。这两个放一起是错的。<strong>正确写法是 $p_{k+1}=r_{k+1}+\beta_{k+1}p_k$</strong>。用 $2\times2$ 例子验一下：</p>
+<p>$A=\operatorname{diag}(2,1)$，$b=(2,1)^{\mathsf T}$，$x_0=0$。则 $r_0=p_0=(2,1)^{\mathsf T}$，$\alpha_0=\frac{5}{9}$，$r_1=(-\frac29,\frac49)^{\mathsf T}$，$\beta_1=\frac{r_1^*r_1}{r_0^*r_0}=\frac{4}{81}$。</p>
+<p>取加号：$p_1=r_1+\beta_1p_0=(-\frac{10}{81},\frac{40}{81})^{\mathsf T}$，验 $p_0^*Ap_1=2\cdot2\cdot(-\frac{10}{81})+\frac{40}{81}=0$ ✓。</p>
+<p>取板书减号：$p_1=(-\frac{26}{81},\frac{32}{81})^{\mathsf T}$，$p_0^*Ap_1=-\frac{72}{81}\ne0$ ✗。</p>
+<p>板书 2、3 前半段写的 $p_1=r_1-\dfrac{p_0^*Ar_1}{p_0^*Ap_0}p_0$ 是对的，因为 $\dfrac{p_0^*Ar_1}{p_0^*Ap_0}=-\dfrac{r_1^*r_1}{r_0^*r_0}$ 本身带负号；把 $\beta$ 换成正的 $\dfrac{r_{k+1}^*r_{k+1}}{r_k^*r_k}$ 之后，减号必须跟着改成加号。</p>
+</div>
+
+<h3 id="s45">4.5 CG 算法与每步代价 <span class="tag">板书 3</span></h3>
+
+<p>按修正后的符号，标准 CG 是：</p>
+
+<pre><code>r₀ = p₀ = b − Ax₀
+for k = 0, 1, 2, ...:
+    αₖ = (rₖ*rₖ) / (pₖ*Apₖ)
+    xₖ₊₁ = xₖ + αₖ pₖ
+    rₖ₊₁ = rₖ − αₖ A pₖ
+    βₖ₊₁ = (rₖ₊₁*rₖ₊₁) / (rₖ*rₖ)
+    pₖ₊₁ = rₖ₊₁ + βₖ₊₁ pₖ</code></pre>
+
+<p>板书旁边标注「一轮递推：1. SPMV + $O(n)$，还能优化」。意思是：每步只需要一次矩阵-向量乘法 $Ap_k$，其余全是向量内积与线性组合，代价 $O(n)$。对比 GMRES 每步一次 SPMV 加一次小最小二乘，CG 轻得多。</p>
+
+<div class="box ok">
+<p class="label">讲义 §4.3.3 的实用形式</p>
+<p>理论上 CG 最多 $n$ 步收敛（因为 $r_i$ 是 $K$ 的正交基），但浮点误差会让正交性逐渐丢失，有限步终止性不成立。所以实际使用时要设残差阈值和最大迭代次数。讲义强调 CG 三大优点：不用预选参数、每步一次 SPMV、便于并行。</p>
+</div>
+
+<h3 id="s46">4.6 MINRES 与方法选择图 <span class="tag">板书 5</span></h3>
+
+<p>板书 5 中间写：</p>
+
+\[A^*=A,\qquad AQ_k=Q_{k+1}T_k\]
+
+<p>左边的图是大矩阵乘向量得到向量，旁边写「右侧是 CG」；右边画了另一种分解，标注「不走方向，直接搜」——这是 MINRES 的出发点：同样用 Lanczos 三对角化，但不构造共轭方向，而是直接最小化残差范数。讲义 §4.2 提到 MINRES 适用对称不定矩阵。</p>
+
+<p>下面是一张方法选择图，板书原样是：</p>
+
+<pre><code>             sym?
+            /      \
+         yes        no
+        p.d?        λ 大?
+       /   \       /     \
+     yes   no    big    small
+     CG   MINRES  GMRES  BiCGSTAB</code></pre>
+
+<p>读法：矩阵对称（sym）时，正定（p.d.）用 CG，不定用 MINRES；不对称时看谱分布，特征值分散用 GMRES，特征值集中用小残差方法（BiCGSTAB）。板书右上角另写了 BiCGSTAB 和 GMRES，作为非对称情形的备选。</p>
+
+<hr>
+
+<!-- ===== 第五部分 ===== -->
+<h2 id="p5">第五部分 · 收敛性：SD 慢在哪，Chebyshev 快在哪</h2>
+
+<h3 id="s51">5.1 从最优性到极小极大问题 <span class="tag">板书 5、6</span></h3>
+
+<p>板书 5 下半页开始收敛性。第一步把 CG 的最优性写成多项式语言：</p>
+
+\[x_k\in x_0+K(A,r_0,k)\;\Longrightarrow\; x_k=x_0+p_k(A)r_0\]
+
+\[x_k-x_*=x_0-x_*+p_k(A)r_0\]
+
+<p>然后展开能量：</p>
+
+\[(x_k-x_*)^*A(x_k-x_*)=(x_0-x_*)^*A(x_0-x_*)+2\operatorname{Re}\big(r_0^*p_k(A)r_0\big)+r_0^*p_k(A)^*Ap_k(A)r_0\]
+
+<p>板书右侧写下 $A=Q\Lambda Q^*$ 和 $u^*P(\Lambda)u$，还有 $p(0)=1$。这三行是收敛性证明的全部 ingredients，散着写不好读，按顺序串起来：</p>
+
+<p><strong>① 换到特征基。</strong>设 $A=Q\Lambda Q^*$，$\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$，$0\lt\lambda_1\le\cdots\le\lambda_n$。令 $u=Q^*(x_0-x_*)$，$q$ 是 <a href="#s12">1.2 节</a> 的多项式（$q(0)=1$，$\deg q\le k$），则 $e_k=q(A)e_0$，于是</p>
+
+\[\frac{\|e_k\|_A^2}{\|e_0\|_A^2}=\frac{e_0^*A\,q(A)^2e_0}{e_0^*Ae_0}
+=\frac{\sum_{i=1}^n\lambda_i\,|q(\lambda_i)|^2\,|u_i|^2}{\sum_{i=1}^n\lambda_i|u_i|^2}\]
+
+<p>分子分母里的 $\lambda_i|u_i|^2$ 全是非负权重，所以这比值不超过 $|q|$ 在特征值上的最大值：</p>
+
+\[\frac{\|e_k\|_A^2}{\|e_0\|_A^2}\le\max_{1\le i\le n}|q(\lambda_i)|^2\le\Big(\max_{\lambda_1\le\mu\le\lambda_n}|q(\mu)|\Big)^2\]
+
+<p><strong>② 极小极大问题。</strong>因为 $q$ 可以是任意满足 $q(0)=1$、$\deg q\le k$ 的多项式，CG 的收敛速度就取决于</p>
+
+\[\min_{\deg q\le k,\ q(0)=1}\ \max_{\lambda_1\le\mu\le\lambda_n}|q(\mu)|\]
+
+<p>板书 6 右上角写的正是 $\max\limits_{\lambda_1\le\mu\le\lambda_n}|p(\mu)|$，旁边标注「用 Chebyshev 多项式解决，再做一次归一化」。这句话是本篇 Fifth Part 的主线，下面把它拆开。</p>
+
+<div class="box key">
+<p class="label">先看清约束</p>
+<p>约束点是 $\mu=0$，它在区间 $[\lambda_1,\lambda_n]$ <strong>外面</strong>（因为 $\lambda_1\gt0$）。我们要一个多项式：在区间内尽量小，同时在区间外一点 $0$ 处恰好等于 1。这就是 Chebyshev 能派上用场的全部原因——它正好描述「区间内压得最低、区间外涨得最快」的极端行为。</p>
+</div>
+
+<h3 id="s52">5.2 SD 为什么慢：$(1-\epsilon)^{1/\epsilon}\approx e^{-1}$ <span class="tag">板书 5、6</span></h3>
+
+<p>板书 5 写 SD 的收敛公式：</p>
+
+\[\|x_k-x_*\|_A\le\Big(\frac{\kappa-1}{\kappa+1}\Big)^k\|x_0-x_*\|_A,\qquad \kappa=\frac{\lambda_{\max}}{\lambda_{\min}}\]
+
+<p>板书 6 中间补了一句口算解释：「SD 中 $\frac{\kappa-1}{\kappa+1}$ 接近 $(1-\epsilon)$，而 $(1-\epsilon)^{\frac1\epsilon}\approx e^{-1}$」。把这句话展开成数量级：</p>
+
+<p>令 $\epsilon=\dfrac{2}{\kappa+1}$，则</p>
+
+\[\frac{\kappa-1}{\kappa+1}=1-\frac{2}{\kappa+1}=1-\epsilon\]
+
+<p>$\kappa$ 一大，$\epsilon$ 就很小，底数 $1-\epsilon$ 无限接近 1。标准极限给出</p>
+
+\[\lim_{\epsilon\to0}(1-\epsilon)^{1/\epsilon}=e^{-1}\]
+
+<p>于是要把误差压到 $e^{-1}$ 倍，需要的步数是</p>
+
+\[(1-\epsilon)^k\approx e^{-1}\;\Longrightarrow\; k\approx\frac1\epsilon=\frac{\kappa+1}{2}\approx\frac\kappa2\]
+
+<div class="box warn">
+<p class="label">这就是「慢」的量化含义</p>
+<p>$\kappa=10^4$ 时，$k\approx5000$ 步才能把误差降到 $e^{-1}$。不是形容词，是 $O(\kappa)$ 的步数。病态问题（$\kappa$ 大）之所以难，根源就在这个底数太接近 1。</p>
+</div>
+
+<p>下面 Chebyshev 的全部作用，就是把 $\epsilon$ 从 $\dfrac{2}{\kappa+1}$ 变成 $\dfrac{2}{\sqrt\kappa+1}$，步数从 $O(\kappa)$ 降到 $O(\sqrt\kappa)$。同样的 $\kappa=10^4$，从 5000 步变成约 50 步。</p>
+
+<h3 id="s53">5.3 Chebyshev 多项式：定义与两条性质 <span class="tag">板书 6</span></h3>
+
+<p>板书 6 从三角恒等式起手：</p>
+
+\[\cos(2\theta)=2(\cos\theta)^2-1\]
+
+\[\cos(3\theta)=4(\cos\theta)^3-3\cos\theta\]
+
+\[\cos(n\theta)=P_n(\cos\theta)\]
+
+<p>因为 $\cos(n\theta)$ 能写成 $\cos\theta$ 的 $n$ 次多项式，定义<strong>第一类 Chebyshev 多项式</strong></p>
+
+\[T_n(\cos\theta)=\cos(n\theta)\]
+
+<p>板书紧跟着写了两条性质：</p>
+
+\[\|T_n(x)\|\le1\quad(|x|\le1)\]
+
+\[T_n(x)=
+\begin{cases}
+\cos(n\arccos x), & |x|\le1\\
+\cosh(n\operatorname{arccosh}x), & |x|\gt1
+\end{cases}\]
+
+<p><strong>性质一（区间内压得最低）</strong>：$|x|\le1$ 时 $|T_n(x)|\le1$，而且在 $x_j=\cos\frac{j\pi}{n}\ (j=0,\ldots,n)$ 这 $n+1$ 个点上交替取到 $\pm1$。这些极值点是后面反证法数零点的关键。</p>
+
+<p><strong>性质二（区间外涨得最快）</strong>：$|x|\gt1$ 时改用 $\cosh$ 分支。$\cosh$ 是指数增长，$T_n$ 在区间外很快超过任何次数不超过 $n$ 的、区间内幅值不超过 1 的多项式。板书的图画出了一条在 $[-1,1]$ 内振荡、出去后陡然上扬的曲线。</p>
+
+<figure>
+<svg viewBox="0 0 680 260" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Chebyshev 多项式在区间内振荡、区间外陡增</title>
+<desc>T6(x) 在负一到一之间于正负一之间振荡，在区间外迅速增长；虚线标出区间边界与极值点。</desc>
+<defs>
+<marker id="arrCheb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker>
+</defs>
+<line x1="40" y1="130" x2="640" y2="130" stroke="var(--ink3)" stroke-width="1" marker-end="url(#arrCheb)"/>
+<line x1="340" y1="28" x2="340" y2="240" stroke="var(--ink3)" stroke-width="1" marker-end="url(#arrCheb)"/>
+<line x1="210" y1="60" x2="210" y2="200" stroke="var(--line)" stroke-dasharray="4 4"/>
+<line x1="470" y1="60" x2="470" y2="200" stroke="var(--line)" stroke-dasharray="4 4"/>
+<path d="M205,200 C225,60 245,200 265,60 C285,200 305,60 325,200 C345,60 365,200 385,60 C405,200 425,60 445,200 C465,60 485,200 510,45" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<path d="M205,200 C195,235 180,245 165,250" fill="none" stroke="var(--warn)" stroke-width="2"/>
+<path d="M510,45 C540,30 570,15 600,8" fill="none" stroke="var(--warn)" stroke-width="2"/>
+<line x1="55" y1="60" x2="625" y2="60" stroke="var(--line)" stroke-dasharray="2 4"/>
+<line x1="55" y1="200" x2="625" y2="200" stroke="var(--line)" stroke-dasharray="2 4"/>
+<text x="200" y="222" font-size="12" fill="var(--ink3)">−1</text>
+<text x="465" y="222" font-size="12" fill="var(--ink3)">1</text>
+<text x="52" y="57" font-size="12" fill="var(--ink3)">1</text>
+<text x="52" y="204" font-size="12" fill="var(--ink3)">−1</text>
+<text x="618" y="126" font-size="12" fill="var(--ink3)">x</text>
+<text x="18" y="150" font-size="12" fill="var(--warn)">cosh 分支，陡增</text>
+<text x="530" y="30" font-size="12" fill="var(--warn)">cosh 分支，陡增</text>
+<text x="290" y="34" font-size="12" fill="var(--accent)">区间内 |Tₙ| ≤ 1</text>
+</svg>
+<figcaption>图 5 · 按板书 6 重绘：$T_n$ 在 $[-1,1]$ 内振荡不超过 1，出去之后按 $\cosh$ 指数增长。</figcaption>
+</figure>
+
+<h3 id="s54">5.4 极小极大定理：数零点的反证法 <span class="tag">板书 6</span></h3>
+
+<p>板书 6 把定理写成：</p>
+
+\[\deg P(\lambda)\le n,\quad \max_{|\lambda|\le1}|p(\lambda)|\le1
+\quad\Longrightarrow\quad \max_{|\lambda|\gt1}|p(\lambda)|\ge|T_n(\lambda)|\]
+
+<p>下面按板书的反证顺序组织，把跳掉的地方补齐。</p>
+
+<p><strong>第一步：构造归一化多项式。</strong>板书写「构造 $g(x)=p(x)/p(\lambda_0)$」，并指出</p>
+
+\[|g(x)|=\left|\frac{p(x)}{p(\lambda_0)}\right|\le\frac{|T_n(\lambda_0)|}{|p(\lambda_0)|},\qquad g(\lambda_0)=T_n(\lambda_0)\]
+
+<p>这一步的意图是：把待比较的多项式在 $\lambda_0$ 处<strong>对齐到 $T_n(\lambda_0)$</strong>，再看它在区间内会不会超出。</p>
+
+<p><strong>第二步：构造差函数。</strong>板书接着写 $T_n(x)-g(x)=f(x)$，并标注「换个技巧，看 $f(x)$ 零点情况」。在 $T_n$ 的极值点 $\theta_i$（即 $x_j=\cos\frac{j\pi}{n}$）上，$T_n$ 交替取 $\pm1$；如果 $|g|$ 在区间内一律小于 $|T_n|$ 的峰值，那么</p>
+
+\[\operatorname{sign}f(\theta_i)=\operatorname{sign}T_n(\theta_i)\]
+
+<p>于是 $f$ 在相邻极值点之间变号，由介值定理各有一个零点。板书原话：「$T_n(x)$ 在 $[-1,1]$ 上有 $n+1$ 个极值点，所以 $f(x)$ 在 $[-1,1]$ 内有 $n$ 个零点」。</p>
+
+<p><strong>第三步：数零点得矛盾。</strong>又由构造 $g(\lambda_0)=T_n(\lambda_0)$，得 $f(\lambda_0)=0$。$\lambda_0$ 在区间外，所以是第 $n+1$ 个不同零点。但 $f=T_n-g$ 的次数不超过 $n$（$T_n$ 是 $n$ 次，$g$ 不超过 $n$），非零 $n$ 次多项式最多 $n$ 个零点——矛盾。</p>
+
+<div class="box key">
+<p class="label">反证法的骨架</p>
+<ol>
+<li>假设存在 $p$ 在 $\lambda_0$ 处比 $T_n$ 大；</li>
+<li>归一化让两者在 $\lambda_0$ 处相等；</li>
+<li>差函数在区间内 $n$ 个极值点间变号 → $n$ 个零点；</li>
+<li>加上 $\lambda_0$ 处一个零点 → $n+1$ 个；</li>
+<li>但次数 $\le n$，矛盾。</li>
+</ol>
+<p>讲义 §4.3.1 把这个结论叫「Chebyshev 极小化引理」：[$T_n$ 在 $[-1,1]$ 压缩程度最高，在区间外增长速度最快]。</p>
+</div>
+
+<h3 id="s55">5.5 归一化：$\sqrt\kappa$ 到底从哪冒出来</h3>
+
+<p>这是板书没有展开、但必须补上的一环。Chebyshev 定理说的是 $[-1,1]$ 和区间外的点；我们的问题是 $[\lambda_1,\lambda_n]$ 和外面的点 $0$。<strong>需要做一次线性变换把它们对上</strong>——这就是板书 6 说的「再做一次归一化」。</p>
+
+<p><strong>① 把 $[\lambda_1,\lambda_n]$ 映到 $[-1,1]$：</strong></p>
+
+\[t(\mu)=\frac{2\mu-(\lambda_1+\lambda_n)}{\lambda_n-\lambda_1}\]
+
+<p>验证：$t(\lambda_1)=-1$，$t(\lambda_n)=1$。</p>
+
+<p><strong>② 看约束点 $0$ 被映到哪里：</strong></p>
+
+\[t(0)=-\frac{\lambda_1+\lambda_n}{\lambda_n-\lambda_1}=-\frac{\kappa+1}{\kappa-1},\qquad \kappa=\frac{\lambda_n}{\lambda_1}\]
+
+<p>记 $\eta=\dfrac{\kappa+1}{\kappa-1}\gt1$，则 $t(0)=-\eta$，落在 $[-1,1]$ <strong>左外侧</strong>。这正是 Chebyshev 定理里「区间外的点 $\lambda_0$」，$|\lambda_0|=\eta$。</p>
+
+<p><strong>③ 归一化多项式。</strong>令</p>
+
+\[q(\mu)=\frac{T_k\big(t(\mu)\big)}{T_k\big(t(0)\big)}=\frac{T_k\big(t(\mu)\big)}{T_k(-\eta)}\]
+
+<p>验证约束：$q(0)=\dfrac{T_k(-\eta)}{T_k(-\eta)}=1$ ✓。在区间 $[\lambda_1,\lambda_n]$ 上 $|t(\mu)|\le1$，故 $|T_k(t(\mu))|\le1$，于是</p>
+
+\[\max_{\lambda_1\le\mu\le\lambda_n}|q(\mu)|\le\frac{1}{|T_k(\eta)|}\]
+
+<p>由 <a href="#s54">5.4 节</a> 的极小极大定理，这个 $q$ 已经是最优的（任何更优的 $p$ 都会违反定理）。</p>
+
+<p><strong>④ 算 $|T_k(\eta)|$。用 $\cosh$ 分支：</strong></p>
+
+\[T_k(\eta)=\cosh\big(k\operatorname{arccosh}\eta\big)=\frac12\left[\Big(\eta+\sqrt{\eta^2-1}\Big)^k+\Big(\eta-\sqrt{\eta^2-1}\Big)^k\right]\]
+
+<p>关键一步代数化简（板书没写，这里补全）：</p>
+
+\[\eta^2-1=\frac{(\kappa+1)^2-(\kappa-1)^2}{(\kappa-1)^2}=\frac{4\kappa}{(\kappa-1)^2}\]
+
+\[\eta+\sqrt{\eta^2-1}=\frac{\kappa+1+2\sqrt\kappa}{\kappa-1}=\frac{(\sqrt\kappa+1)^2}{(\sqrt\kappa-1)(\sqrt\kappa+1)}=\frac{\sqrt\kappa+1}{\sqrt\kappa-1}\]
+
+<p><strong>$\sqrt\kappa$ 就是从 $\sqrt{\eta^2-1}=\dfrac{2\sqrt\kappa}{\kappa-1}$ 这一步冒出来的</strong>——不是凭空把 $\kappa$ 开方，是 $\operatorname{arccosh}$ 的定义里带了个平方根。</p>
+
+<p>于是</p>
+
+\[|T_k(\eta)|=\frac12\left[\Big(\frac{\sqrt\kappa+1}{\sqrt\kappa-1}\Big)^k+\Big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\Big)^k\right]\gt\frac12\Big(\frac{\sqrt\kappa+1}{\sqrt\kappa-1}\Big)^k\]
+
+<p>取倒数：</p>
+
+\[\max_{\lambda_1\le\mu\le\lambda_n}|q(\mu)|\le2\Big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\Big)^k\]
+
+<h3 id="s56">5.6 最终界与 SD / CG 对比 <span class="tag">板书 6</span></h3>
+
+<p>把 <a href="#s51">5.1 节</a> 的能量比与上式合起来：</p>
+
+\[\boxed{\ \|x_k-x_*\|_A\le2\Big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\Big)^k\|x_0-x_*\|_A\ }\]
+
+<p>板书 6 左侧写的正是这个式子（前面系数为 2）。用同样的 $\epsilon$ 语言重写，令 $\epsilon'=\dfrac{2}{\sqrt\kappa+1}$，则 $\dfrac{\sqrt\kappa-1}{\sqrt\kappa+1}=1-\epsilon'$，于是</p>
+
+\[k\approx\frac1{\epsilon'}\approx\frac{\sqrt\kappa}{2}\]
+
+<p>和 SD 对比：</p>
+
+<table>
+<tr><th>方法</th><th>底数</th><th>令</th><th>降到 $e^{-1}$ 的步数</th><th>$\kappa=10^4$</th></tr>
+<tr><td>SD</td><td>$\dfrac{\kappa-1}{\kappa+1}$</td><td>$\epsilon=\dfrac{2}{\kappa+1}$</td><td>$O(\kappa)$</td><td>约 5000 步</td></tr>
+<tr><td>CG</td><td>$\dfrac{\sqrt\kappa-1}{\sqrt\kappa+1}$</td><td>$\epsilon'=\dfrac{2}{\sqrt\kappa+1}$</td><td>$O(\sqrt\kappa)$</td><td>约 50 步</td></tr>
+</table>
+
+<div class="box key">
+<p class="label">一句话总结这节课的收敛性</p>
+<p>SD 每步只压一点点，$\frac{\kappa-1}{\kappa+1}\approx1-\frac{2}{\kappa+1}$，所以要 $O(\kappa)$ 步；CG 靠 Chebyshev 归一化把 $\kappa$ 换成 $\sqrt\kappa$，只要 $O(\sqrt\kappa)$ 步。<strong>「本质更快」的全部内容就是这个平方根</strong>，而它来自 $\operatorname{arccosh}$ 里的 $\sqrt{\eta^2-1}=\frac{2\sqrt\kappa}{\kappa-1}$。</p>
+</div>
+
+<div class="box warn">
+<p class="label">讲义 §4.3.4 的补充</p>
+<p>这个界通常很粗糙，实际收敛往往更快。讲义还指出：若 $A-\alpha I$ 的秩 $r$ 很小（特征值扎堆），则 CG 在 $r$ 步内收敛；这解释了为什么特征值聚堆对解方程组是好事（但对特征值问题反而是坏事）。另外 $r_i^*r_j=0$ 依赖精确算术，浮点误差积累会让正交性丧失，所以有限步终止只是理论结论。</p>
+</div>
+
+<hr>
+
+<!-- ===== 附录 ===== -->
+<h2 id="p6">附录</h2>
+
+<h3 id="s61">A · 六张板书逐张对照（含重复页说明）</h3>
+
+<table>
+<tr><th>照片</th><th>板上真实写了什么</th><th>本文对应</th></tr>
+<tr><td>1.jpg</td><td>$K(A,r,k)$ 定义；GMRES 的 $x_k=\arg\min$；「以后在 $k$ 停了，breakdown，这是好事」；$r+2Ar+3A^2r+A^3r=0$；Hessenberg 变方阵的图；$\|b-Ax_k\|_2^2=\|x_*-x_k\|_{A^*A}^2$；SD 的 $L(x)$、$\partial L/\partial x=-2r$、zigzag 图</td><td><a href="#s11">1.1</a> <a href="#s12">1.2</a> <a href="#s13">1.3</a></td></tr>
+<tr><td>2.jpg</td><td>CG 定义与 $x_k\in x_0+K$；$x_1-x_*$ 的投影算子（划掉一行）；两条 lemma；平面示意图 $\operatorname{span}\{r_0,Ar_0\}$；红字「真正计算时 $x_*$ 不能出现」；$Q_k^*AQ_k=I_k$；$q_1,q_2$ 的构造；三行空间对照；$p_i^*Ap_j=0$；$e_k=\sum p_jd_j$</td><td><a href="#s21">2.1</a> <a href="#s22">2.2</a> <a href="#s23">2.3</a> <a href="#s31">3.1</a></td></tr>
+<tr><td>3.jpg</td><td>顶部划掉的长递推；$x_{k+1}-x_*$ 的变形；$r_0^*r_1=0$、$p_1^*r_1$、$r_0^*r_2$ 的验算；框里 $r_i^*r_j=0$、$p_i^*Ap_j=0$；CG 算法框（含 $\beta$ 修正与符号笔误）；「一轮递推：1. SPMV + $O(n)$」</td><td><a href="#s32">3.2</a> <a href="#s33">3.3</a> <a href="#s42">4.2</a> <a href="#s43">4.3</a> <a href="#s44">4.4</a> <a href="#s45">4.5</a></td></tr>
+<tr><td>4.jpg</td><td><strong>与 3.jpg 完全相同（MD5 均为 7dac7a494c52dc48871556aa7ff394cd），重复拍摄，不算新内容</strong></td><td>同上</td></tr>
+<tr><td>5.jpg</td><td>$\beta_k$ 化简的连等式；MINRES 的 $AQ_k=Q_{k+1}T_k$ 与两幅矩阵图；方法选择决策树；BiCGSTAB；SD 收敛公式与 $\kappa$ 定义；CG 收敛性开头：$x_k=x_0+p_k(A)r_0$、能量展开、$A=Q\Lambda Q^*$、$p(0)=1$</td><td><a href="#s44">4.4</a> <a href="#s46">4.6</a> <a href="#s52">5.2</a> <a href="#s51">5.1</a></td></tr>
+<tr><td>6.jpg</td><td>振荡曲线图；$\|x_k-x_*\|_A\le\max|p(\mu)|\|x_0-x_*\|_A$；$\cos2\theta,\cos3\theta,\cos n\theta$；$T_n(\cos\theta)$、$\|T_n\|\le1$、$\cosh$ 分支；极小极大定理；$2\big(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\big)^k$；$e^{-1}$ 注记；反证法：$g=p/p(\lambda_0)$、$f=T_n-g$、数零点矛盾</td><td><a href="#s53">5.3</a> <a href="#s54">5.4</a> <a href="#s55">5.5</a> <a href="#s56">5.6</a></td></tr>
+</table>
+
+<h3 id="s62">B · 符号对照表</h3>
+
+<table>
+<tr><th>符号</th><th>含义</th><th>首次出现</th></tr>
+<tr><td>$K(A,r_0,k)$</td><td>Krylov 子空间 $\operatorname{span}\{r_0,Ar_0,\ldots,A^{k-1}r_0\}$</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>$r_k=b-Ax_k$</td><td>第 $k$ 步残差（注意是 $b-Ax$，不是 $Ax-b$）</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>$e_k=x_k-x_*$</td><td>误差向量，与 $r_k$ 差一个 $-A$ 因子</td><td><a href="#s12">1.2</a></td></tr>
+<tr><td>$p_k$</td><td>搜索方向，$A$-共轭；<strong>不是</strong>多项式（多项式统一记 $q$ 或 $P$）</td><td><a href="#s21">2.1</a></td></tr>
+<tr><td>$\alpha_k,\ d_k$</td><td>沿 $p_k$ 的步长；板书两个记号混用，本文统一为 $\alpha_k$</td><td><a href="#s32">3.2</a></td></tr>
+<tr><td>$\beta_k$</td><td>短递推里乘在上一个方向上的系数</td><td><a href="#s43">4.3</a></td></tr>
+<tr><td>$Q_k$</td><td>由 $p_0,\ldots,p_{k-1}$ 做 $A$-标准正交化得到的矩阵，$Q_k^*AQ_k=I_k$</td><td><a href="#s22">2.2</a></td></tr>
+<tr><td>$\|\cdot\|_A$</td><td>能量范数 $\|v\|_A^2=v^*Av$，$A\succ0$</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>$\kappa=\lambda_n/\lambda_1$</td><td>谱条件数（SD 与 CG 收敛界里的 $\kappa$）</td><td><a href="#s52">5.2</a></td></tr>
+<tr><td>$T_n$</td><td>第一类 Chebyshev 多项式，$T_n(\cos\theta)=\cos(n\theta)$</td><td><a href="#s53">5.3</a></td></tr>
+<tr><td>$\eta=(\kappa+1)/(\kappa-1)$</td><td>归一化后约束点 $t(0)$ 的绝对值，$|t(0)|=\eta\gt1$</td><td><a href="#s55">5.5</a></td></tr>
+</table>
+
+<h3 id="s63">C · 本篇补了什么、板书没写什么</h3>
+
+<ul>
+<li><span class="tag">板书有</span> 三空间同一性的三行对照、zigzag 图、平面示意图、两条 lemma、两个正交关系的验算草稿、CG 算法骨架、$\beta$ 化简草稿、方法选择图、SD 收敛公式、Chebyshev 定义与定理、反证法数零点、$e^{-1}$ 注记。</li>
+<li><span class="tag a">讲义 §4.3 有、课上没写</span> CG 构造的二维平面极小化推导、有限步终止性的说明、实用形式与三大优点、$A-\alpha I$ 秩很小时的超快收敛、极小化引理的名字。</li>
+<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书两处符号笔误的定位与 2×2 验证（<a href="#s21">2.1</a> <a href="#s44">4.4</a>）；⑤ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑥ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑦ 图 1、图 5 的重绘。</li>
+</ul>
+
+<footer>
+<p>12 月 8 日课堂笔记 · 依据板书照片 1–6（其中 3=4）与讲义 PDF 4《Krylov 子空间方法》§4.3 整理。公式均用离线 KaTeX 渲染；SVG 图用 CSS 变量适配深浅色。板书原文按照片逐字核对，补写部分已在上文与 appendix 标注。</p>
+</footer>
+
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script>
+(function(){function boot(){
+  if(typeof renderMathInElement!=='function')return;
+  renderMathInElement(document.body,{delimiters:[
+    {left:'$$',right:'$$',display:true},
+    {left:'\\[',right:'\\]',display:true},
+    {left:'\\(',right:'\\)',display:false},
+    {left:'$',right:'$',display:false}
+  ],throwOnError:false,errorColor:'#c0392b'});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
+</script>
+</body></html>
