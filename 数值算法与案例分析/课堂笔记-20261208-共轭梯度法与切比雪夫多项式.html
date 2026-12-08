@@ -222,7 +222,12 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 \[x_k=\arg\min\|x_*-x\|_A^2,\qquad x_k\in x_0+K(A,r_0,k)\]
 
-<p>老师在第 1 步仍然沿用最速下降：$x_1=x_0+t\,r_0$，最优步长 $t=\dfrac{r_0^*r_0}{r_0^*Ar_0}$。但第 2 步不沿新的负梯度 $r_1$ 走，而是在 $r_0,Ar_0$ 张成的二维平面里找「全局更好」的方向 $p_1$。</p>
+<p>老师在第 1 步仍然沿用最速下降：$x_1=x_0+t\,r_0$，最优步长 $t=\dfrac{r_0^*r_0}{r_0^*Ar_0}$。但第 2 步不沿新的负梯度 $r_1$ 走，而是在 $r_0,Ar_0$ 张成的二维平面里找「全局更好」的方向。</p>
+
+<div class="box warn">
+<p class="label">先按板书顺序读：上半页还没有 $p$</p>
+<p>板书 2 的上半页只出现 $r_0,Ar_0$ 和 $q_1,q_2$（$A$-标准正交基），<strong>字母 $p$ 要到下半页「三行对照」才第一次出现</strong>，那时 $p_0,p_1,\ldots$ 指搜索方向。而板书 5、6 的 $p_k(A)$ 又是关于 $A$ 的多项式——同一个字母指两样东西，详见 <a href="#s62">符号对照表 B</a>。本节严格按板书用 $r_0,q_i$，不提前引 $p$。</p>
+</div>
 
 <p>板书右侧有一行被划掉的表达式，值得单拎出来：</p>
 
@@ -231,36 +236,32 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <div class="box warn">
 <p class="label">划掉那行的笔误：分子少了 $A$</p>
 <p>分母 $r_0^*Ar_0$ 是对的，<strong>分子 $r_0r_0^*$ 少了 $A$</strong>，应补成 $r_0r_0^*A$。错在哪：由 $r_0=-A(x_0-x_*)$ 得 $e_0=-A^{-1}r_0$，于是 $r_0^*e_0=-r_0^*A^{-1}r_0\ne-r_0^*r_0$。把划掉的算子作用到 $e_0$ 上，得到的是 $e_0+\dfrac{r_0^*A^{-1}r_0}{r_0^*Ar_0}r_0$，不是 $e_0+\alpha_0r_0$；它连幂等都不满足（要幂等需 $r_0^*r_0=r_0^*Ar_0$）。</p>
-<p>这是<strong>斜投影</strong>：一般形式 $I-\dfrac{pq^*}{q^*p}$，要消掉 $p$ 方向的分量得让 $q^*Ae_0$ 给出步长系数，正确取 $q=Ar_0$（即 $q^*=r_0^*A$）。补上 $A$ 后 $p_0^*Ae_0=-r_0^*r_0$，正好给出 $-\alpha_0p_0$：</p>
-\[P=I-\frac{p_0p_0^*A}{p_0^*Ap_0},\qquad P(x_0-x_*)=x_1-x_*\quad(p_0=r_0)\]
+<p>这是<strong>斜投影</strong>：一般形式 $I-\dfrac{pq^*}{q^*p}$，要消掉 $p$ 方向的分量得让 $q^*Ae_0$ 给出步长系数，正确取 $q=Ar_0$（即 $q^*=r_0^*A$）。补上 $A$ 后 $r_0^*Ae_0=-r_0^*r_0$，正好给出 $-\alpha_0r_0$：</p>
+\[P=I-\frac{r_0r_0^*A}{r_0^*Ar_0},\qquad P(x_0-x_*)=x_1-x_*\]
+<p>板书 2 上半页到这里用的是 $r_0$；$p_0=r_0$ 是下半页才引入的记号，两处写法等价。</p>
 <p>板书下半段写的是 $x_2-x_*=(I-Q_1Q_1^*A)(x_0-x_*)$，<strong>下标错了</strong>：$Q_1$ 只有一列，只能得到第一步；要得到 $x_2$ 必须用两列的 $Q_2=[q_1,q_2]$。正确写法见 <a href="#s22">2.2 节</a>。</p>
 </div>
 
 <h3 id="s22">2.2 最优性与投影算子视角 <span class="tag">板书 2</span></h3>
 
-<p>因为 $x_k$ 是能量函数在 $x_0+K$ 上的极小点，而 $K(A,r_0,k)=\operatorname{span}\{p_0,\ldots,p_{k-1}\}$，所以误差 $e_k=x_k-x_*$ 与整个空间 $A$-正交：</p>
+<p>因为 $x_k$ 是能量函数在 $x_0+K$ 上的极小点，所以误差 $e_k=x_k-x_*$ 与整个 Krylov 空间 $A$-正交：</p>
 
-\[e_k^*Ap_j=0,\quad j=0,\ldots,k-1\]
+\[e_k^*Av=0,\quad \forall v\in K(A,r_0,k)\]
 
-<p>板书把这件事写成一串投影算子。<strong>$Q_k$ 的列是 $q_1,q_2,\ldots,q_k$</strong>（板书从 1 起编号），它们是 $p_0,\ldots,p_{k-1}$ 的 $A$-标准正交化：$q_{j+1}=p_j/\sqrt{p_j^*Ap_j}$，满足 $q_i^*Aq_j=\delta_{ij}$，即 $Q_k^*AQ_k=I_k$。于是</p>
+<p>板书把这件事写成投影算子。它先构造一组 $A$-标准正交基 $q_1,q_2,\ldots$（板书从 1 起编号），直接由 $r_0,Ar_0$ 出发：</p>
 
-\[e_k=(I-Q_kQ_k^*A)\,e_0\]
+\[q_1=\frac{r_0}{\|r_0\|_A},\qquad
+q_2=Ar_0-\frac{q_1^*AAr_0}{q_1^*Aq_1}\,q_1\]
 
-<p>板书下半段把 $x_2-x_*$ 写成 $(I-Q_1Q_1^*A)e_0$ 是下标笔误：$Q_1$ 只有一列（$q_1=p_0/\|p_0\|_A$），$q_1^*Ae_1=-q_1^*r_1=0$，所以它给出的是 $e_1$ 不是 $e_2$。正确的是</p>
+<p>（板书 $q_1$ 那行有个划掉的旧写法，最终取 $\|r_0\|_A$ 归一化。）这组 $q_i$ 满足 $q_i^*Aq_j=\delta_{ij}$，即 $Q_k=[q_1,\ldots,q_k]$ 满足 $Q_k^*AQ_k=I_k$，于是</p>
+
+\[e_k=(I-Q_kQ_k^*A)\,e_0,\qquad e_k^*Aq_j=0\quad(j=1,\ldots,k)\]
+
+<p>板书下半段把 $x_2-x_*$ 写成 $(I-Q_1Q_1^*A)e_0$ 是下标笔误：$Q_1$ 只有一列，$q_1^*Ae_1=-q_1^*r_1=0$，所以它给出的是 $e_1$ 不是 $e_2$。正确的是</p>
 
 \[x_1-x_*=(I-Q_1Q_1^*A)e_0,\qquad x_2-x_*=(I-Q_2Q_2^*A)e_0,\quad Q_2=[q_1,q_2]\]
 
-<p>老师特别用红字标注<strong>「真正计算时 $x_*$ 不能出现」</strong>——这个式子只能用来分析，不能拿来算。下一步是把 $e_k$ 展开成搜索方向的线性组合：把 $e_0$ 在 $A$-共轭基 $\{p_0,\ldots,p_{n-1}\}$ 上展开</p>
-
-\[e_0=\sum_{j=0}^{n-1}c_jp_j,\qquad c_j=\frac{p_j^*Ae_0}{p_j^*Ap_j}\]
-
-<p>由 $Ae_0=-r_0=-p_0$ 得 $c_0=-\alpha_0$；再由 $Ae_1=-r_1$ 与 $p_1^*Ap_0=0$ 得 $c_1=-\alpha_1$。一般地每走一步 $e_{k+1}=e_k+\alpha_kp_k$ 正好消掉第 $k$ 个方向的分量，所以</p>
-
-\[e_k=\sum_{j=k}^{n-1}c_jp_j\]
-
-<p>板书上 $k=1,2$ 的草稿 $x_1-x_*=-(p_0d_0+\cdots)$ 与 $x_2-x_*=-(p_0d_2+\cdots)$ <strong>都不成立</strong>：第一步就把 $p_0$ 消掉了，不该留在展开里；$x_2$ 那行应是 $p_2d_2$ 起，不是 $p_0d_2$。用 $d_j=-c_j$ 的记号，正确写法是</p>
-
-\[x_1-x_*=-(d_1p_1+\cdots+d_{n-1}p_{n-1}),\qquad x_2-x_*=-(d_2p_2+\cdots+d_{n-1}p_{n-1})\]
+<p>老师特别用红字标注<strong>「真正计算时 $x_*$ 不能出现」</strong>——这个式子只能用来分析，不能拿来算。把 $e_k$ 展开成方向向量的线性组合要用到 $p_j$，板书到下半页才引入这个字母，见 <a href="#s31">3.1 节</a>末尾。</p>
 
 <h3 id="s23">2.3 两个引理：正交分解与共轭基 <span class="tag">板书 2</span></h3>
 
@@ -276,7 +277,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 \[d_i=q_i^*Au,\qquad q_id_i=q_iq_i^*Au\]
 
-<p>把 $u$ 换成 $e_0$、把这组 $q_i$ 换成搜索方向 $p_j$（两者只差归一化 $q_{j+1}=p_j/\|p_j\|_A$，张成同一组方向），就得到上面 $e_k=\sum_{j\ge k}p_jc_j$ 的展开形式。</p>
+<p>把 $u$ 换成 $e_0$、把这组 $q_i$ 换成搜索方向 $p_j$（两者只差归一化，张成同一组方向），就得到 <a href="#s31">3.1 节</a>末尾 $e_k=\sum_{j\ge k}p_jc_j$ 的展开形式。</p>
 
 <div class="box ok">
 <p class="label">直觉</p>
@@ -351,6 +352,18 @@ pᵢ* A pⱼ = 0  (i ≠ j)</code></pre>
 <p class="label">一句话</p>
 <p>$\operatorname{span}\{r_0,Ar_0,\ldots\}=\operatorname{span}\{r_0,r_1,\ldots\}=\operatorname{span}\{p_0,p_1,\ldots\}$。CG 做的事情不是扩大搜索空间，而是<strong>在这个固定的 Krylov 空间里换一组彼此 $A$-共轭的基</strong>，让每个方向只走一次。</p>
 </div>
+
+<p><strong>现在才轮到 $e_k$ 的展开。</strong>板书紧接三行对照写 $x_k-x_*=\sum p_jd_j$，把 $e_0$ 在 $A$-共轭基 $\{p_0,\ldots,p_{n-1}\}$ 上展开：</p>
+
+\[e_0=\sum_{j=0}^{n-1}c_jp_j,\qquad c_j=\frac{p_j^*Ae_0}{p_j^*Ap_j}\]
+
+<p>由 $Ae_0=-r_0=-p_0$ 得 $c_0=-\alpha_0$；再由 $Ae_1=-r_1$ 与 $p_1^*Ap_0=0$ 得 $c_1=-\alpha_1$。一般地每走一步 $e_{k+1}=e_k+\alpha_kp_k$ 正好消掉第 $k$ 个方向的分量，所以</p>
+
+\[e_k=\sum_{j=k}^{n-1}c_jp_j\]
+
+<p>板书上 $k=1,2$ 的草稿 $x_1-x_*=-(p_0d_0+\cdots)$ 与 $x_2-x_*=-(p_0d_2+\cdots)$ <strong>都不成立</strong>：第一步就把 $p_0$ 消掉了，不该留在展开里；$x_2$ 那行应是 $p_2d_2$ 起，不是 $p_0d_2$。用 $d_j=-c_j$ 的记号，正确写法是</p>
+
+\[x_1-x_*=-(d_1p_1+\cdots+d_{n-1}p_{n-1}),\qquad x_2-x_*=-(d_2p_2+\cdots+d_{n-1}p_{n-1})\]
 
 <h3 id="s32">3.2 先猜后证（一）：$r_0^*r_1=0$ 怎么算出来 <span class="tag">板书 3</span></h3>
 
@@ -847,7 +860,7 @@ for k = 0, 1, 2, ...:
 <table>
 <tr><th>照片</th><th>板上真实写了什么</th><th>本文对应</th></tr>
 <tr><td>1.jpg</td><td>$K(A,r,k)$ 定义；GMRES 的 $x_k=\arg\min$；「以后在 $k$ 停了，breakdown，这是好事」；$r+2Ar+3A^2r+A^3r=0$；Hessenberg 变方阵的图；$\|b-Ax_k\|_2^2=\|x_*-x_k\|_{A^*A}^2$；SD 的 $L(x)$、$\partial L/\partial x=-2r$、zigzag 图</td><td><a href="#s11">1.1</a> <a href="#s12">1.2</a> <a href="#s13">1.3</a></td></tr>
-<tr><td>2.jpg</td><td>CG 定义与 $x_k\in x_0+K$；$x_1-x_*$ 的投影算子（划掉一行，分子少 $A$）；两条 lemma；平面示意图 $\operatorname{span}\{r_0,Ar_0\}$；红字「真正计算时 $x_*$ 不能出现」；$Q_k^*AQ_k=I_k$、$q_1,q_2$ 的构造；三行空间对照；$p_i^*Ap_j=0$；$e_k$ 展开草稿（$k=1,2$ 两行下标有误）</td><td><a href="#s21">2.1</a> <a href="#s22">2.2</a> <a href="#s23">2.3</a> <a href="#s31">3.1</a></td></tr>
+<tr><td>2.jpg</td><td><strong>上半页</strong>：CG 定义与 $x_k\in x_0+K$；$x_1-x_*$ 的投影算子（划掉一行，分子少 $A$，用 $r_0$ 不用 $p$）；两条 lemma；平面示意图 $\operatorname{span}\{r_0,Ar_0\}$；红字「真正计算时 $x_*$ 不能出现」；$Q_k^*AQ_k=I_k$、$q_1=r_0/\|r_0\|_A$、$q_2=Ar_0-\cdots$ 的构造。<strong>下半页</strong>：三行空间对照（$p$ 在此首次出现）；$p_i^*Ap_j=0$；$e_k$ 展开草稿（$k=1,2$ 两行下标有误）</td><td><a href="#s21">2.1</a> <a href="#s22">2.2</a> <a href="#s23">2.3</a> <a href="#s31">3.1</a></td></tr>
 <tr><td>3.jpg</td><td>顶部划掉的长递推；$x_{k+1}-x_*$ 的变形；$r_0^*r_1=0$、$p_1^*r_1$、$r_0^*r_2$ 的验算；框里 $r_i^*r_j=0$、$p_i^*Ap_j=0$；CG 算法框（含 $\beta$ 修正与符号笔误）；「一轮递推：1. SPMV + $O(n)$」</td><td><a href="#s32">3.2</a> <a href="#s33">3.3</a> <a href="#s42">4.2</a> <a href="#s43">4.3</a> <a href="#s44">4.4</a> <a href="#s45">4.5</a></td></tr>
 <tr><td>4.jpg</td><td><strong>与 3.jpg 完全相同（MD5 均为 7dac7a494c52dc48871556aa7ff394cd），重复拍摄，不算新内容</strong></td><td>同上</td></tr>
 <tr><td>5.jpg</td><td>$\beta_k$ 化简的连等式；MINRES 的 $AQ_k=Q_{k+1}T_k$ 与两幅矩阵图；方法选择决策树；BiCGSTAB；SD 收敛公式与 $\kappa$ 定义；CG 收敛性开头：$x_k=x_0+p_k(A)r_0$、能量展开、$A=Q\Lambda Q^*$、$p(0)=1$</td><td><a href="#s44">4.4</a> <a href="#s46">4.6</a> <a href="#s52">5.2</a> <a href="#s51">5.1</a></td></tr>
@@ -861,7 +874,8 @@ for k = 0, 1, 2, ...:
 <tr><td>$K(A,r_0,k)$</td><td>Krylov 子空间 $\operatorname{span}\{r_0,Ar_0,\ldots,A^{k-1}r_0\}$</td><td><a href="#s11">1.1</a></td></tr>
 <tr><td>$r_k=b-Ax_k$</td><td>第 $k$ 步残差（注意是 $b-Ax$，不是 $Ax-b$）</td><td><a href="#s11">1.1</a></td></tr>
 <tr><td>$e_k=x_k-x_*$</td><td>误差向量，与 $r_k$ 差一个 $-A$ 因子</td><td><a href="#s12">1.2</a></td></tr>
-<tr><td>$p_k$（向量）</td><td>搜索方向，$A$-共轭；$p_k=\pi_k(A)r_0$，$\deg\pi_k=k$，<strong>它本身不是多项式</strong></td><td><a href="#s21">2.1</a></td></tr>
+<tr><td>$p_j$（向量）</td><td>搜索方向，$A$-共轭；板书 2 下半页才引入，$p_j=\pi_j(A)r_0$，$\deg\pi_j=j$，<strong>它本身不是多项式</strong></td><td><a href="#s31">3.1</a></td></tr>
+<tr><td>$p(A)$（多项式）</td><td>板书 5、6 的写法：关于 $A$ 的多项式，$x_k=x_0+p_k(A)r_0$。本文记作 $\pi$（解多项式）与 $\varphi$（残差多项式），<strong>与上面的 $p_j$ 同字母不同物</strong></td><td><a href="#s51">5.1</a></td></tr>
 <tr><td>$\pi_{k-1},\ \varphi_k$</td><td>解多项式（$\le k-1$ 次，$x_k=x_0+\pi_{k-1}(A)r_0$）与残差多项式（$\le k$ 次，$\varphi_k(0)=1$，$r_k=\varphi_k(A)r_0$）。<strong>满足 $p(0)=1$ 的是 $\varphi_k$</strong></td><td><a href="#s51">5.1</a></td></tr>
 <tr><td>$\alpha_k,\ d_k$</td><td>沿 $p_k$ 的步长；板书两个记号混用，本文统一为 $\alpha_k$</td><td><a href="#s32">3.2</a></td></tr>
 <tr><td>$\beta_k$</td><td>短递推里乘在上一个方向上的系数</td><td><a href="#s43">4.3</a></td></tr>
@@ -877,7 +891,7 @@ for k = 0, 1, 2, ...:
 <ul>
 <li><span class="tag">板书有</span> 三空间同一性的三行对照、zigzag 图、平面示意图、两条 lemma、两个正交关系的验算草稿、CG 算法骨架、$\beta$ 化简草稿、方法选择图、SD 收敛公式、Chebyshev 定义与定理、反证法数零点、$e^{-1}$ 注记。</li>
 <li><span class="tag a">讲义 §4.3 有、课上没写</span> CG 构造的二维平面极小化推导、有限步终止性的说明、实用形式与三大优点、$A-\alpha I$ 秩很小时的超快收敛、极小化引理的名字。</li>
-<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书四处符号笔误的定位与验证（<a href="#s21">2.1</a> 投影算子少 $A$、<a href="#s22">2.2</a> $Q_1\to Q_2$ 与 $e_k$ 展开下标、<a href="#s44">4.4</a> $\beta$ 加减号）；⑤ 解多项式 $\pi$ 与残差多项式 $\varphi$ 的区分（<a href="#s51">5.1</a>）；⑥ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑦ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑧ 图 1、图 5 的重绘。</li>
+<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书四处符号笔误的定位与验证（<a href="#s21">2.1</a> 投影算子少 $A$、<a href="#s22">2.2</a> $Q_1\to Q_2$ 与 $e_k$ 展开下标、<a href="#s44">4.4</a> $\beta$ 加减号）；⑤ 解多项式 $\pi$ 与残差多项式 $\varphi$ 的区分（<a href="#s51">5.1</a>）；⑥ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑦ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑧ 图 1、图 5 的重绘；⑨ 按板书顺序重排 2.x：上半页只用 $r_0,q_i$ 不提前引 $p$，$e_k$ 展开移到 3.1 节（$p$ 首次出现之后）。</li>
 </ul>
 
 <footer>
