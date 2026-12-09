@@ -107,7 +107,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
   <li><a href="#s42">4.2 老实的共轭化：长递推</a> <span class="tag">板书 2、3</span></li>
   <li><a href="#s43">4.3 三项事实砍掉历史项</a> <span class="tag">板书 3</span></li>
   <li><a href="#s44">4.4 $\beta_k$ 的化简与板书符号笔误</a> <span class="tag">板书 3、5</span></li>
-  <li><a href="#s45">4.5 CG 算法与每步代价</a> <span class="tag">板书 3</span></li>
+  <li><a href="#s45">4.5 完整 loop：$x_k$ 怎么一步步逼近 $x_*$</a> <span class="tag">板书 3</span></li>
   <li><a href="#s46">4.6 MINRES 与方法选择图</a> <span class="tag">板书 5</span></li></ol>
 </li>
 <li><a href="#p5">第五部分 · 收敛性：SD 慢在哪，Chebyshev 快在哪</a>
@@ -573,23 +573,101 @@ pᵢ* A pⱼ = 0  (i ≠ j)</code></pre>
 <p>板书 2、3 前半段写的 $p_1=r_1-\dfrac{p_0^*Ar_1}{p_0^*Ap_0}p_0$ 是对的，因为 $\dfrac{p_0^*Ar_1}{p_0^*Ap_0}=-\dfrac{r_1^*r_1}{r_0^*r_0}$ 本身带负号；把 $\beta$ 换成正的 $\dfrac{r_{k+1}^*r_{k+1}}{r_k^*r_k}$ 之后，减号必须跟着改成加号。</p>
 </div>
 
-<h3 id="s45">4.5 CG 算法与每步代价 <span class="tag">板书 3</span></h3>
+<h3 id="s45">4.5 完整 loop：$x_k$ 怎么一步步逼近 $x_*$ <span class="tag">板书 3</span></h3>
 
-<p>按修正后的符号，标准 CG 是：</p>
+<p>前面把正交性和短递推证完了，还缺一件事：<strong>把整个循环从头走到尾，看清楚每一轮到底改变了什么</strong>。板书 3 只给了算法骨架，下面补上逐行注释和逼近机制。</p>
 
-<pre><code>r₀ = p₀ = b − Ax₀
-for k = 0, 1, 2, ...:
-    αₖ = (rₖ*rₖ) / (pₖ*Apₖ)
-    xₖ₊₁ = xₖ + αₖ pₖ
-    rₖ₊₁ = rₖ − αₖ A pₖ
-    βₖ₊₁ = (rₖ₊₁*rₖ₊₁) / (rₖ*rₖ)
-    pₖ₊₁ = rₖ₊₁ + βₖ₊₁ pₖ</code></pre>
+<div class="box key">
+<p class="label">一句话说清 CG 在干什么</p>
+<p>把解写成 $x=x_0+\sum_j\xi_jp_j$，在 $A$-共轭方向 $\{p_j\}$ 上<strong>一个方向一个方向地做精确线搜索</strong>。因为方向 $A$-共轭，沿新方向走不会破坏旧方向上已经取得的最优性；走完所有方向就到了 $x_*$。这就是「把 zigzag 拉直」的全部含义。</p>
+</div>
 
-<p>板书旁边标注「一轮递推：1. SPMV + $O(n)$，还能优化」。意思是：每步只需要一次矩阵-向量乘法 $Ap_k$，其余全是向量内积与线性组合，代价 $O(n)$。对比 GMRES 每步一次 SPMV 加一次小最小二乘，CG 轻得多。</p>
+<h4>带注释的完整 loop</h4>
+
+<pre><code>输入：SPD 矩阵 A，右端 b，初始猜测 x₀，容差 tol
+ r₀ = b − A x₀              # 初始残差：我还差多少
+ p₀ = r₀                    # 第一步没有历史方向，只能沿残差走
+ k = 0
+while ‖rₖ‖ &gt; tol:
+    Apₖ  = A pₖ             # 唯一的矩阵-向量乘法（SPMV）
+    αₖ   = (rₖ*rₖ)/(pₖ*Apₖ) # 沿 pₖ 精确线搜索的最优步长
+    xₖ₊₁ = xₖ + αₖ pₖ       # 走一步：解进入大一号的 Krylov 空间
+    rₖ₊₁ = rₖ − αₖ Apₖ      # 残差同步更新，不必重算 b − A xₖ₊₁
+    βₖ₊₁ = (rₖ₊₁*rₖ₊₁)/(rₖ*rₖ)
+    pₖ₊₁ = rₖ₊₁ + βₖ₊₁ pₖ   # 扣掉旧方向成分，只留新方向
+    k = k + 1
+输出 xₖ</code></pre>
+
+<p>逐行解释，重点在最后三行：</p>
+
+<ol>
+<li><code>αₖ</code> 不是随便挑的。它让 $L(x_k+\alpha p_k)=\|x_k+\alpha p_k-x_*\|_A^2$ 对 $\alpha$ 取极小，求导得 $\alpha_k=\dfrac{p_k^*r_k}{p_k^*Ap_k}$；又因为 $r_k^*p_k=r_k^*r_k$（见 <a href="#s32">3.2 节</a>），才是代码里那个式子。</li>
+<li><code>rₖ₊₁ = rₖ − αₖApₖ</code> 由 $r=b-Ax$ 直接代入 $x_{k+1}=x_k+\alpha_kp_k$ 得到。好处是<strong>残差白拿</strong>：不用再算一次 $Ap$ 或 $b-Ax_{k+1}$，一次 SPMV 的 $Ap_k$ 同时服务了两行。</li>
+<li><code>βₖ₊₁</code> 和 <code>pₖ₊₁</code> 是方向的更新：新残差 $r_{k+1}$ 里含有沿旧方向 $p_k$ 的成分，直接拿它当方向就会走回头路（SD 的 zigzag）。加上 $\beta_{k+1}p_k$ 把这个成分消掉，剩下的才是一个全新的、与所有旧方向 $A$-共轭的方向。为什么只扣一个旧方向就够？见 <a href="#s43">4.3 节</a>的三项事实。</li>
+</ol>
+
+<div class="box ok">
+<p class="label">每轮循环结束时的三条不变量</p>
+<ol>
+<li><strong>空间变大一维</strong>：$x_{k+1}\in x_0+K(A,r_0,k+1)$，且 $K$ 每轮多一维；</li>
+<li><strong>误差正交</strong>：$e_{k+1}\perp_A K(A,r_0,k+1)$，即 $x_{k+1}$ 是能量函数 $L$ 在整个 $x_0+K_{k+1}$ 上的极小点；</li>
+<li><strong>方向共轭</strong>：$p_0,\ldots,p_k$ 两两 $A$-共轭，残差 $r_0,\ldots,r_k$ 两两正交。</li>
+</ol>
+</div>
+
+<figure>
+<svg viewBox="0 0 680 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>CG 在逐级扩大的 Krylov 空间里逼近最优解</title>
+<desc>能量等高线椭圆围绕最优解，x0 出发先沿 p0 走到线性空间上的最优点 x1，再沿 p1 走到平面上的最优点 x*。</desc>
+<ellipse cx="490" cy="160" rx="165" ry="105" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+<ellipse cx="490" cy="160" rx="112" ry="72" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+<ellipse cx="490" cy="160" rx="58" ry="37" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+<line x1="60" y1="270" x2="440" y2="60" stroke="var(--gold)" stroke-dasharray="5 5" stroke-width="1.5"/>
+<text x="66" y="288" font-size="12" fill="var(--gold)">K₁ = x₀ + span{r₀}（一条直线）</text>
+<circle cx="92" cy="256" r="5" fill="var(--ink)"/>
+<text x="62" y="244" font-size="13" fill="var(--ink)">x₀</text>
+<line x1="97" y1="253" x2="312" y2="155" stroke="var(--accent)" stroke-width="2.5"/>
+<polygon points="316,152 308,161 303,152" fill="var(--accent)"/>
+<circle cx="316" cy="152" r="5" fill="var(--accent)"/>
+<text x="292" y="138" font-size="13" fill="var(--accent)">x₁</text>
+<text x="175" y="182" font-size="12" fill="var(--accent)">沿 p₀ 走到线最优</text>
+<line x1="322" y1="153" x2="479" y2="161" stroke="var(--ok)" stroke-width="2.5"/>
+<polygon points="484,162 473,166 474,157" fill="var(--ok)"/>
+<circle cx="490" cy="160" r="6" fill="var(--warn)"/>
+<text x="500" y="152" font-size="13" fill="var(--warn)">x* = x₂</text>
+<text x="368" y="136" font-size="12" fill="var(--ok)">沿 p₁ 走到面最优</text>
+<text x="412" y="286" font-size="12" fill="var(--ink3)">K₂ = x₀ + span{r₀, Ar₀} = 整个平面</text>
+<text x="18" y="24" font-size="12.5" fill="var(--ink2)">椭圆：能量 L(x) = ‖x − x*‖²_A 的等高线</text>
+</svg>
+<figcaption>图 5 · $x_k$ 的逼近路径。每多一个共轭方向，可行空间就大一维，$x_k$ 就落到更大的空间里能量最低的点；二维问题两步到 $x_*$。</figcaption>
+</figure>
+
+<h4>$p_0,p_1,p_2$ 究竟怎么选出来的</h4>
+
+<p><strong>$p_0=r_0$</strong>：第一步没有历史方向，只能沿最陡下降方向走，和最速下降一致。</p>
+
+<p><strong>$p_1$</strong>：走完第一步到 $x_1$，新残差 $r_1$ 指向「还差多少」。但 $r_1$ 里含有沿 $p_0$ 的成分——精确线搜索只保证 $p_0^*Ae_1=0$，不保证 $r_1\perp p_0$。直接沿 $r_1$ 走就会在 $p_0$ 方向上走回头路。所以把这个成分扣掉：</p>
+
+\[p_1=r_1-\frac{p_0^*r_1}{p_0^*Ap_0}\,p_0\]
+
+<p>用 $r_0^*r_1=0$、$p_0=r_0$ 化简这个系数，就得到代码里的 $p_1=r_1+\beta_1p_0$，$\beta_1=\dfrac{r_1^*r_1}{r_0^*r_0}$。负号来自 $p_0^*r_1$ 本身是负的。</p>
+
+<p><strong>一般 $p_k=r_k+\beta_kp_{k-1}$</strong>：同样的道理——把 $r_k$ 里沿 $p_{k-1}$ 的成分扣掉。为什么只扣一个旧方向就够？因为 $r_k\perp r_0,\ldots,r_{k-1}$，而 $Ap_j\in\operatorname{span}\{r_j,r_{j+1}\}$，所以 $p_k^*Ap_j=0$ 对 $j\le k-2$ <strong>自动成立</strong>，只有 $j=k-1$ 这一项需要显式消掉。这就是 <a href="#s43">4.3 节</a>「长递推变短递推」的直观版本。</p>
+
+<div class="box key">
+<p class="label">为什么 $A$-共轭能保证「不回头」——这是最核心的一步</p>
+<p>沿 $p_j$ 走到精确线搜索最优，意味着 $p_j^*Ae_{j+1}=0$（$p_j$ 方向上的误差已经清零）。之后又沿 $p_{j+1},\ldots,p_k$ 走，误差变成 $e_{k+1}=e_{j+1}+\sum_{i=j+1}^{k}\alpha_ip_i$。于是</p>
+\[p_j^*Ae_{k+1}=\underbrace{p_j^*Ae_{j+1}}_{=0}+\sum_{i=j+1}^{k}\alpha_i\underbrace{p_j^*Ap_i}_{=0}=0\]
+<p><strong>两个零分别来自「当初走到最优」和「方向 $A$-共轭」。</strong>所以 $p_j$ 方向上的最优性一旦取得就永久保持，每个方向只走一次。SD 没有第二条性质，才会反复在同一个方向上来回反弹。</p>
+</div>
+
+<p><strong>为什么走完 $n$ 步必到 $x_*$：</strong>由 Cayley–Hamilton 定理，$A^{-1}$ 可以写成 $A$ 的次数不超过 $n-1$ 的多项式，所以精确解 $x_*=x_0+A^{-1}r_0\in x_0+K(A,r_0,n)$。而 $x_k$ 是这个空间里能量最小的点，最小值为零只能取 $x_*$。这就是有限步终止。</p>
+
+<p>板书旁边标注「一轮递推：1. SPMV + $O(n)$，还能优化」。意思是：每步只需一次矩阵-向量乘法 $Ap_k$，其余全是向量内积与线性组合，代价 $O(n)$。对比 GMRES 每步一次 SPMV 加一次小最小二乘，CG 轻得多。</p>
 
 <div class="box ok">
 <p class="label">讲义 §4.3.3 的实用形式</p>
-<p>理论上 CG 最多 $n$ 步收敛（因为 $r_i$ 是 $K$ 的正交基），但浮点误差会让正交性逐渐丢失，有限步终止性不成立。所以实际使用时要设残差阈值和最大迭代次数。讲义强调 CG 三大优点：不用预选参数、每步一次 SPMV、便于并行。</p>
+<p>有限步终止只在精确算术下成立。浮点误差会让 $r_i$ 的正交性逐渐丢失，所以实际使用要设残差阈值和最大迭代次数。讲义强调 CG 三大优点：不用预选参数、每步一次 SPMV、便于并行。</p>
 </div>
 
 <h3 id="s46">4.6 MINRES 与方法选择图 <span class="tag">板书 5</span></h3>
@@ -738,7 +816,7 @@ for k = 0, 1, 2, ...:
 <text x="530" y="30" font-size="12" fill="var(--warn)">cosh 分支，陡增</text>
 <text x="290" y="34" font-size="12" fill="var(--accent)">区间内 |Tₙ| ≤ 1</text>
 </svg>
-<figcaption>图 5 · 按板书 6 重绘：$T_n$ 在 $[-1,1]$ 内振荡不超过 1，出去之后按 $\cosh$ 指数增长。</figcaption>
+<figcaption>图 6 · 按板书 6 重绘：$T_n$ 在 $[-1,1]$ 内振荡不超过 1，出去之后按 $\cosh$ 指数增长。</figcaption>
 </figure>
 
 <h3 id="s54">5.4 极小极大定理：数零点的反证法 <span class="tag">板书 6</span></h3>
@@ -891,7 +969,7 @@ for k = 0, 1, 2, ...:
 <ul>
 <li><span class="tag">板书有</span> 三空间同一性的三行对照、zigzag 图、平面示意图、两条 lemma、两个正交关系的验算草稿、CG 算法骨架、$\beta$ 化简草稿、方法选择图、SD 收敛公式、Chebyshev 定义与定理、反证法数零点、$e^{-1}$ 注记。</li>
 <li><span class="tag a">讲义 §4.3 有、课上没写</span> CG 构造的二维平面极小化推导、有限步终止性的说明、实用形式与三大优点、$A-\alpha I$ 秩很小时的超快收敛、极小化引理的名字。</li>
-<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书四处符号笔误的定位与验证（<a href="#s21">2.1</a> 投影算子少 $A$、<a href="#s22">2.2</a> $Q_1\to Q_2$ 与 $e_k$ 展开下标、<a href="#s44">4.4</a> $\beta$ 加减号）；⑤ 解多项式 $\pi$ 与残差多项式 $\varphi$ 的区分（<a href="#s51">5.1</a>）；⑥ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑦ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑧ 图 1、图 5 的重绘；⑨ 按板书顺序重排 2.x：上半页只用 $r_0,q_i$ 不提前引 $p$，$e_k$ 展开移到 3.1 节（$p$ 首次出现之后）。</li>
+<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书四处符号笔误的定位与验证（<a href="#s21">2.1</a> 投影算子少 $A$、<a href="#s22">2.2</a> $Q_1\to Q_2$ 与 $e_k$ 展开下标、<a href="#s44">4.4</a> $\beta$ 加减号）；⑤ 解多项式 $\pi$ 与残差多项式 $\varphi$ 的区分（<a href="#s51">5.1</a>）；⑥ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑦ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑧ 图 1、图 6 的重绘；⑨ 按板书顺序重排 2.x：上半页只用 $r_0,q_i$ 不提前引 $p$，$e_k$ 展开移到 3.1 节（$p$ 首次出现之后）；⑩ 4.5 节重写的完整 loop、逐行注释、逼近机制与方向选取直观，配图 5。</li>
 </ul>
 
 <footer>
