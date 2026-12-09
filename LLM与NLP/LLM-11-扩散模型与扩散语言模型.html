@@ -719,9 +719,9 @@ $$p_i(x_i)=\int p(x_i\mid x_0)\,p_{\rm data}(x_0)\,\mathrm dx_0 .$$</div>
 <p>常数 <span class="katex-inline">$C$</span> 与 <span class="katex-inline">$\theta$</span> 无关。最优反向核是后验的边际化：</p>
 <div class="katex-display">$$p^*(x_{i-1}\mid x_i)=\mathbb E_{p(x_0\mid x_i)}\big[p(x_{i-1}\mid x_i,x_0)\big].$$</div>
 <p>而 <strong><span class="katex-inline">$p(x_{i-1}\mid x_i,x_0)$</span> 是高斯，有闭式表达</strong>。把它写成</p>
-<div class="katex-display">$$p(x_{i-1}\mid x_i,x_0)=\mathcal N\!\left(x_{i-1};\,M(x_i,x_0,i),\ \sigma_i^2 I_d\right).$$</div>
+<div class="katex-display">$$p(x_{i-1}\mid x_i,x_0)=\mathcal N\!\left(x_{i-1};\,\mu(x_i,x_0,i),\ \sigma_i^2 I_d\right).$$</div>
 <p>板书给的两个系数（沿用老师的 <span class="katex-inline">$\alpha_i=\sqrt{1-\beta_i^2}$</span>、<span class="katex-inline">$\bar\alpha_i=\prod_{k=1}^i\alpha_k$</span>）：</p>
-<div class="katex-display">$$M(x_i,x,i)=\frac{\bar\alpha_{i-1}\beta_i^2}{1-\bar\alpha_i^2}\,x
+<div class="katex-display">$$\mu(x_i,x,i)=\frac{\bar\alpha_{i-1}\beta_i^2}{1-\bar\alpha_i^2}\,x
 +\frac{(1-\bar\alpha_{i-1}^2)\,\alpha_i}{1-\bar\alpha_i^2}\,x_i,$$
 $$\sigma_i^2=\frac{1-\bar\alpha_{i-1}^2}{1-\bar\alpha_i^2}\,\beta_i^2 .$$</div>
 <div class="ex">
@@ -729,13 +729,13 @@ $$\sigma_i^2=\frac{1-\bar\alpha_{i-1}^2}{1-\bar\alpha_i^2}\,\beta_i^2 .$$</div>
 <p>取 <span class="katex-inline">$\bar\alpha_{i-1}=0.9$</span>、<span class="katex-inline">$\beta_i=0.1$</span>，则 <span class="katex-inline">$\alpha_i=\sqrt{0.99}=0.9949874$</span>、
 <span class="katex-inline">$\bar\alpha_i=0.8954886$</span>、<span class="katex-inline">$\sigma_i^2=0.0095911$</span>。
 令 <span class="katex-inline">$x_0=1.7$</span>、<span class="katex-inline">$x_i=0.4$</span>，由闭式反推 <span class="katex-inline">$\varepsilon=(x_i-\bar\alpha_i x_0)/\sqrt{1-\bar\alpha_i^2}$</span>；
-代入 <span class="katex-inline">$M$</span> 得 <span class="katex-inline">$0.4589553$</span>，而用 §6.7 的 ε 形式
+代入 <span class="katex-inline">$\mu$</span> 得 <span class="katex-inline">$0.4589553$</span>，而用 §6.7 的 ε 形式
 <span class="katex-inline">$\frac1{\alpha_i}\big(x_i-\frac{1-\alpha_i^2}{\sqrt{1-\bar\alpha_i^2}}\varepsilon\big)$</span> 得 <span class="katex-inline">$0.4589553$</span>，两者一致。</p>
 </div>
 
 <h3 id="s6-6">6.6 建模反向核与 DDPM 损失 <span class="tag s">板书补页 p12</span> <span class="tag a">推导</span></h3>
-<p>把均值换成可学习网络 <span class="katex-inline">$M_\theta:\mathbb R^d\to\mathbb R^d$</span>，方差沿用上式的 <span class="katex-inline">$\sigma_i^2$</span>：</p>
-<div class="katex-display">$$p_\theta(x_{i-1}\mid x_i)=\mathcal N\!\left(x_{i-1};\,M_\theta(x_i,i),\ \sigma_i^2 I_d\right).$$</div>
+<p>把均值换成可学习网络 <span class="katex-inline">$\mu_\theta:\mathbb R^d\to\mathbb R^d$</span>，方差沿用上式的 <span class="katex-inline">$\sigma_i^2$</span>：</p>
+<div class="katex-display">$$p_\theta(x_{i-1}\mid x_i)=\mathcal N\!\left(x_{i-1};\,\mu_\theta(x_i,i),\ \sigma_i^2 I_d\right).$$</div>
 <p>于是每一步的 KL 变成两个同协方差高斯的 KL：</p>
 <div class="katex-display">$$L_{\rm diff}(x_0;\theta)=\sum_{i=1}^{L}\mathbb E_{p(x_i\mid x_0)}
 \!\left[D_{\rm KL}\big(p(x_{i-1}\mid x_i,x_0)\parallel p_\theta(x_{i-1}\mid x_i)\big)\right].$$</div>
@@ -743,26 +743,26 @@ $$\sigma_i^2=\frac{1-\bar\alpha_{i-1}^2}{1-\bar\alpha_i^2}\,\beta_i^2 .$$</div>
 <div class="katex-display">$$D_{\rm KL}(P_1\parallel P_2)=\frac12\Big[\operatorname{tr}(\Sigma_2^{-1}\Sigma_1)
 +(\mu_2-\mu_1)^\top\Sigma_2^{-1}(\mu_2-\mu_1)-d+\ln\frac{|\Sigma_1|}{|\Sigma_2|}\Big].$$</div>
 <p>这里两者方差同为 <span class="katex-inline">$\sigma_i^2 I$</span>：迹项 <span class="katex-inline">$=d$</span>、行列式项 <span class="katex-inline">$=0$</span>，只剩均值差：</p>
-<div class="katex-display">$$D_{\rm KL}=\frac{1}{2\sigma_i^2}\,\|M(x_i,x_0,i)-M_\theta(x_i,i)\|^2,$$
+<div class="katex-display">$$D_{\rm KL}=\frac{1}{2\sigma_i^2}\,\|\mu(x_i,x_0,i)-\mu_\theta(x_i,i)\|^2,$$
 $$L_{\rm DDPM}(\theta)=\sum_{i=1}^{L}\frac{1}{2\sigma_i^2}\,
-\mathbb E_{x_0\sim p_{\rm data}}\!\left[\mathrm{SE}\big(M,M_\theta\big)\right].$$</div>
-<p><span class="tag">核对</span> 板书把 <span class="katex-inline">$\operatorname{tr}(\Sigma_2^{-1}\Sigma_1)$</span> 旁的红字写成 <span class="katex-inline">$\frac1{\sigma_i^2}L\cdot I$</span>（即 <span class="katex-inline">$d$</span>），行列式项旁写 <span class="katex-inline">$0$</span>；数值复算（<span class="katex-inline">$d=2,\sigma_i^2=0.0095911$</span>）得 KL <span class="katex-inline">$=13.0329$</span>，与 <span class="katex-inline">$\|M-M_\theta\|^2/(2\sigma_i^2)$</span> 完全相同。</p>
+\mathbb E_{x_0\sim p_{\rm data}}\!\left[\mathrm{SE}\big(\mu,\mu_\theta\big)\right].$$</div>
+<p><span class="tag">核对</span> 板书把 <span class="katex-inline">$\operatorname{tr}(\Sigma_2^{-1}\Sigma_1)$</span> 旁的红字写成 <span class="katex-inline">$\frac1{\sigma_i^2}L\cdot I$</span>（即 <span class="katex-inline">$d$</span>），行列式项旁写 <span class="katex-inline">$0$</span>；数值复算（<span class="katex-inline">$d=2,\sigma_i^2=0.0095911$</span>）得 KL <span class="katex-inline">$=13.0329$</span>，与 <span class="katex-inline">$\|\mu-\mu_\theta\|^2/(2\sigma_i^2)$</span> 完全相同。</p>
 
 <h3 id="s6-7">6.7 预测参数化与采样 <span class="tag s">板书补页 p13</span></h3>
-<p>板书第 ⑦ 条「Practical choices of predictions and loss」：训练 <span class="katex-inline">$M$</span> 等价于训练 <span class="katex-inline">$\varepsilon$</span> prediction，实际用的就是 ε-pred。</p>
-<div class="katex-display">$$M(x_i,x_0,i)\approx\frac{1}{\alpha_i}\left(x_i-\frac{1-\alpha_i^2}{\sqrt{1-\bar\alpha_i^2}}\,\varepsilon\right),
+<p>板书第 ⑦ 条「Practical choices of predictions and loss」：训练 <span class="katex-inline">$\mu$</span> 等价于训练 <span class="katex-inline">$\varepsilon$</span> prediction，实际用的就是 ε-pred。</p>
+<div class="katex-display">$$\mu(x_i,x_0,i)\approx\frac{1}{\alpha_i}\left(x_i-\frac{1-\alpha_i^2}{\sqrt{1-\bar\alpha_i^2}}\,\varepsilon\right),
 \qquad \varepsilon\leftrightarrow\varepsilon_\theta,$$
-$$M_\theta(x_i,i)=\frac{1}{\alpha_i}\left(x_i-\frac{1-\alpha_i^2}{\sqrt{1-\bar\alpha_i^2}}\,\varepsilon_\theta(x_i,i)\right).$$</div>
-<p><span class="tag">核对</span> 手写分子是 <span class="katex-inline">$1-\alpha_i^2$</span>（不是 <span class="katex-inline">$1-\bar\alpha_{i-1}^2$</span>），而 <span class="katex-inline">$1-\alpha_i^2=\beta_i^2$</span>；系数是 <span class="katex-inline">$1/\alpha_i$</span> 而非 <span class="katex-inline">$1/\bar\alpha_i$</span>。代入 §6.5 的 <span class="katex-inline">$M$</span> 可严格化简得到上式（§6.5 的数值复算已验证）。</p>
+$$\mu_\theta(x_i,i)=\frac{1}{\alpha_i}\left(x_i-\frac{1-\alpha_i^2}{\sqrt{1-\bar\alpha_i^2}}\,\varepsilon_\theta(x_i,i)\right).$$</div>
+<p><span class="tag">核对</span> 手写分子是 <span class="katex-inline">$1-\alpha_i^2$</span>（不是 <span class="katex-inline">$1-\bar\alpha_{i-1}^2$</span>），而 <span class="katex-inline">$1-\alpha_i^2=\beta_i^2$</span>；系数是 <span class="katex-inline">$1/\alpha_i$</span> 而非 <span class="katex-inline">$1/\bar\alpha_i$</span>。代入 §6.5 的 <span class="katex-inline">$\mu$</span> 可严格化简得到上式（§6.5 的数值复算已验证）。</p>
 <p>因为只有 <span class="katex-inline">$\varepsilon$</span> 与 <span class="katex-inline">$\varepsilon_\theta$</span> 不同，损失变成熟悉的形式：</p>
-<div class="katex-display">$$\|M-M_\theta\|^2\propto\|\varepsilon-\varepsilon_\theta\|^2,\qquad
+<div class="katex-display">$$\|\mu-\mu_\theta\|^2\propto\|\varepsilon-\varepsilon_\theta\|^2,\qquad
 \min_\theta\ \mathbb E\,\|\varepsilon-\varepsilon_\theta\|^2 .$$</div>
 <p>板书还标了 <strong>x-prediction</strong>：<span class="katex-inline">$\|x_\theta(x_i,i)-x_i\|^2$</span>，即直接预测无噪数据。</p>
 <p>第 ⑧ 条是采样（「sampling 与 predict 方式有关」）：</p>
 <div class="katex-display">$$\varepsilon_\theta(x_i,i),\quad i=L,L-1,\dots,1;\qquad x_T\sim P_{\rm prior}=\mathcal N(0,I_d),$$
 $$x_{i-1}\leftarrow\frac{1}{\alpha_i}\left(x_i-\frac{1-\alpha_i^2}{\sqrt{1-\bar\alpha_i^2}}\,\varepsilon_\theta(x_i,i)\right)+\sigma_i\varepsilon_i,
 \qquad \varepsilon_i\sim\mathcal N(0,I).$$</div>
-<p>更抽象地写成 <span class="katex-inline">$x_{i-1}=A\,x_i+B\,M_\theta(x_i,i)+\sigma_i\varepsilon_i$</span>。
+<p>更抽象地写成 <span class="katex-inline">$x_{i-1}=A\,x_i+B\,\mu_\theta(x_i,i)+\sigma_i\varepsilon_i$</span>。
 板书的解释是 <strong>interpolation（插值）between <span class="katex-inline">$x_i$</span> and <span class="katex-inline">$x_\theta(x_i,i)$</span></strong>：
 每一步不是「跳到终点」，而是在当前带噪状态与模型预测的无噪状态之间按系数取插值，再加一点新噪声。</p>
 <p class="small">板书末尾给了参考：<code>baojian/diff-course</code> lec2 or 1,3。</p>
@@ -832,7 +832,7 @@ $$\bar Q_t=\bar\beta_t I+(1-\bar\beta_t)U .$$</div>
 <li><strong>向量场</strong> <span class="katex-inline">$u_t(x)$</span> 给出每点的速度；ODE <span class="katex-inline">$\mathrm dX_t/\mathrm dt=u_t(X_t)$</span> 定义轨迹，解的集合叫流 <span class="katex-inline">$\varphi_t$</span>。</li>
 <li><strong>Euler</strong> <span class="katex-inline">$X_{t+h}=X_t+h u_t(X_t)$</span> 让轨迹可数值模拟；把 <span class="katex-inline">$u_t$</span> 换成网络 <span class="katex-inline">$u_t^\theta$</span>，就得到生成模型。</li>
 <li><strong>SDE</strong> <span class="katex-inline">$\mathrm dX_t=u_t\mathrm dt+\sigma_t\mathrm dW_t$</span> 注入随机性；Euler–Maruyama 用 <span class="katex-inline">$\sigma_t\sqrt h\,\varepsilon$</span> 采样。</li>
-<li><strong>DDPM</strong> 把时间离散成 <span class="katex-inline">$T$</span> 步，前向固定为高斯；闭式 <span class="katex-inline">$x_i=\bar\alpha_i x_0+\sqrt{1-\bar\alpha_i^2}\varepsilon$</span> 允许跳步训练；反向用 <span class="katex-inline">$x_0$</span> 条件化得到高斯后验 <span class="katex-inline">$M,\sigma_i^2$</span>，再训练 <span class="katex-inline">$\varepsilon_\theta$</span>，采样时按 <span class="katex-inline">$x_i$</span> 与 <span class="katex-inline">$x_\theta(x_i,i)$</span> 插值。</li>
+<li><strong>DDPM</strong> 把时间离散成 <span class="katex-inline">$T$</span> 步，前向固定为高斯；闭式 <span class="katex-inline">$x_i=\bar\alpha_i x_0+\sqrt{1-\bar\alpha_i^2}\varepsilon$</span> 允许跳步训练；反向用 <span class="katex-inline">$x_0$</span> 条件化得到高斯后验 <span class="katex-inline">$\mu,\sigma_i^2$</span>，再训练 <span class="katex-inline">$\varepsilon_\theta$</span>，采样时按 <span class="katex-inline">$x_i$</span> 与 <span class="katex-inline">$x_\theta(x_i,i)$</span> 插值。</li>
 <li><strong>D3PM / dLLM</strong> 把高斯换成行随机矩阵 <span class="katex-inline">$Q_t$</span>，均匀替换或 [MASK] 吸收核都只是 <span class="katex-inline">$Q_t$</span> 的不同取法；反向类别后验 <span class="katex-inline">$\propto[Q_t]_{jb}[\bar Q_{t-1}]_{aj}$</span>。再把它搬到 token 上，就是 LLaDA / Dream / Mercury——把「去噪」改写为「填回被遮的 token」。</li>
 </ol>
 </div>
@@ -855,8 +855,8 @@ $$\bar Q_t=\bar\beta_t I+(1-\bar\beta_t)U .$$</div>
 <tr><td>p9</td><td>④ DDPM；history AE→VAE；(V)AE 两条分支；DDPM 链（新增 x0~Pdata、xT←Pinit 标注）；D3PM ⇒ DDPM: Discrete；DDPM→D3PM→{LLaDA,Dream,Mercury}；Diff. language model；① Forward Process (Fixed Encoder)：x0~Pdata→xT~Pprior=N(0,I_d)，fixed Gaussian transitional kernel，P(x_i|x_{i−1})</td><td>§5.1–5.4、§6.1</td></tr>
 <tr><td>p10</td><td>i=1,…,T，β_i∈(0,1)；{β_i²} pre-determined or learned；α_i=√(1−β_i²)；x_i=α_i x_{i−1}+β_i ε_i；高斯采样事实；递推展开；闭式 x_i=ā_i x_0+√(1−ā_i²)ε；ā_i=∏α_k；⑤ Reverse Denoising Process of DDPMs (learnable decoder)：x_T~P_prior → x_0: meaningful image</td><td>§6.1–6.4</td></tr>
 <tr><td>p11</td><td>P(x_{i−1}|x_i): unknown；Bayes 分解 p_i−1 / p_i；p_i(x_i)=∫p(x_i|x_0)p_data(x_0)dx_0；近似 reverse kernel；min KL；1° 期望 KL 分解 +C；2° 最优后验为边际；3° 后验是高斯，有闭式</td><td>§6.4–6.5</td></tr>
-<tr><td>p12</td><td>后验高斯均值 M(x_i,x,i) 与方差 σ_i² 的系数；⑥ Modeling of reverse transition kernel p_θ=N(x_{i−1};M_θ,σ_i²I)；高斯 KL 公式与化简；L_DDPM 与 final DDPM loss</td><td>§6.5–6.6</td></tr>
-<tr><td>p13</td><td>⑦ Practical choices of predictions and loss：ε-prediction、M_θ、‖M−M_θ‖²∝‖ε−ε_θ‖²、x-prediction；⑧ DDPM Sampling：x_T~N(0,I)→…→x_0，采样递推式，interpretation as interpolation</td><td>§6.7</td></tr>
+<tr><td>p12</td><td>后验高斯均值 \mu(x_i,x,i) 与方差 σ_i² 的系数；⑥ Modeling of reverse transition kernel p_θ=N(x_{i−1};μ_θ,σ_i²I)；高斯 KL 公式与化简；L_DDPM 与 final DDPM loss</td><td>§6.5–6.6</td></tr>
+<tr><td>p13</td><td>⑦ Practical choices of predictions and loss：ε-prediction、μ_θ、‖μ−μ_θ‖²∝‖ε−ε_θ‖²、x-prediction；⑧ DDPM Sampling：x_T~N(0,I)→…→x_0，采样递推式，interpretation as interpolation</td><td>§6.7</td></tr>
 <tr><td>p14</td><td>① Discrete DDPM (D3PM; NeurIPS, 2021)；X_t∈R^d ⟺ S_t∈V^L；one-hot；Gaussian forward kernel 即转移矩阵 Q_t；[Q_t]_{ij}、行随机；x_0→Q_1→x_1→…；ar Q_t=Q_1…Q_t；逐位置乘积；Uniform replacement Q_t=(1−β_t)I+β_tU</td><td>§7.1–7.2</td></tr>
 <tr><td>p15</td><td>② Absorbing masking m=[MASK]；Q_t=(1−β_t)I+β_tI_{e_m}；[Q_t]_{ij} 分段定义；q(X_t|a)=arβ_tδ_a+(1−arβ_t)δ_m；3. reversing denoising process：四步 Bayes 推出类别后验 ∝ [Q_t]_{jb}[ar Q_{t−1}]_{aj}</td><td>§7.2–7.3</td></tr>
 <tr><td>p16</td><td>空白页</td><td>—</td></tr>
@@ -879,7 +879,8 @@ $$\bar Q_t=\bar\beta_t I+(1-\bar\beta_t)U .$$</div>
 <tr><td>p9 D3PM 箭头</td><td><span class="katex-inline">$\mathrm{D3PM}\Rightarrow\mathrm{DDPM}$</span> 与 <span class="katex-inline">$\mathrm{DDPM}\Rightarrow\mathrm{D3PM}$</span> 两个方向都出现</td><td><strong>保留原文，标疑</strong></td><td>上下文意思是「DDPM 的离散版」，两处都按这个方向理解</td></tr>
 <tr><td>p11 min 下标</td><td><span class="katex-inline">$\min_{\theta\in\Theta}\mathrm{CE}/\mathrm{KL}(P\parallel P_\theta)$</span>（中间符号难辨）</td><td>KL</td><td>下一行 1° 直接写 <span class="katex-inline">$D_{\rm KL}$</span></td></tr>
 <tr><td>p12 后验均值</td><td><span class="katex-inline">$\partial_i$</span> 无 bar，第二项系数 <span class="katex-inline">$(1-\bar\alpha_{i-1}^2)\alpha_i$</span></td><td><strong>保留</strong>：<span class="katex-inline">$\alpha_i=\bar\alpha_i/\bar\alpha_{i-1}$</span></td><td>与标准 DDPM 后验一致，已数值复算（§6.5）</td></tr>
-<tr><td>p13 ε-pred / 采样</td><td>分子 <span class="katex-inline">$1-\alpha_i^2$</span>（易看成 <span class="katex-inline">$1-\bar\alpha_{i-1}^2$</span>），系数 <span class="katex-inline">$1/\alpha_i$</span></td><td><strong>保留</strong>：<span class="katex-inline">$1-\alpha_i^2=\beta_i^2$</span></td><td>代入 §6.5 的 <span class="katex-inline">$M$</span> 可严格化简；采样式与标准 DDPM 一致</td></tr>
+<tr><td>p13 ε-pred / 采样</td><td>分子 <span class="katex-inline">$1-\alpha_i^2$</span>（易看成 <span class="katex-inline">$1-\bar\alpha_{i-1}^2$</span>），系数 <span class="katex-inline">$1/\alpha_i$</span></td><td><strong>保留</strong>：<span class="katex-inline">$1-\alpha_i^2=\beta_i^2$</span></td><td>代入 §6.5 的 <span class="katex-inline">$\mu$</span> 可严格化简；采样式与标准 DDPM 一致</td></tr>
+<tr><td>p12–p13 均值符号</td><td>手写是希腊小写 <span class="katex-inline">$\mu$</span>（尾部拉长，形似大写 M）</td><td>全文统一为 <span class="katex-inline">$\mu(x_i,x,i)$</span>、<span class="katex-inline">$\mu_\theta(x_i,i)$</span></td><td>放大逐处辨认；<span class="katex-inline">$[\mathrm{MASK}]$</span> 里的 M 不动</td></tr>
 <tr><td>p15 「不用显示存[?]」</td><td>中文批注字迹不清</td><td><strong>保留原样，标疑</strong></td><td>按吸收态核只需一个 [MASK] 状态理解，不擅自改写原文</td></tr>
 </tbody>
 </table>
