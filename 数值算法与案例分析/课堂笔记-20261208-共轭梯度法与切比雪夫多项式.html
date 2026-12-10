@@ -208,28 +208,68 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <p>负梯度 $r$ 是椭圆在该点的法线，<strong>一般不指向中心</strong>（只有椭圆是圆时才指向中心）。沿法线走到椭圆的切点，新点的法线必然和旧法线垂直——这就是 zigzag 直角的来源。特征值越分散，椭圆越扁，zigzag 越厉害。</p>
 
+<h4>能量小，真的意味着解更近吗</h4>
+
+<p>这是刚接触能量范数时最容易犯嘀咕的地方：最小化 $L$ 会不会只是"为了让算法收敛而造的假目标"？不是。两把尺子只差一个固定倍数：</p>
+
+\[\sqrt{\lambda_{\min}}\,\|e\|_2\ \le\ \|e\|_A\ \le\ \sqrt{\lambda_{\max}}\,\|e\|_2\]
+
+<p>因为 $A\succ0$，特征值全正，两边都是正的。证明：把 $A=Q\Lambda Q^*$ 代入，$\|e\|_A^2=\sum_i\lambda_i|u_i|^2$，用 $\lambda_{\min}\le\lambda_i\le\lambda_{\max}$ 夹住，再开方。于是能量降到 $10^{-6}$，二范数最多是 $\sqrt\kappa\cdot10^{-6}$——<strong>误差确实变小了</strong>。$A$ 正定在这里的作用就是保证这把尺子合法、和欧氏尺等价。</p>
+
+<h4>$x_k\in x_0+K$ 凭什么能接近 $x_*$</h4>
+
+<p>精确解 $x_*=x_0+A^{-1}r_0$。关键一步：Cayley–Hamilton 定理说 $A^{-1}$ 能写成 $A$ 的次数不超过 $n-1$ 的多项式，所以 $A^{-1}r_0\in\operatorname{span}\{r_0,Ar_0,\ldots,A^{n-1}r_0\}=K(A,r_0,n)$。于是</p>
+
+\[x_*\in x_0+K(A,r_0,n)\]
+
+<p>第 $n$ 步的候选集已经装下了精确解；而 $x_k$ 是这个空间里能量最小的点，第 $n$ 步能量最小值为零，只能取 $x_*$。前 $k\lt n$ 步空间小一点，装不下 $x_*$，但 CG 取的是<strong>这个空间里离 $x_*$ 最近的那个点</strong>——不是随便一个组合碰巧接近。$p_0,p_1,\ldots$ 只是把"$k$ 维空间里做优化"实现成"$k$ 次一维线搜索"的高效手段。</p>
+
 <figure>
-<svg viewBox="0 0 680 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
-<title>最速下降的锯齿路径与共轭梯度的直达路径</title>
-<desc>左侧为最速下降沿交替正交的残差方向来回反弹的锯齿路径；右侧为共轭梯度沿不同方向逐步逼近中心的路径。</desc>
+<svg viewBox="0 0 680 290" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>能量等高线上的 SD 锯齿与 CG 直达</title>
+<desc>左右两幅都是同一组椭圆等高线。左侧最速下降沿法线直角反弹，反复穿越同一方向；右侧共轭梯度沿 A-共轭方向各走一次，直达中心。</desc>
 <defs>
-<marker id="arrZig" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--ink3)"/></marker>
+<marker id="arrZigR" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--warn)"/></marker>
+<marker id="arrZigG" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ok)"/></marker>
 </defs>
-<text x="18" y="24" font-size="13" fill="var(--ink2)">SD：方向交替正交，锯齿反弹</text>
-<path d="M70,180 L200,120 L150,70 L280,50 L230,100 L360,45" fill="none" stroke="var(--warn)" stroke-width="2"/>
-<circle cx="360" cy="45" r="5" fill="var(--accent)"/>
-<text x="360" y="30" font-size="12" fill="var(--accent)">x*</text>
-<path d="M70,180 L200,120" fill="none" stroke="var(--ink3)" stroke-width="1" marker-end="url(#arrZig)"/>
-<text x="118" y="208" font-size="12" fill="var(--ink3)">r₀ ⟂ r₁ ⟂ r₂</text>
-<line x1="385" y1="18" x2="385" y2="210" stroke="var(--line)"/>
-<text x="410" y="24" font-size="13" fill="var(--ink2)">CG：方向 A-共轭，一步一个方向</text>
-<ellipse cx="560" cy="110" rx="130" ry="70" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>
-<path d="M425,180 L520,140 L580,105 L620,88" fill="none" stroke="var(--ok)" stroke-width="2" marker-end="url(#arrZig)"/>
-<circle cx="620" cy="88" r="5" fill="var(--accent)"/>
-<text x="626" y="78" font-size="12" fill="var(--accent)">x*</text>
-<text x="425" y="208" font-size="12" fill="var(--ink3)">p₀, p₁, p₂ 各自共轭</text>
+<g transform="translate(0,28)">
+<text x="24" y="12" font-size="13.5" font-weight="600" fill="var(--ink)">SD：负梯度是法线，不指向中心</text>
+<ellipse cx="190" cy="140" rx="150" ry="62" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<ellipse cx="190" cy="140" rx="110" ry="45" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<ellipse cx="190" cy="140" rx="72" ry="29" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<ellipse cx="190" cy="140" rx="36" ry="14" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<path d="M52,178 L182,104 L104,58 L236,100 L164,144" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="182,104 173,107 179,116" fill="var(--warn)"/>
+<polygon points="104,58 114,62 112,50" fill="var(--warn)"/>
+<polygon points="236,100 226,96 230,108" fill="var(--warn)"/>
+<circle cx="52" cy="178" r="5" fill="var(--ink)"/>
+<text x="30" y="200" font-size="12.5" fill="var(--ink)">x₀</text>
+<circle cx="190" cy="140" r="6" fill="var(--accent)"/>
+<text x="198" y="133" font-size="12.5" fill="var(--accent)">x*</text>
+<text x="46" y="244" font-size="12.5" fill="var(--ink3)">相邻残差 r₀ ⟂ r₁ ⟂ r₂，路径直角反弹</text>
+</g>
+<line x1="350" y1="30" x2="350" y2="268" stroke="var(--line)" stroke-width="1"/>
+<g transform="translate(358,28)">
+<text x="24" y="12" font-size="13.5" font-weight="600" fill="var(--ink)">CG：A-共轭方向，各走一次</text>
+<ellipse cx="190" cy="140" rx="150" ry="62" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<ellipse cx="190" cy="140" rx="110" ry="45" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<ellipse cx="190" cy="140" rx="72" ry="29" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<ellipse cx="190" cy="140" rx="36" ry="14" fill="none" stroke="var(--line)" stroke-width="1.1"/>
+<path d="M52,178 L168,112 L190,140" fill="none" stroke="var(--ok)" stroke-width="2.2" stroke-linejoin="round"/>
+<polygon points="168,112 163,122 175,118" fill="var(--ok)"/>
+<polygon points="190,140 181,138 187,130" fill="var(--ok)"/>
+<line x1="52" y1="178" x2="168" y2="112" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1="168" y1="112" x2="190" y2="140" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+<circle cx="52" cy="178" r="5" fill="var(--ink)"/>
+<text x="30" y="200" font-size="12.5" fill="var(--ink)">x₀</text>
+<circle cx="168" cy="112" r="5" fill="var(--ok)"/>
+<text x="146" y="100" font-size="12.5" fill="var(--ok)">x₁</text>
+<circle cx="190" cy="140" r="6" fill="var(--accent)"/>
+<text x="198" y="133" font-size="12.5" fill="var(--accent)">x* = x₂</text>
+<text x="46" y="244" font-size="12.5" fill="var(--ink3)">p₀ 走到线最优，p₁ 再走到面最优</text>
+</g>
 </svg>
-<figcaption>图 1 · 板书 zigzag 示意图的重绘。左边是 SD 的贪心路径，右边是 CG 的共轭方向路径。</figcaption>
+<figcaption>图 1 · 同一组能量等高线上，SD 沿法线直角反弹（左），CG 沿 $A$-共轭方向各走一次直达中心（右）。椭圆越扁（$\kappa$ 越大），SD 越慢。</figcaption>
 </figure>
 
 <div class="box warn">
@@ -589,7 +629,23 @@ pᵢ* A pⱼ = 0  (i ≠ j)</code></pre>
 
 <h3 id="s44">4.4 $\beta_k$ 的化简与板书符号笔误 <span class="tag">板书 3、5</span></h3>
 
-<p>现在把 $\beta_{k+1}=\dfrac{p_k^*Ar_{k+1}}{p_k^*Ap_k}$ 化成只含残差内积的形式。用 <a href="#s41">4.1 节</a> 的 $Ap_k=\dfrac{r_k-r_{k+1}}{\alpha_k}$：</p>
+<p>板书直接给了 $\beta_k$ 的公式，没说它从哪来。补上。</p>
+
+<h4>$\beta_k$ 是什么：$A$-内积下的投影系数</h4>
+
+<p>要求新方向与刚走过的方向 $A$-共轭：</p>
+
+\[p_{k+1}^*Ap_k=0,\qquad p_{k+1}=r_{k+1}+\beta_{k+1}p_k\]
+
+<p>把第二个式子代进第一个，解出</p>
+
+\[\beta_{k+1}=-\frac{p_k^*Ar_{k+1}}{p_k^*Ap_k}\]
+
+<p>这就是<strong>投影系数</strong>：把 $r_{k+1}$ 里沿 $p_k$ 的 $A$-分量扣掉，剩下的 $p_{k+1}$ 才与 $p_k$ 共轭。<strong>只扣 $p_k$ 一个方向就够</strong>，不用扣全部历史方向，原因正是 <a href="#s43">4.3 节</a>的三项事实：$r_{k+1}\perp r_0,\ldots,r_k$，而 $Ap_j\in\operatorname{span}\{r_j,r_{j+1}\}$，所以 $j\le k-1$ 时 $p_j^*Ar_{k+1}=0$ 自动成立。</p>
+
+<h4>化简成只含残差内积</h4>
+
+<p>用 <a href="#s41">4.1 节</a> 的 $Ap_k=\dfrac{r_k-r_{k+1}}{\alpha_k}$：</p>
 
 \[\beta_{k+1}=\frac{(r_k-r_{k+1})^*r_{k+1}}{(r_k-r_{k+1})^*p_k}=\frac{-r_{k+1}^*r_{k+1}}{-r_k^*p_k}=\frac{r_{k+1}^*r_{k+1}}{r_k^*r_k}\]
 
@@ -633,10 +689,27 @@ while ‖rₖ‖ &gt; tol:
     k = k + 1
 输出 xₖ</code></pre>
 
+<h4>$\alpha_k$ 从哪来：精确线搜索求导</h4>
+
+<p>板书直接给了 $\alpha_k$，没推导。它来自一维优化：固定位置 $x_k$ 和方向 $p_k$，只问"沿这条线走多远能量最低"。</p>
+
+\[\phi(\alpha)=L(x_k+\alpha p_k)=\|x_*-x_k-\alpha p_k\|_A^2\]
+
+<p>展开到 $\alpha$ 的二次项：</p>
+
+\[\phi(\alpha)=\|e_k\|_A^2-2\alpha\,p_k^*Ae_k+\alpha^2\,p_k^*Ap_k\]
+
+<p>其中 $Ae_k=Ax_k-b=-r_k$，所以 $p_k^*Ae_k=-p_k^*r_k$。对 $\alpha$ 求导并令零：</p>
+
+\[\phi'(\alpha)=-2p_k^*r_k+2\alpha\,p_k^*Ap_k=0
+\quad\Longrightarrow\quad \alpha_k=\frac{p_k^*r_k}{p_k^*Ap_k}\]
+
+<p>这就是"沿 $p_k$ 能往下走最远的步长"。再用 $p_k=r_k+\beta_kp_{k-1}$ 且 $r_k^*p_{k-1}=0$，得 $p_k^*r_k=r_k^*r_k$，于是 $\alpha_k=\dfrac{r_k^*r_k}{p_k^*Ap_k}$——代码里那个式子。$\phi''=2p_k^*Ap_k\gt0$（$A$ 正定、$p_k\ne0$），所以这确实是极小值。</p>
+
 <p>逐行解释，重点在最后三行：</p>
 
 <ol>
-<li><code>αₖ</code> 不是随便挑的。它让 $L(x_k+\alpha p_k)=\|x_k+\alpha p_k-x_*\|_A^2$ 对 $\alpha$ 取极小，求导得 $\alpha_k=\dfrac{p_k^*r_k}{p_k^*Ap_k}$；又因为 $r_k^*p_k=r_k^*r_k$（见 <a href="#s32">3.2 节</a>），才是代码里那个式子。</li>
+<li><code>αₖ</code> 就是上面求导的结果——沿 $p_k$ 精确线搜索的最优步长。</li>
 <li><code>rₖ₊₁ = rₖ − αₖApₖ</code> 由 $r=b-Ax$ 直接代入 $x_{k+1}=x_k+\alpha_kp_k$ 得到。好处是<strong>残差白拿</strong>：不用再算一次 $Ap$ 或 $b-Ax_{k+1}$，一次 SPMV 的 $Ap_k$ 同时服务了两行。</li>
 <li><code>βₖ₊₁</code> 和 <code>pₖ₊₁</code> 是方向的更新：新残差 $r_{k+1}$ 里含有沿旧方向 $p_k$ 的成分，直接拿它当方向就会走回头路（SD 的 zigzag）。加上 $\beta_{k+1}p_k$ 把这个成分消掉，剩下的才是一个全新的、与所有旧方向 $A$-共轭的方向。为什么只扣一个旧方向就够？见 <a href="#s43">4.3 节</a>的三项事实。</li>
 </ol>
@@ -654,25 +727,29 @@ while ‖rₖ‖ &gt; tol:
 <svg viewBox="0 0 680 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
 <title>CG 在逐级扩大的 Krylov 空间里逼近最优解</title>
 <desc>能量等高线椭圆围绕最优解，x0 出发先沿 p0 走到线性空间上的最优点 x1，再沿 p1 走到平面上的最优点 x*。</desc>
+<rect x="20" y="34" width="640" height="276" rx="12" fill="var(--bg3)" stroke="var(--line)" stroke-width="1"/>
 <ellipse cx="490" cy="160" rx="165" ry="105" fill="none" stroke="var(--line)" stroke-width="1.2"/>
 <ellipse cx="490" cy="160" rx="112" ry="72" fill="none" stroke="var(--line)" stroke-width="1.2"/>
 <ellipse cx="490" cy="160" rx="58" ry="37" fill="none" stroke="var(--line)" stroke-width="1.2"/>
-<line x1="60" y1="270" x2="440" y2="60" stroke="var(--gold)" stroke-dasharray="5 5" stroke-width="1.5"/>
-<text x="66" y="288" font-size="12" fill="var(--gold)">K₁ = x₀ + span{r₀}（一条直线）</text>
-<circle cx="92" cy="256" r="5" fill="var(--ink)"/>
-<text x="62" y="244" font-size="13" fill="var(--ink)">x₀</text>
-<line x1="97" y1="253" x2="312" y2="155" stroke="var(--accent)" stroke-width="2.5"/>
-<polygon points="316,152 308,161 303,152" fill="var(--accent)"/>
-<circle cx="316" cy="152" r="5" fill="var(--accent)"/>
-<text x="292" y="138" font-size="13" fill="var(--accent)">x₁</text>
-<text x="175" y="182" font-size="12" fill="var(--accent)">沿 p₀ 走到线最优</text>
-<line x1="322" y1="153" x2="479" y2="161" stroke="var(--ok)" stroke-width="2.5"/>
-<polygon points="484,162 473,166 474,157" fill="var(--ok)"/>
-<circle cx="490" cy="160" r="6" fill="var(--warn)"/>
-<text x="500" y="152" font-size="13" fill="var(--warn)">x* = x₂</text>
-<text x="368" y="136" font-size="12" fill="var(--ok)">沿 p₁ 走到面最优</text>
-<text x="412" y="286" font-size="12" fill="var(--ink3)">K₂ = x₀ + span{r₀, Ar₀} = 整个平面</text>
-<text x="18" y="24" font-size="12.5" fill="var(--ink2)">椭圆：能量 L(x) = ‖x − x*‖²_A 的等高线</text>
+<ellipse cx="490" cy="160" rx="26" ry="17" fill="none" stroke="var(--line)" stroke-width="1"/>
+<line x1="60" y1="270" x2="440" y2="60" stroke="var(--gold)" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="40" y="292" font-size="12.5" fill="var(--gold)">K₁ = x₀ + span{r₀}：一条直线</text>
+<circle cx="92" cy="256" r="6" fill="var(--ink)"/>
+<text x="60" y="245" font-size="13.5" font-weight="600" fill="var(--ink)">x₀</text>
+<line x1="99" y1="252" x2="310" y2="156" stroke="var(--accent)" stroke-width="3"/>
+<polygon points="316,152 307,160 303,151" fill="var(--accent)"/>
+<circle cx="316" cy="152" r="6" fill="var(--accent)"/>
+<text x="290" y="137" font-size="13.5" font-weight="600" fill="var(--accent)">x₁</text>
+<rect x="148" y="172" width="132" height="24" rx="6" fill="var(--accent-bg)"/>
+<text x="214" y="189" font-size="12.5" fill="var(--accent)" text-anchor="middle">第 1 步：沿 p₀ 线搜索</text>
+<line x1="323" y1="153" x2="477" y2="161" stroke="var(--ok)" stroke-width="3"/>
+<polygon points="484,162 472,165 474,156" fill="var(--ok)"/>
+<circle cx="490" cy="160" r="7" fill="var(--warn)"/>
+<text x="500" y="152" font-size="13.5" font-weight="600" fill="var(--warn)">x* = x₂</text>
+<rect x="352" y="118" width="132" height="24" rx="6" fill="var(--ok-bg)"/>
+<text x="418" y="135" font-size="12.5" fill="var(--ok)" text-anchor="middle">第 2 步：沿 p₁ 线搜索</text>
+<text x="378" y="292" font-size="12.5" fill="var(--ink3)">K₂ = x₀ + span{r₀, Ar₀} = 整个平面</text>
+<text x="34" y="56" font-size="12.5" fill="var(--ink2)">椭圆 = 能量 L(x) = ‖x − x*‖²_A 的等高线</text>
 </svg>
 <figcaption>图 5 · $x_k$ 的逼近路径。每多一个共轭方向，可行空间就大一维，$x_k$ 就落到更大的空间里能量最低的点；二维问题两步到 $x_*$。</figcaption>
 </figure>
