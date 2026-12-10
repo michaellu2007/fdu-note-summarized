@@ -188,13 +188,11 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <p>也就是最小化 2-范数残差等价于最小化 $A^*A$ 能量下的误差。<strong>不是换了目标，是同一个目标换了写法</strong>。</p>
 
-<div class="aside">
-<span class="label">为什么能量函数用 $A$ 不用 $A^*A$</span>
-<p class="aside-summary">不是硬定义，是推出来的：板书自己写了 $\|b-Ax\|_2^2=\|x_*-x\|_{A^*A}^2$。</p>
-<p>当 $A^*=A\succ0$，有 $A^*A=A^2$。用 $A^2$ 当权矩阵，条件数是 $\kappa(A)^2$；换成 $A$，条件数只有 $\kappa(A)$。同一件事，后者分析起来更自然，收敛界也更好看。</p>
-</div>
+<h4>为什么能量函数用 $A$ 不用 $A^*A$</h4>
 
-<p>于是当 $A^*=A\succ0$ 时，老师把权矩阵从 $A^*A=A^2$ 降到 $A$，定义<strong>能量函数</strong>：</p>
+<p>这不是硬定义，是推出来的：板书自己写了 $\|b-Ax\|_2^2=\|x_*-x\|_{A^*A}^2$，权矩阵本来就是 $A^*A$。当 $A^*=A\succ0$，有 $A^*A=A^2$。用 $A^2$ 当权矩阵，条件数是 $\kappa(A)^2$；换成 $A$，条件数只有 $\kappa(A)$。同一件事，后者分析起来更自然，收敛界也更好看。</p>
+
+<p>于是老师把权矩阵从 $A^*A=A^2$ 降到 $A$，定义<strong>能量函数</strong>：</p>
 
 \[L(x)=\|x_*-x\|_A^2=(x_*-x)^*A(x_*-x)\]
 
@@ -202,12 +200,11 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <p>沿负梯度方向 $p=r$ 做精确线搜索，就是最速下降法（SD）。板书画了经典的 zigzag 图：相邻两步的残差互相垂直，路径像锯齿一样来回反弹。</p>
 
-<div class="aside">
-<span class="label">椭圆和 zigzag 什么关系</span>
-<p class="aside-summary">$L(x)=c$ 的等高线就是椭圆——板书那个圈就是它。</p>
-<p>在二维，$\|x-x_*\|_A^2=c$ 展开是 $a x_1^2+2b x_1x_2+c x_2^2=\text{const}$，判别式小于零（因为 $A\succ0$），所以是椭圆。长轴方向是 $\lambda_{\min}$ 的特征向量（$A$ 在这个方向上"压得轻"，要走远才涨到同样的能量），短轴是 $\lambda_{\max}$ 方向。</p>
+<h4>椭圆和 zigzag 什么关系</h4>
+
+<p>$L(x)=c$ 的等高线就是椭圆——板书那个圈就是它。在二维，$\|x-x_*\|_A^2=c$ 展开是 $a x_1^2+2b x_1x_2+c x_2^2=\text{const}$，判别式小于零（因为 $A\succ0$），所以是椭圆。长轴方向是 $\lambda_{\min}$ 的特征向量（$A$ 在这个方向上"压得轻"，要走远才涨到同样的能量），短轴是 $\lambda_{\max}$ 方向。</p>
+
 <p>负梯度 $r$ 是椭圆在该点的法线，<strong>一般不指向中心</strong>（只有椭圆是圆时才指向中心）。沿法线走到椭圆的切点，新点的法线必然和旧法线垂直——这就是 zigzag 直角的来源。特征值越分散，椭圆越扁，zigzag 越厉害。</p>
-</div>
 
 <figure>
 <svg viewBox="0 0 680 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
