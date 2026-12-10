@@ -58,6 +58,14 @@ hr{border:0;border-top:1px solid var(--line);margin:44px 0}
 .box .label{font-size:12.5px;font-weight:600;letter-spacing:.06em;margin:0 0 6px}
 .box p:first-of-type{margin-top:0}
 .box p:last-of-type{margin-bottom:0}
+.aside{float:right;width:248px;margin:6px 0 16px 24px;padding:12px 15px;
+  border-left:3px solid var(--gold);background:var(--gold-bg);border-radius:0 8px 8px 0;
+  font-size:13px;line-height:1.65;color:var(--ink2)}
+.aside .label{font-size:11.5px;font-weight:600;color:var(--gold);letter-spacing:.06em;display:block;margin-bottom:4px}
+.aside p{margin:6px 0}
+.aside-summary{border-bottom:1px dashed var(--gold);padding-bottom:6px;margin-bottom:8px}
+@media(min-width:1300px){.wrap{max-width:1200px}}
+@media(max-width:1299px){.aside{float:none;width:auto;margin:18px 0}}
 table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14.5px}
 th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
 figure{margin:26px 0}
@@ -88,7 +96,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <ol>
 <li><a href="#p1">第一部分 · 承上：GMRES 的 breakdown 与能量函数</a>
   <ol><li><a href="#s11">1.1 Krylov 空间与「提前收敛是好事」</a> <span class="tag">板书 1</span></li>
-  <li><a href="#s12">1.2 残差的多项式表示</a> <span class="tag">板书 1</span></li>
+  <li><a href="#s12">1.2 残差的多项式表示</a></li>
   <li><a href="#s13">1.3 最速下降：从残差范数到能量范数</a> <span class="tag">板书 1</span></li></ol>
 </li>
 <li><a href="#p2">第二部分 · CG 的构造：把 zigzag 拉直</a>
@@ -154,7 +162,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <p>breakdown 不是算法坏了，是<strong>运气好</strong>：Krylov 空间提前装下了精确解。这也解释了为什么讲义里说 GMRES「理论上是直接法」——最多 $n$ 步必然终止。</p>
 </div>
 
-<h3 id="s12">1.2 残差的多项式表示 <span class="tag">板书 1</span></h3>
+<h3 id="s12">1.2 残差的多项式表示</h3>
 
 <p>把 $x_k\in x_0+K$ 写成 $x_k=x_0+p_{k-1}(A)r_0$，其中 $\deg p_{k-1}\le k-1$。两边左乘 $A$ 并从 $b$ 里减掉：</p>
 
@@ -166,19 +174,40 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 
 <p>这里用了 $r_0=-Ae_0$。<strong>「$q(0)=1$」这个约束后面会反复出现</strong>，它是整个收敛性证明的起点，见 <a href="#s51">5.1 节</a>。板书 5 上写的 $x_k=x_0+p_k(A)r_0$ 和「$p(0)=1$」用的是同一件事，只是把多项式记成了 $p$；严格说满足 $p(0)=1$ 的是上面这个 $q$。</p>
 
+<div class="aside">
+<span class="label">这一段不是板书</span>
+<p class="aside-summary">板书 1 只写了 $A^{-1}r_0=p(A)r_0$，<strong>没有</strong> $r_k=q(A)r_0$ 和 $q(0)=1$。</p>
+<p>这两行是我按讲义 §4.3.4 补的，为后面收敛性证明铺路。复习时先跳过也行，到 <a href="#s51">5.1 节</a>再回来看。</p>
+</div>
+
 <h3 id="s13">1.3 最速下降：从残差范数到能量范数 <span class="tag">板书 1</span></h3>
 
 <p>板书接着写：</p>
 
 \[b-Ax_k=A(x_*-x_k),\qquad \|b-Ax_k\|_2^2=\|x_*-x_k\|_{A^*A}^2\]
 
-<p>也就是最小化 2-范数残差等价于最小化 $A^*A$ 能量下的误差。当 $A^*=A\succ0$ 时，老师换成更自然的<strong>能量函数</strong>：</p>
+<p>也就是最小化 2-范数残差等价于最小化 $A^*A$ 能量下的误差。<strong>不是换了目标，是同一个目标换了写法</strong>。</p>
+
+<div class="aside">
+<span class="label">为什么能量函数用 $A$ 不用 $A^*A$</span>
+<p class="aside-summary">不是硬定义，是推出来的：板书自己写了 $\|b-Ax\|_2^2=\|x_*-x\|_{A^*A}^2$。</p>
+<p>当 $A^*=A\succ0$，有 $A^*A=A^2$。用 $A^2$ 当权矩阵，条件数是 $\kappa(A)^2$；换成 $A$，条件数只有 $\kappa(A)$。同一件事，后者分析起来更自然，收敛界也更好看。</p>
+</div>
+
+<p>于是当 $A^*=A\succ0$ 时，老师把权矩阵从 $A^*A=A^2$ 降到 $A$，定义<strong>能量函数</strong>：</p>
 
 \[L(x)=\|x_*-x\|_A^2=(x_*-x)^*A(x_*-x)\]
 
 \[\frac{\partial L}{\partial x}=-2r\quad(r=b-Ax)\]
 
 <p>沿负梯度方向 $p=r$ 做精确线搜索，就是最速下降法（SD）。板书画了经典的 zigzag 图：相邻两步的残差互相垂直，路径像锯齿一样来回反弹。</p>
+
+<div class="aside">
+<span class="label">椭圆和 zigzag 什么关系</span>
+<p class="aside-summary">$L(x)=c$ 的等高线就是椭圆——板书那个圈就是它。</p>
+<p>在二维，$\|x-x_*\|_A^2=c$ 展开是 $a x_1^2+2b x_1x_2+c x_2^2=\text{const}$，判别式小于零（因为 $A\succ0$），所以是椭圆。长轴方向是 $\lambda_{\min}$ 的特征向量（$A$ 在这个方向上"压得轻"，要走远才涨到同样的能量），短轴是 $\lambda_{\max}$ 方向。</p>
+<p>负梯度 $r$ 是椭圆在该点的法线，<strong>一般不指向中心</strong>（只有椭圆是圆时才指向中心）。沿法线走到椭圆的切点，新点的法线必然和旧法线垂直——这就是 zigzag 直角的来源。特征值越分散，椭圆越扁，zigzag 越厉害。</p>
+</div>
 
 <figure>
 <svg viewBox="0 0 680 230" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
@@ -229,17 +258,18 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <p>板书 2 的上半页只出现 $r_0,Ar_0$ 和 $q_1,q_2$（$A$-标准正交基），<strong>字母 $p$ 要到下半页「三行对照」才第一次出现</strong>，那时 $p_0,p_1,\ldots$ 指搜索方向。而板书 5、6 的 $p_k(A)$ 又是关于 $A$ 的多项式——同一个字母指两样东西，详见 <a href="#s62">符号对照表 B</a>。本节严格按板书用 $r_0,q_i$，不提前引 $p$。</p>
 </div>
 
-<p>板书右侧有一行被划掉的表达式，值得单拎出来：</p>
+<p>板书右上写的是 $x_1$ 的推导，逐字照抄：</p>
 
-\[x_1-x_*=\left(I-\frac{r_0r_0^*}{r_0^*Ar_0}\right)(x_0-x_*)\quad\text{（板书划掉）}\]
+\[x_1-x_*=x_0-x_*-\frac{r_0r_0^*}{r_0^*Ar_0}(Ax_0-b)
+=x_0-x_*+r_0\,\frac{r_0^*r_0}{r_0^*Ar_0}\]
 
-<div class="box warn">
-<p class="label">划掉那行的笔误：分子少了 $A$</p>
-<p>分母 $r_0^*Ar_0$ 是对的，<strong>分子 $r_0r_0^*$ 少了 $A$</strong>，应补成 $r_0r_0^*A$。错在哪：由 $r_0=-A(x_0-x_*)$ 得 $e_0=-A^{-1}r_0$，于是 $r_0^*e_0=-r_0^*A^{-1}r_0\ne-r_0^*r_0$。把划掉的算子作用到 $e_0$ 上，得到的是 $e_0+\dfrac{r_0^*A^{-1}r_0}{r_0^*Ar_0}r_0$，不是 $e_0+\alpha_0r_0$；它连幂等都不满足（要幂等需 $r_0^*r_0=r_0^*Ar_0$）。</p>
-<p>这是<strong>斜投影</strong>：一般形式 $I-\dfrac{pq^*}{q^*p}$，要消掉 $p$ 方向的分量得让 $q^*Ae_0$ 给出步长系数，正确取 $q=Ar_0$（即 $q^*=r_0^*A$）。补上 $A$ 后 $r_0^*Ae_0=-r_0^*r_0$，正好给出 $-\alpha_0r_0$：</p>
-\[P=I-\frac{r_0r_0^*A}{r_0^*Ar_0},\qquad P(x_0-x_*)=x_1-x_*\]
-<p>板书 2 上半页到这里用的是 $r_0$；$p_0=r_0$ 是下半页才引入的记号，两处写法等价。</p>
-<p>板书下半段写的是 $x_2-x_*=(I-Q_1Q_1^*A)(x_0-x_*)$，<strong>下标错了</strong>：$Q_1$ 只有一列，只能得到第一步；要得到 $x_2$ 必须用两列的 $Q_2=[q_1,q_2]$。正确写法见 <a href="#s22">2.2 节</a>。</p>
+<p>第一行用 $Ax_0-b=-r_0$，第二行就是 $x_1=x_0+\alpha_0r_0$，$\alpha_0=\dfrac{r_0^*r_0}{r_0^*Ar_0}$。<strong>板书没有划掉这一行，也没有写过 $(I-\frac{r_0r_0^*}{r_0^*Ar_0})$ 这种算子形式</strong>——那是我早先误读分式排版编出来的，已删。</p>
+
+<div class="aside">
+<span class="label">顺带一提：投影算子的说法</span>
+<p class="aside-summary">如果把上式强行写成算子作用，$P=I-\dfrac{p_0p_0^*A}{p_0^*Ap_0}$（$p_0=r_0$）。</p>
+<p>它是 $A$-正交投影（斜投影）：$P^2=P$，且 $P e_0=e_1$。分子里那个 $A$ 不能省——省了就不幂等，也不把 $e_0$ 送到 $e_1$。板书下半段 $Q_k^*AQ_k=I_k$ 说的正是同一件事的正交基版本。</p>
+<p>这只是分析用的记号，板书没写，略知即可。</p>
 </div>
 
 <h3 id="s22">2.2 最优性与投影算子视角 <span class="tag">板书 2</span></h3>
@@ -253,13 +283,19 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 \[q_1=\frac{r_0}{\|r_0\|_A},\qquad
 q_2=Ar_0-\frac{q_1^*AAr_0}{q_1^*Aq_1}\,q_1\]
 
-<p>（板书 $q_1$ 那行有个划掉的旧写法，最终取 $\|r_0\|_A$ 归一化。）这组 $q_i$ 满足 $q_i^*Aq_j=\delta_{ij}$，即 $Q_k=[q_1,\ldots,q_k]$ 满足 $Q_k^*AQ_k=I_k$，于是</p>
+<p>（板书 $q_1$ 那行确实把旧写法划掉重写了，最终取 $q_1=r_0/\|r_0\|_A$。）这组 $q_i$ 满足 $q_i^*Aq_j=\delta_{ij}$，即 $Q_k=[q_1,\ldots,q_k]$ 满足 $Q_k^*AQ_k=I_k$，于是</p>
 
 \[e_k=(I-Q_kQ_k^*A)\,e_0,\qquad e_k^*Aq_j=0\quad(j=1,\ldots,k)\]
 
-<p>板书下半段把 $x_2-x_*$ 写成 $(I-Q_1Q_1^*A)e_0$ 是下标笔误：$Q_1$ 只有一列，$q_1^*Ae_1=-q_1^*r_1=0$，所以它给出的是 $e_1$ 不是 $e_2$。正确的是</p>
+<p>板书下半段把 $x_2-x_*$ 写成 $(I-Q_1Q_1^*A)e_0$，正确的是 $Q_1$ 给 $e_1$、$Q_2=[q_1,q_2]$ 给 $e_2$：</p>
 
-\[x_1-x_*=(I-Q_1Q_1^*A)e_0,\qquad x_2-x_*=(I-Q_2Q_2^*A)e_0,\quad Q_2=[q_1,q_2]\]
+\[x_1-x_*=(I-Q_1Q_1^*A)e_0,\qquad x_2-x_*=(I-Q_2Q_2^*A)e_0\]
+
+<div class="aside">
+<span class="label">为什么 $Q_1$ 只给 $e_1$</span>
+<p>$Q_1$ 只有一列，$q_1^*Ae_1=-q_1^*r_1=0$，所以 $(I-Q_1Q_1^*A)e_1=e_1$，它没法消掉第二步。要消掉两个方向必须上 $Q_2$。</p>
+<p>这条属于板的细节纠正，不影响主推导。</p>
+</div>
 
 <p>老师特别用红字标注<strong>「真正计算时 $x_*$ 不能出现」</strong>——这个式子只能用来分析，不能拿来算。把 $e_k$ 展开成方向向量的线性组合要用到 $p_j$，板书到下半页才引入这个字母，见 <a href="#s31">3.1 节</a>末尾。</p>
 
@@ -937,8 +973,8 @@ while ‖rₖ‖ &gt; tol:
 
 <table>
 <tr><th>照片</th><th>板上真实写了什么</th><th>本文对应</th></tr>
-<tr><td>1.jpg</td><td>$K(A,r,k)$ 定义；GMRES 的 $x_k=\arg\min$；「以后在 $k$ 停了，breakdown，这是好事」；$r+2Ar+3A^2r+A^3r=0$；Hessenberg 变方阵的图；$\|b-Ax_k\|_2^2=\|x_*-x_k\|_{A^*A}^2$；SD 的 $L(x)$、$\partial L/\partial x=-2r$、zigzag 图</td><td><a href="#s11">1.1</a> <a href="#s12">1.2</a> <a href="#s13">1.3</a></td></tr>
-<tr><td>2.jpg</td><td><strong>上半页</strong>：CG 定义与 $x_k\in x_0+K$；$x_1-x_*$ 的投影算子（划掉一行，分子少 $A$，用 $r_0$ 不用 $p$）；两条 lemma；平面示意图 $\operatorname{span}\{r_0,Ar_0\}$；红字「真正计算时 $x_*$ 不能出现」；$Q_k^*AQ_k=I_k$、$q_1=r_0/\|r_0\|_A$、$q_2=Ar_0-\cdots$ 的构造。<strong>下半页</strong>：三行空间对照（$p$ 在此首次出现）；$p_i^*Ap_j=0$；$e_k$ 展开草稿（$k=1,2$ 两行下标有误）</td><td><a href="#s21">2.1</a> <a href="#s22">2.2</a> <a href="#s23">2.3</a> <a href="#s31">3.1</a></td></tr>
+<tr><td>1.jpg</td><td>$K(A,r,k)$ 定义；GMRES 的 $x_k=\arg\min$；「以后在 $k$ 停了，breakdown，这是好事」；$x=x_0+A^{-1}r_0=x_0+p(A)r_0$；$r+2Ar+3A^2r+A^3r=0$；Hessenberg 变方阵的图；$\|b-Ax_k\|_2^2=\|x_*-x_k\|_{A^*A}^2$；SD（要求 $A^*=A\succ0$）的 $L(x)=\|x_*-x\|_A^2$、$\partial L/\partial x=-2r$、椭圆 zigzag 图。<strong>没有</strong> $r_k=q(A)r_0$ 或 $q(0)=1$</td><td><a href="#s11">1.1</a> <a href="#s12">1.2</a>（我补） <a href="#s13">1.3</a></td></tr>
+<tr><td>2.jpg</td><td><strong>上半页</strong>：CG 定义与 $x_k\in x_0+K$；$x_1-x_*$ 的两步推导（$x_0-x_*-\frac{r_0r_0^*}{r_0^*Ar_0}(Ax_0-b)=x_0-x_*+r_0\frac{r_0^*r_0}{r_0^*Ar_0}$，<strong>没有划掉、没有写成投影算子</strong>）；两条 lemma；平面示意图 $\operatorname{span}\{r_0,Ar_0\}$；红字「真正计算时 $x_*$ 不能出现」；$Q_k^*AQ_k=I_k$、$q_1=r_0/\|r_0\|_A$（旧写法划掉重写）、$q_2=Ar_0-\frac{q_1^*AAr_0}{q_1^*Ar_0}Ar_0$。<strong>下半页</strong>：三行空间对照（$p$ 在此首次出现，该行划掉重写）；$p_i^*Ap_j=0$；$e_k$ 展开草稿（$k=1,2$ 两行下标有误，划掉重写）</td><td><a href="#s21">2.1</a> <a href="#s22">2.2</a> <a href="#s23">2.3</a> <a href="#s31">3.1</a></td></tr>
 <tr><td>3.jpg</td><td>顶部划掉的长递推；$x_{k+1}-x_*$ 的变形；$r_0^*r_1=0$、$p_1^*r_1$、$r_0^*r_2$ 的验算；框里 $r_i^*r_j=0$、$p_i^*Ap_j=0$；CG 算法框（含 $\beta$ 修正与符号笔误）；「一轮递推：1. SPMV + $O(n)$」</td><td><a href="#s32">3.2</a> <a href="#s33">3.3</a> <a href="#s42">4.2</a> <a href="#s43">4.3</a> <a href="#s44">4.4</a> <a href="#s45">4.5</a></td></tr>
 <tr><td>4.jpg</td><td><strong>与 3.jpg 完全相同（MD5 均为 7dac7a494c52dc48871556aa7ff394cd），重复拍摄，不算新内容</strong></td><td>同上</td></tr>
 <tr><td>5.jpg</td><td>$\beta_k$ 化简的连等式；MINRES 的 $AQ_k=Q_{k+1}T_k$ 与两幅矩阵图；方法选择决策树；BiCGSTAB；SD 收敛公式与 $\kappa$ 定义；CG 收敛性开头：$x_k=x_0+p_k(A)r_0$、能量展开、$A=Q\Lambda Q^*$、$p(0)=1$</td><td><a href="#s44">4.4</a> <a href="#s46">4.6</a> <a href="#s52">5.2</a> <a href="#s51">5.1</a></td></tr>
@@ -969,7 +1005,7 @@ while ‖rₖ‖ &gt; tol:
 <ul>
 <li><span class="tag">板书有</span> 三空间同一性的三行对照、zigzag 图、平面示意图、两条 lemma、两个正交关系的验算草稿、CG 算法骨架、$\beta$ 化简草稿、方法选择图、SD 收敛公式、Chebyshev 定义与定理、反证法数零点、$e^{-1}$ 注记。</li>
 <li><span class="tag a">讲义 §4.3 有、课上没写</span> CG 构造的二维平面极小化推导、有限步终止性的说明、实用形式与三大优点、$A-\alpha I$ 秩很小时的超快收敛、极小化引理的名字。</li>
-<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书四处符号笔误的定位与验证（<a href="#s21">2.1</a> 投影算子少 $A$、<a href="#s22">2.2</a> $Q_1\to Q_2$ 与 $e_k$ 展开下标、<a href="#s44">4.4</a> $\beta$ 加减号）；⑤ 解多项式 $\pi$ 与残差多项式 $\varphi$ 的区分（<a href="#s51">5.1</a>）；⑥ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑦ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑧ 图 1、图 6 的重绘；⑨ 按板书顺序重排 2.x：上半页只用 $r_0,q_i$ 不提前引 $p$，$e_k$ 展开移到 3.1 节（$p$ 首次出现之后）；⑩ 4.5 节重写的完整 loop、逐行注释、逼近机制与方向选取直观，配图 5。</li>
+<li><strong>我补的</strong>：① 三空间同一性的完整论证与图 2；② 「先猜后证」的重排与归纳骨架（<a href="#s32">3.2</a> <a href="#s33">3.3</a>）；③ 依赖图 3 与长短递推对比图 4；④ 板书三处符号笔误的定位与验证（<a href="#s22">2.2</a> $Q_1\to Q_2$ 与 $e_k$ 展开下标、<a href="#s44">4.4</a> $\beta$ 加减号）——<strong>早先写的「2.1 投影算子少 $A$」是我误读分式编出来的，板书从没写过那个算子，已删</strong>；⑤ 解多项式 $\pi$ 与残差多项式 $\varphi$ 的区分（<a href="#s51">5.1</a>）；⑥ SD 慢的 $O(\kappa)$ 量化与 CG 的 $O(\sqrt\kappa)$ 对比（<a href="#s52">5.2</a> <a href="#s56">5.6</a>）；⑦ Chebyshev 归一化链条与 $\sqrt\kappa$ 的代数来源（<a href="#s55">5.5</a>）；⑧ 图 1、图 6 的重绘；⑨ 按板书顺序重排 2.x：上半页只用 $r_0,q_i$ 不提前引 $p$，$e_k$ 展开移到 3.1 节（$p$ 首次出现之后）；⑩ 4.5 节重写的完整 loop、逐行注释、逼近机制与方向选取直观，配图 5。</li>
 </ul>
 
 <footer>
