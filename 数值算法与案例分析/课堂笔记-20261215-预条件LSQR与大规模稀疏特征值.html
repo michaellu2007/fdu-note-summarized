@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂笔记 · 2026-12-15 · 预条件 CG、LSQR、Lanczos 与 FEAST</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<style>
+:root{
+  --ink:#1b1b1f; --ink2:#4a4a52; --ink3:#77777f;
+  --line:#e3e2dd; --bg:#ffffff; --bg2:#f7f6f3; --bg3:#fbfaf8;
+  --accent:#185fa5; --accent-bg:#e6f1fb;
+  --warn:#993c1d; --warn-bg:#faece7;
+  --ok:#0f6e56; --ok-bg:#e1f5ee;
+  --gold:#854f0b; --gold-bg:#faeeda;
+}
+@media (prefers-color-scheme: dark){ :root{
+  --ink:#ececef; --ink2:#b8b8c0; --ink3:#8a8a93;
+  --line:#34343a; --bg:#17171a; --bg2:#1f1f24; --bg3:#1b1b20;
+  --accent:#85b7eb; --accent-bg:#12304d;
+  --warn:#f0997b; --warn-bg:#3d1f13;
+  --ok:#5dcaa5; --ok-bg:#0d3227;
+  --gold:#ef9f27; --gold-bg:#3a2a0c;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15.5px;line-height:1.8;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:56px 32px 96px}
+.eyebrow{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:0 0 14px}
+h1{font-size:29px;line-height:1.36;font-weight:600;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:600;margin:56px 0 18px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:-.01em}
+h3{font-size:17px;font-weight:600;margin:34px 0 12px}
+h4{font-size:15px;font-weight:600;margin:24px 0 8px;color:var(--ink2)}
+p{margin:12px 0}
+ul,ol{margin:12px 0;padding-left:24px}
+li{margin:6px 0}
+strong{font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.2px;background:var(--bg2);padding:1px 5px;border-radius:4px}
+pre{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;padding:0}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+hr{border:0;border-top:1px solid var(--line);margin:44px 0}
+.lede{font-size:15px;color:var(--ink2)}
+.toc{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:18px 24px;margin:28px 0 8px}
+.toc ol{margin:8px 0 0;padding-left:22px}
+.toc li{margin:3px 0;font-size:14.5px}
+.toc ol ol{margin:2px 0 8px;padding-left:20px;border-left:1px solid var(--line)}
+.toc ol ol li{font-size:13.5px;color:var(--ink2)}
+.tag{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px;background:var(--gold-bg);color:var(--gold);white-space:nowrap}
+.tag.a{background:var(--accent-bg);color:var(--accent)}
+.tag.o{background:var(--ok-bg);color:var(--ok)}
+.box{border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:20px 0;background:var(--bg3)}
+.box.key{background:var(--accent-bg);border-color:transparent}
+.box.warn{background:var(--warn-bg);border-color:transparent}
+.box.ok{background:var(--ok-bg);border-color:transparent}
+.box .label{font-size:12.5px;font-weight:600;letter-spacing:.06em;margin:0 0 6px}
+.box p:first-of-type{margin-top:0}
+.box p:last-of-type{margin-bottom:0}
+.aside{float:right;width:248px;margin:6px 0 16px 24px;padding:12px 15px;
+  border-left:3px solid var(--gold);background:var(--gold-bg);border-radius:0 8px 8px 0;
+  font-size:13px;line-height:1.65;color:var(--ink2)}
+.aside .label{font-size:11.5px;font-weight:600;color:var(--gold);letter-spacing:.06em;display:block;margin-bottom:4px}
+.aside p{margin:6px 0}
+.aside-summary{border-bottom:1px dashed var(--gold);padding-bottom:6px;margin-bottom:8px}
+@media(min-width:1300px){.wrap{max-width:1200px}}
+@media(max-width:1299px){.aside{float:none;width:auto;margin:18px 0}}
+table{border-collapse:collapse;width:100%;margin:20px 0;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+figure{margin:26px 0}
+figcaption{font-size:13px;color:var(--ink3);text-align:center;margin-top:8px}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3)}
+</style>
+</head>
+<body><div class="wrap">
+
+<p class="eyebrow">数值算法与案例分析 Ⅰ · 邵美悦 · 12 月 15 日</p>
+<h1>预条件 CG、LSQR、Lanczos 与 FEAST：把 Krylov 方法搬到大规模稀疏问题上</h1>
+<p class="lede">这天的课没有另起一套数学，而是把之前学过的 CG、Krylov 子空间、Lanczos/Arnoldi、Rayleigh–Ritz 投影重新组织了一遍：先复习 CG，再用预条件（PCG）压条件数、把特征值压成簇；然后把最小二乘化成已知的 Krylov 问题，引出 Golub–Kahan 与 Paige–Saunders 的双对角化（LSQR）；接着用 Lanczos + Rayleigh–Ritz 处理特征值，用 FEAST 的围道积分处理内部特征值；最后简单带过奇异值与矩阵函数 $f(A)v$ 的 Lanczos 近似。全篇依据 5 页 12.15 手写笔记扫描件整理。</p>
+
+<div class="box warn">
+<p class="label">来源判据（先看这个再看正文）</p>
+<p>本篇的唯一课堂材料是 <code>数值12.15笔记.pdf</code>（CamScanner 扫描，5 页手写）。没有 12.15 的板书照片，也没有与这天完全对应的讲义正文（讲义第 4 章 §4.4.9–§4.4.12 只有标题）。三态标注如下：</p>
+<ul>
+<li><span class="tag">笔记 pN</span> 手写笔记第 N 页上真实写过的内容，逐页对照见 <a href="#s61">附录 A</a>；</li>
+<li><span class="tag a">讲义 §4.x.x</span> 讲义里有、手写笔记没展开的背景（主要是第 4 章《Krylov 子空间方法》，以及第 7 章《矩阵函数》的 Cauchy 积分定义）；</li>
+<li><span class="tag o">我补的</span> 我按标准教材补的推导、验算、说明与全部 SVG 图。</li>
+</ul>
+<p>有几处手写中文/符号辨认不稳，按主人的要求<strong>没有硬塞进正文</strong>，统一列在 <a href="#s63">附录 C</a>。笔记里两处明显的公式笔误（$p_0=Mr_0$、$M^{1/2}=A^*A$）也在正文原位用警告框标出。</p>
+</div>
+
+<nav class="toc">
+<p class="label" style="font-size:12.5px;letter-spacing:.06em;color:var(--ink3);margin:0">目录</p>
+<ol>
+<li><a href="#p0">写在前面 · 这天的课到底在解决什么问题</a></li>
+<li><a href="#p1">第一部分 · CG 复习与预条件 CG</a>
+  <ol><li><a href="#s11">1.1 CG 回顾：要求 $A$ 对称正定，最小化 $A$-范数</a> <span class="tag">笔记 p1</span></li>
+  <li><a href="#s12">1.2 预条件：$A$ 和 $M$ 都要对称正定</a> <span class="tag">笔记 p1</span></li>
+  <li><a href="#s13">1.3 从 CG 推出 PCG 的循环</a> <span class="tag">笔记 p1</span></li>
+  <li><a href="#s14">1.4 收敛界、每步代价与舍入误差</a> <span class="tag">笔记 p1</span> <span class="tag a">讲义 §4.3.5</span></li></ol>
+</li>
+<li><a href="#p2">第二部分 · 预条件怎么选：让特征值扎堆</a>
+  <ol><li><a href="#s21">2.1 谱分解视角：$f(A)$ 与 $A^{-1}$</a> <span class="tag">笔记 p2</span></li>
+  <li><a href="#s22">2.2 对角预条件：$A=D+N$</a> <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></li>
+  <li><a href="#s23">2.3 多重网格预条件与「成簇」的谱</a> <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></li>
+  <li><a href="#s24">2.4 旁注：按行投影（Kaczmarz）</a> <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></li></ol>
+</li>
+<li><a href="#p3">第三部分 · 把新问题化成已知问题：最小二乘与 LSQR</a>
+  <ol><li><a href="#s31">3.1 两条老路：正规方程与对称不定系统</a> <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></li>
+  <li><a href="#s32">3.2 预条件最小二乘：$M\approx(A^*A)^{1/2}$</a> <span class="tag">笔记 p2</span></li>
+  <li><a href="#s33">3.3 双对角化：Golub–Kahan 与 Paige–Saunders</a> <span class="tag">笔记 p2、p3</span> <span class="tag a">讲义 §4.4.6–4.4.7</span></li>
+  <li><a href="#s34">3.4 LSQR 的三项递推与 Givens 求解</a> <span class="tag a">讲义 §4.4.7</span> <span class="tag o">我补的</span></li></ol>
+</li>
+<li><a href="#p4">第四部分 · Lanczos、Rayleigh–Ritz 与内部特征值</a>
+  <ol><li><a href="#s41">4.1 Lanczos 三对角化：端点收敛快</a> <span class="tag">笔记 p3</span> <span class="tag a">讲义 §4.4.2–4.4.3</span></li>
+  <li><a href="#s42">4.2 Galerkin 条件与 Rayleigh–Ritz 投影</a> <span class="tag">笔记 p3</span></li>
+  <li><a href="#s43">4.3 内部特征值：FEAST 的围道积分</a> <span class="tag">笔记 p4</span> <span class="tag a">讲义 §7.1.1</span></li>
+  <li><a href="#s44">4.4 非对称情形：Arnoldi 与斜投影</a> <span class="tag">笔记 p4</span> <span class="tag o">我补的</span></li></ol>
+</li>
+<li><a href="#p5">第五部分 · 奇异值与矩阵函数 $f(A)v$</a>
+  <ol><li><a href="#s51">5.1 奇异值的两种 Hermite 化</a> <span class="tag">笔记 p5</span> <span class="tag a">讲义 §4.4.6</span></li>
+  <li><a href="#s52">5.2 Lanczos 计算 $f(A)v$</a> <span class="tag">笔记 p5</span> <span class="tag a">讲义 §4.4.8</span></li>
+  <li><a href="#s53">5.3 二次型 $v^*f(A)v$ 与 Lanczos 求积</a> <span class="tag">笔记 p5</span> <span class="tag a">讲义 §4.4.8</span></li></ol>
+</li>
+<li><a href="#p6">附录</a>
+  <ol><li><a href="#s61">A · 五页手写笔记逐页对照</a></li>
+  <li><a href="#s62">B · 符号对照表</a></li>
+  <li><a href="#s63">C · 我补了什么、笔记里哪些地方存疑</a></li>
+  <li><a href="#s64">D · 以后会遇到的方法</a></li></ol>
+</li>
+</ol>
+</nav>
+
+<hr>
+
+<!-- ===== 写在前面 ===== -->
+<h2 id="p0">写在前面 · 这天的课到底在解决什么问题</h2>
+
+<div class="box key">
+<p class="label">先回答主人的困惑</p>
+<p>主人的直觉是对的：<strong>这天没有推翻以前学的东西</strong>。CG、Krylov 子空间、Arnoldi/Lanczos、Rayleigh–Ritz、投影，全都是之前已经讲过的工具。这天真正的新内容是：<strong>当 $A$ 是大规模稀疏矩阵时，这些工具该怎么改造、怎么组合</strong>。一句话概括：<strong>所有算法都被迫遵守一条硬约束——只做矩阵-向量乘（SpMV）和 $O(n)$ 的向量操作，不能做稠密分解，也不能显式形成 $A^*A$。</strong></p>
+</div>
+
+<p>先把「大规模稀疏」的具体含义说清楚，不然后面所有方法看起来都像在绕远路：</p>
+<ul>
+<li><strong>存得下，但分解不起。</strong>设 $A\in\mathbb R^{n\times n}$，非零元个数 $\mathrm{nnz}=O(n)$。存 $A$ 只要 $O(\mathrm{nnz})$ 内存，做一次 $y=Ax$ 只要 $O(\mathrm{nnz})$ 次浮点运算。但 $A$ 的 LU/QR 分解会产生大量填入元（fill-in），时间 $O(n^3)$、内存 $O(n^2)$；$n=10^6$ 时完全不可行。</li>
+<li><strong>形成 $A^*A$ 也不行。</strong>即使 $A$ 稀疏，$A^*A$ 的非零元可能稠密；而且 $\kappa(A^*A)=\kappa(A)^2$，本来病态的问题会变得更病态。</li>
+<li><strong>唯一便宜的操作</strong>是 SpMV $y\leftarrow Ax$（以及 $A^*x$）、内积、axpy。所以迭代法的每一步都必须尽量只包含这些操作。</li>
+</ul>
+
+<p>于是这天的内容可以看成「同一台 Krylov 机器，接到四个不同的任务上」：</p>
+<ul>
+<li><strong>解线性方程组</strong>：CG 已经只用 SpMV，但步数由 $\kappa$ 控制；PCG 加一个预条件矩阵 $M\approx A$，把 $M^{-1}A$ 的谱压到 1 附近（或压成几簇），从而减少迭代步数。</li>
+<li><strong>最小二乘</strong>：不能形成 $A^*A$，所以用 CGLS（只做 $A$、$A^*$ 的 SpMV）或 LSQR（用 Golub–Kahan / Paige–Saunders 双对角化把 $A$ 压成小双对角阵，再用 Givens 解一个小最小二乘），避免 $\kappa^2$，数值更稳。</li>
+<li><strong>特征值</strong>：Lanczos 把稀疏对称阵三对角化（只做 SpMV），Rayleigh–Ritz 在小矩阵 $T_k$ 上求特征值。它对<strong>端点</strong>特征值收敛快；内部特征值用 FEAST，通过围道积分投影到内部不变子空间，代价是若干个<strong>移位线性方程组</strong>（每个仍是稀疏求解，而且彼此独立、可并行）。</li>
+<li><strong>奇异值与矩阵函数</strong>：奇异值可走 $A^*A$ 或块矩阵 $\begin{bmatrix}0&A\\A^*&0\end{bmatrix}$ 的 Lanczos；$f(A)v$ 和二次型 $v^*f(A)v$ 通过 Lanczos 把 $f(A)$ 投影成 $f(T_k)$。</li>
+</ul>
+
+<div class="box ok">
+<p class="label">结论：为什么有了这些方法，稀疏问题就更方便了</p>
+<p>可以这么理解：<strong>不是新方法取代了旧方法，而是稀疏大尺度给旧方法加上了「只能 SpMV」的约束，新方法就是在这个约束下把旧工具重新组装。</strong>方便体现在三件事上：<strong>内存</strong>从 $O(n^2)$ 降到 $O(\mathrm{nnz})$；<strong>求解代价</strong>从稠密分解的 $O(n^3)$ 降到每步 $O(\mathrm{nnz})$；<strong>可并行</strong>（SpMV、FEAST 的多个移位求解天然并行）。代价是：迭代步数可能很多（所以需要预条件）、内部特征值不好拿（所以需要 FEAST 或移位求逆）、浮点下正交性会丢（Lanczos 需要重正交化，CG 则比较皮实）。</p>
+</div>
+
+<figure>
+<svg viewBox="0 0 680 336" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>同一套 Krylov 机器接到四个稀疏任务上</title>
+<desc>顶部是稀疏大矩阵 A，唯一的基本操作是 SpMV。向下分出四条路径：解线性方程组用 CG 或 PCG；最小二乘用 CGLS 或 LSQR 双对角化；特征值用 Lanczos 加 Rayleigh-Ritz，内部特征值用 FEAST；奇异值与矩阵函数用 Lanczos 或块矩阵。</desc>
+<defs>
+<marker id="arrFlow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ink3)"/></marker>
+</defs>
+<rect x="150" y="14" width="380" height="58" rx="12" fill="var(--accent-bg)" stroke="none"/>
+<text x="340" y="38" text-anchor="middle" font-size="13.5" font-weight="600" fill="var(--accent)">稀疏大矩阵 A：只做 SpMV　y ← A x（O(nnz)）</text>
+<text x="340" y="58" text-anchor="middle" font-size="11.5" fill="var(--ink2)">不形成 A*A，不做稠密分解；内存 O(nnz)</text>
+
+<path d="M340,72 L340,94" stroke="var(--ink3)" stroke-width="1.2" fill="none"/>
+<path d="M89,96 L340,96 L589,96" stroke="var(--ink3)" stroke-width="1.2" fill="none"/>
+<path d="M89,96 L89,116" stroke="var(--ink3)" stroke-width="1.2" marker-end="url(#arrFlow)"/>
+<path d="M255,96 L255,116" stroke="var(--ink3)" stroke-width="1.2" marker-end="url(#arrFlow)"/>
+<path d="M421,96 L421,116" stroke="var(--ink3)" stroke-width="1.2" marker-end="url(#arrFlow)"/>
+<path d="M589,96 L589,116" stroke="var(--ink3)" stroke-width="1.2" marker-end="url(#arrFlow)"/>
+
+<rect x="12" y="122" width="154" height="188" rx="10" fill="var(--bg3)" stroke="var(--line)"/>
+<text x="24" y="146" font-size="12.5" font-weight="600" fill="var(--accent)">解线性方程组</text>
+<text x="24" y="170" font-size="11.3" fill="var(--ink)">CG / PCG</text>
+<text x="24" y="190" font-size="11" fill="var(--ink2)">M 近似 A，压 κ</text>
+<text x="24" y="210" font-size="11" fill="var(--ink2)">每步 1 次 SpMV</text>
+<text x="24" y="230" font-size="11" fill="var(--ink2)">+ 1 次 Mz = r</text>
+<text x="24" y="258" font-size="10.5" fill="var(--ink3)">目标：少迭代</text>
+
+<rect x="178" y="122" width="154" height="188" rx="10" fill="var(--bg3)" stroke="var(--line)"/>
+<text x="190" y="146" font-size="12.5" font-weight="600" fill="var(--ok)">最小二乘</text>
+<text x="190" y="170" font-size="11.3" fill="var(--ink)">CGLS / LSQR</text>
+<text x="190" y="190" font-size="11" fill="var(--ink2)">只做 A、A* 的 SpMV</text>
+<text x="190" y="210" font-size="11" fill="var(--ink2)">双对角化 + Givens</text>
+<text x="190" y="230" font-size="11" fill="var(--ink2)">不形成 A*A</text>
+<text x="190" y="258" font-size="10.5" fill="var(--ink3)">目标：避开 κ²</text>
+
+<rect x="344" y="122" width="154" height="188" rx="10" fill="var(--bg3)" stroke="var(--line)"/>
+<text x="356" y="146" font-size="12.5" font-weight="600" fill="var(--warn)">特征值</text>
+<text x="356" y="170" font-size="11.3" fill="var(--ink)">Lanczos + Rayleigh–Ritz</text>
+<text x="356" y="190" font-size="11" fill="var(--ink2)">端点收敛快</text>
+<text x="356" y="210" font-size="11" fill="var(--ink2)">内部特征值：FEAST</text>
+<text x="356" y="230" font-size="11" fill="var(--ink2)">围道积分 → 移位求解</text>
+<text x="356" y="258" font-size="10.5" fill="var(--ink3)">目标：只拿需要的谱</text>
+
+<rect x="510" y="122" width="158" height="188" rx="10" fill="var(--bg3)" stroke="var(--line)"/>
+<text x="522" y="146" font-size="12.5" font-weight="600" fill="var(--gold)">奇异值 / f(A)v</text>
+<text x="522" y="170" font-size="11.3" fill="var(--ink)">A*A 或块矩阵的 Lanczos</text>
+<text x="522" y="190" font-size="11" fill="var(--ink2)">f(A)v、v*f(A)v</text>
+<text x="522" y="210" font-size="11" fill="var(--ink2)">投影到 T_k 上算 f(T_k)</text>
+<text x="522" y="230" font-size="11" fill="var(--ink2)">二次型不用存 Q_k</text>
+<text x="522" y="258" font-size="10.5" fill="var(--ink3)">目标：O(n) 内存</text>
+</svg>
+<figcaption>图 1 · 这天的四个任务共用同一套 Krylov + 投影框架；区别只在「把 $A$ 化成什么小矩阵」和「怎么用预条件/移位/围道积分改造谱」。</figcaption>
+</figure>
+
+<hr>
+
+<!-- ===== 第一部分 ===== -->
+<h2 id="p1">第一部分 · CG 复习与预条件 CG</h2>
+
+<h3 id="s11">1.1 CG 回顾：要求 $A$ 对称正定，在 Krylov 空间里最小化 $A$-范数 <span class="tag">笔记 p1</span></h3>
+
+<p>笔记 p1 开头两行把 CG 的定义和收敛界重新写了一遍：</p>
+
+\[x_k\in x_0+K(A,r_0,k),\qquad x_k=\arg\min_{x\in x_0+K(A,r_0,k)}\|x-x_*\|_A^2\]
+
+\[\|x_k-x_*\|_A\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^k\|x_0-x_*\|_A,\qquad \kappa=\frac{\lambda_{\max}(A)}{\lambda_{\min}(A)}\]
+
+<p>这里 $r_0=b-Ax_0$，$K(A,r_0,k)=\operatorname{span}\{r_0,Ar_0,\ldots,A^{k-1}r_0\}$。<strong>前提是 $A$ 对称正定（SPD）</strong>，不是可选项。先讲人话：</p>
+<ul>
+<li>第 $k$ 步的候选解不是随便找的，而是限制在仿射空间 $x_0+K(A,r_0,k)$ 里；CG 在这个空间里挑<strong>能量误差 $\|x-x_*\|_A$ 最小</strong>的那个点。</li>
+<li>收敛界里的底数只依赖条件数 $\kappa$。$\kappa$ 越大，底数越接近 1，需要的步数越多。这个界来自 Chebyshev 多项式在 $[\lambda_{\min},\lambda_{\max}]$ 上的极小极大性质（12.8 笔记已经推过）。</li>
+<li>更本质的谱观点：如果 $A$ 只有 $r$ 个互不相同的特征值，CG 至多 $r$ 步就精确终止。所以「特征值扎堆、簇数少」比「$\kappa$ 小」更本质——这也正是 <a href="#p2">第二部分</a> 预条件要做的事。</li>
+</ul>
+
+<div class="box warn">
+<p class="label">最重要的一条前提：CG 要求 $A$ 对称正定</p>
+<p>上面两行公式里的每一件事都依赖 $A\succ0$（对称正定），缺一不可：</p>
+<ul>
+<li><strong>$A$-范数要是范数</strong>：$\|e\|_A^2=e^*Ae$ 只有在 $A\succ0$ 时才恒正、才满足范数公理；否则「最小化 $\|x-x_*\|_A$」没有意义。</li>
+<li><strong>$\alpha_k$ 的分母不能为零</strong>：$\alpha_k=\dfrac{r_k^*r_k}{p_k^*Ap_k}$ 要求 $p_k^*Ap_k\gt0$ 对任意非零 $p_k$ 成立，这正是 $A\succ0$。</li>
+<li><strong>收敛界里的 $\sqrt\kappa$ 要有意义</strong>：$\kappa=\lambda_{\max}/\lambda_{\min}$ 用了所有特征值为正；若 $A$ 不定，$\lambda_{\min}\lt0$，这个界和 $\sqrt\kappa$ 的推导都不成立。</li>
+</ul>
+<p>如果 $A$ 不满足：<strong>对称不定</strong>（如最小二乘的 KKT 系统）不能用 CG，要用 MINRES；<strong>非对称</strong>要用 GMRES/BiCGSTAB；<strong>最小二乘</strong>里 CGLS 是把 CG 用在对称正定的正规矩阵 $A^*A$ 上，不是直接对 $A$ 用 CG。</p>
+</div>
+
+<h3 id="s12">1.2 预条件：$A$ 和 $M$ 都要对称正定，把 $A$ 换成 $M^{-1/2}AM^{-1/2}$ <span class="tag">笔记 p1</span></h3>
+
+<p>笔记 p1 接着写：</p>
+
+\[M^{-1}Ax=M^{-1}b,\qquad 0\lt M\simeq A\]
+
+<p>（笔记旁边注明「改善条件数」。）这里 $M$ 是<strong>预条件矩阵</strong>（preconditioner）：它必须是<strong>对称正定</strong>的，并且满足两件事——<strong>接近 $A$</strong>（这样 $M^{-1}A\approx I$，谱被压到 1 附近），以及<strong>容易求逆</strong>（$Mz=r$ 要比原方程好解得多）。笔记里的 $0\lt M\simeq A$ 就是「$M$ 对称正定，且近似 $A$」的意思。</p>
+
+<p>为什么不直接对 $M^{-1}A$ 用 CG？因为 $M^{-1}A$ 虽然和 $\tilde A$ 有相同特征值，但它一般<strong>不再是对称阵</strong>（欧氏内积下），CG 的推导要求系数矩阵对称正定。所以做一步对称化：把原方程左乘 $M^{-1/2}$，并令</p>
+
+\[\tilde A=M^{-1/2}AM^{-1/2},\qquad \tilde x=M^{1/2}x,\qquad \tilde b=M^{-1/2}b\]
+
+<p>就得到等价的对称正定方程组 $\tilde A\tilde x=\tilde b$。验证一下：</p>
+
+\[M^{-1/2}AM^{-1/2}(M^{1/2}x)=M^{-1/2}Ax=M^{-1/2}b\]
+
+<p>两边消掉 $M^{1/2}$ 就是原方程。$\tilde A$ 与 $M^{-1}A$ 相似（$\tilde A=M^{-1/2}(M^{-1}A)M^{1/2}$），所以特征值相同、全是正实数。对应的残差也简单：</p>
+
+\[\tilde r=\tilde b-\tilde A\tilde x=M^{-1/2}(b-Ax)=M^{-1/2}r\]
+
+<p>注意：<strong>$M^{-1/2}$ 只是推导用的记号，实际算法里从来不显式算它</strong>。下面把它消掉，就得到只解 $Mz=r$ 的 PCG。</p>
+
+<h3 id="s13">1.3 从 CG 推出 PCG 的循环 <span class="tag">笔记 p1</span></h3>
+
+<p>先对 $\tilde A$ 写标准 CG（笔记左栏是原坐标的 CG，右栏是加波浪号的 CG）：</p>
+
+\[\tilde p_0=\tilde r_0,\qquad \alpha_k=\frac{\tilde r_k^*\tilde r_k}{\tilde p_k^*\tilde A\tilde p_k},\qquad \tilde x_{k+1}=\tilde x_k+\alpha_k\tilde p_k,\qquad \tilde r_{k+1}=\tilde r_k-\alpha_k\tilde A\tilde p_k\]
+
+\[\beta_k=\frac{\tilde r_{k+1}^*\tilde r_{k+1}}{\tilde r_k^*\tilde r_k},\qquad \tilde p_{k+1}=\tilde r_{k+1}+\beta_k\tilde p_k\]
+
+<p>现在用 $\tilde r_k=M^{-1/2}r_k$、$\tilde p_k=M^{1/2}p_k$ 把每一项换回原坐标。逐项算：</p>
+
+\[\tilde r_k^*\tilde r_k=r_k^*M^{-1/2}M^{-1/2}r_k=r_k^*M^{-1}r_k\]
+
+\[\tilde p_k^*\tilde A\tilde p_k=p_k^*M^{1/2}M^{-1/2}AM^{-1/2}M^{1/2}p_k=p_k^*Ap_k\]
+
+\[\tilde A\tilde p_k=M^{-1/2}AM^{-1/2}M^{1/2}p_k=M^{-1/2}Ap_k\]
+
+<p>于是 $\tilde r_{k+1}=\tilde r_k-\alpha_k\tilde A\tilde p_k=M^{-1/2}(r_k-\alpha_kAp_k)$，两边乘 $M^{1/2}$ 得 $r_{k+1}=r_k-\alpha_kAp_k$；同理 $x_{k+1}=x_k+\alpha_kp_k$。系数变成：</p>
+
+\[\alpha_k=\frac{r_k^*M^{-1}r_k}{p_k^*Ap_k},\qquad \beta_k=\frac{r_{k+1}^*M^{-1}r_{k+1}}{r_k^*M^{-1}r_k},\qquad p_{k+1}=M^{-1}r_{k+1}+\beta_kp_k\]
+
+<p>初始方向由 $\tilde p_0=\tilde r_0$ 得 $M^{1/2}p_0=M^{-1/2}r_0$，即 $p_0=M^{-1}r_0$。记 $z_k=M^{-1}r_k$（即每步解一次 $Mz_k=r_k$），就得到笔记 p1 下半页的 PCG 循环：</p>
+
+<pre><code>r = b - A*x
+z = M \ r          % 解 M z = r
+p = z
+loop:
+    Ap    = A*p                 % 每步唯一一次 SpMV
+    alpha = (r' * z) / (p' * Ap)
+    x     = x + alpha*p
+    r_new = r - alpha*Ap
+    z_new = M \ r_new
+    beta  = (r_new' * z_new) / (r' * z)
+    p     = z_new + beta*p
+    r     = r_new
+    z     = z_new</code></pre>
+
+<p>每步代价：<strong>一次 SpMV</strong> $Ap$、<strong>一次预条件求解</strong> $Mz=r$、两个内积（$r^*z$、$p^*Ap$）和若干 axpy。笔记旁边特别标了「$z_k=M^{-1}r_k$」「只有一步 SpMV：$Ap_k$」——预条件不是多算一次矩阵乘，而是把「解 $M$」塞进每一步里。</p>
+
+<div class="box ok">
+<p class="label">「一次预条件求解」不是「再乘一次 $M$」</p>
+<p>这里容易和「预条件矩阵 $M$ 要不要每步乘」混淆，拆成三件事：</p>
+<ul>
+<li><strong>$M$ 的构造/分解只做一次</strong>（循环外）：对角预条件只需读对角元；不完全 Cholesky 只需分解一次 $M=LL^*$；多重网格只需建一次层次结构。循环里不重新构造 $M$。</li>
+<li><strong>每步做一次「用 $M$ 求解」</strong>：解 $Mz=r$。这不是把 $M$ 当矩阵做 SpMV：$M$ 对角时只是 $O(n)$ 的逐元素除法；$M=LL^*$ 时是前代加回代两次三角求解；$M$ 是多重网格时是一次 V-cycle。它不等于一次 $M$ 的 SpMV，标准 PCG 里也不能省掉。</li>
+<li><strong>每步 SpMV 仍然只有 $Ap$ 一次</strong>。从 $\tilde A=M^{-1/2}AM^{-1/2}$ 直接算矩阵-向量乘，看似要两次 $M^{-1/2}$ 作用再加一次 $A$；PCG 的换元把两次并成一次 $M^{-1}$ 求解，所以确实比「朴素对称预条件」省了一次预条件作用，也省了显式形成 $M^{-1/2}$ 或 $M^{-1}A$。</li>
+</ul>
+<p>能不能把每步的 $Mz=r$ 也省掉？一般不行：$z_{k+1}=M^{-1}r_{k+1}=z_k-\alpha_kM^{-1}(Ap_k)$，算 $M^{-1}(Ap_k)$ 仍是一次 $M$ 的求解，没有省。只有 $M=I$ 时 $z=r$，退回 CG。</p>
+</div>
+
+<div class="box warn">
+<p class="label">笔记 p1 的一处笔误</p>
+<p>笔记右栏在 $\tilde p_0=\tilde r_0=M^{-1/2}r_0$ 下面写的是 $p_0=Mr_0$。由 $\tilde p=M^{1/2}p$ 反解，$p_0=M^{-1/2}\tilde p_0=M^{-1}r_0$，不是 $Mr_0$；同一页下面 PCG 循环最后一行写的也是 $M^{-1}r_{k+1}$。所以这里按笔误处理，正文统一用 $p_0=M^{-1}r_0$。</p>
+</div>
+
+<p>PCG 的两组正交关系也直接继承自 CG，只是内积换了：</p>
+
+\[r_i^*M^{-1}r_j=0\quad(i\ne j),\qquad p_i^*Ap_j=0\quad(i\ne j)\]
+
+<p>第一组是「$M^{-1}$-正交的残差」，第二组是「$A$-共轭的方向」。它们分别来自 $\tilde A$-CG 的 $\tilde r_i^*\tilde r_j=0$ 和 $\tilde p_i^*\tilde A\tilde p_j=0$，代入 $\tilde r=M^{-1/2}r$、$\tilde p=M^{1/2}p$ 即可。</p>
+
+<h3 id="s14">1.4 收敛界、每步代价与舍入误差 <span class="tag">笔记 p1</span> <span class="tag a">讲义 §4.3.5</span></h3>
+
+<p>把 CG 的收敛界搬到 $\tilde A$ 上，立刻得到笔记 p1 最下面的界：</p>
+
+\[\|x_k-x_*\|_A\le 2\left(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\right)^k\|x_0-x_*\|_A,\qquad \kappa=\frac{\lambda_{\max}(M^{-1}A)}{\lambda_{\min}(M^{-1}A)}\]
+
+<p>这里用到了 $\|x_k-x_*\|_A=\|\tilde x_k-\tilde x_*\|_{\tilde A}$（因为 $\tilde A=M^{-1/2}AM^{-1/2}$，两边乘 $M^{1/2}$ 即得）。$\kappa$ 里的 $M^{-1}A$ 不是对称阵，但它的特征值全是正实数，且等于对称正定阵 $\tilde A$ 的特征值，所以条件数有意义。笔记在这行旁边写了「条件数要求对称阵」——准确说，是<strong>要求 $A$ 和 $M$ 都对称正定</strong>，这样 $\tilde A$ 才对称正定、CG 才能用；如果 $A$ 对称不定或非对称，就要换 MINRES/GMRES，不能直接套 PCG。</p>
+
+<div class="box warn">
+<p class="label">关于 $\kappa(M^{-1}A)$ 这个记号：不是新定义，但有一个坑</p>
+<p>严格来说，收敛界里的 $\kappa$ 是对称正定阵 $\tilde A=M^{-1/2}AM^{-1/2}$ 的谱条件数：</p>
+\[\kappa_2(\tilde A)=\|\tilde A\|_2\|\tilde A^{-1}\|_2=\frac{\lambda_{\max}(\tilde A)}{\lambda_{\min}(\tilde A)}\]
+<p>而 $M^{-1}A$ 与 $\tilde A$ 相似：</p>
+\[M^{-1}A=M^{-1/2}\tilde A M^{1/2}\]
+<p>相似矩阵有相同的特征值，所以 $\lambda_{\max}(M^{-1}A)/\lambda_{\min}(M^{-1}A)$ 确实等于 $\kappa_2(\tilde A)$。文献里写 $\kappa(M^{-1}A)$ 时，指的就是这个<strong>特征值之比</strong>。</p>
+<p><strong>坑在这里</strong>：$M^{-1}A$ 一般不是对称阵，如果你按一般矩阵的 2-范数条件数 $\kappa_2(B)=\|B\|_2\|B^{-1}\|_2=\sigma_{\max}(B)/\sigma_{\min}(B)$ 去算 $M^{-1}A$，得到的是<strong>奇异值之比</strong>，一般<strong>不等于</strong>上面的特征值之比（除非 $M$ 与 $A$ 可交换等特殊情形）。所以不要把它和 $\kappa_2(M^{-1}A)$ 混为一谈；要算数值，就老老实实对对称正定的 $\tilde A$ 算，或者用 $M^{-1}A$ 的特征值（实正）算。</p>
+</div>
+
+<div class="box key">
+<p class="label">预条件到底改善了什么</p>
+<p>不是把 CG 变快，而是把<strong>同一个 CG</strong> 用在谱更集中、条件数更小的 $\tilde A=M^{-1/2}AM^{-1/2}$ 上。$\kappa$ 从 $\kappa(A)$ 降到 $\kappa_2(\tilde A)$（也就是上面记作 $\kappa(M^{-1}A)$ 的特征值之比）；理想情况 $M\approx A$ 时 $\kappa_2(\tilde A)\approx1$，几步就收敛。代价是每步多解一次 $Mz=r$，所以 $M$ 必须选得「够好又够便宜」。这就是下一部分要展开的选法。</p>
+</div>
+
+<div class="aside">
+<span class="label">关于舍入误差</span>
+<p class="aside-summary">笔记 p1 左侧有一句「舍入误差对 CG 法影响不大」。</p>
+<p>准确地说：CG 的三项递推在浮点下会丢失正交性，理论上 $n$ 步终止不再成立，实际迭代步数可能略多；但它<strong>不需要像 Lanczos 那样做完全重正交化</strong>，通常仍能收敛到不错的精度。讲义 §4.3.6 的原话是「共轭梯度法是少数不怕正交性损失的算法」。</p>
+</div>
+
+<p>讲义 §4.3.5 还把预条件的选择标准总结成三条：$M$ 要稀疏、$M$ 要接近 $A$（用 $\kappa(M^{-1}A)$ 或 $M^{-1}A\approx I$ 刻画）、$Mz=r$ 要容易解。常见的 $M$ 有对角预条件（Jacobi）、块对角、不完全 Cholesky 分解（IC）、以及多重网格 V-cycle。下一节先看最简单的对角预条件，再看「让特征值扎堆」的一般想法。</p>
+
+<hr>
+
+<!-- ===== 第二部分 ===== -->
+<h2 id="p2">第二部分 · 预条件怎么选：让特征值扎堆</h2>
+
+<h3 id="s21">2.1 谱分解视角：$f(A)$ 与 $A^{-1}$ <span class="tag">笔记 p2</span></h3>
+
+<p>笔记 p2 顶部先写了两行看似和预条件无关的式子：</p>
+
+\[f(A)=Qf(\Lambda)Q^*,\qquad A^{-1}:\ \lambda_i\longmapsto \lambda_i^{-1}\]
+
+<p>这是把「矩阵函数」和「预条件」连起来的视角。设 $A$ 可正交对角化：$A=Q\Lambda Q^*$（$Q^*Q=I$，$\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)$）。那么对任意在谱上有定义的函数 $f$，</p>
+
+\[f(A)=Q\,f(\Lambda)\,Q^*,\qquad f(\Lambda)=\operatorname{diag}\bigl(f(\lambda_1),\ldots,f(\lambda_n)\bigr)\]
+
+<p>也就是说：<strong>对 $A$ 做函数运算，等价于在特征基下把每个特征值 $\lambda_i$ 换成 $f(\lambda_i)$，特征向量不变。</strong>取 $f(\lambda)=1/\lambda$ 就是 $A^{-1}$，特征值变成 $1/\lambda_i$；取 $f(\lambda)=1/(\lambda-\sigma)$ 就是移位求逆，靠近 $\sigma$ 的特征值被放大，离 $\sigma$ 远的被压小。</p>
+
+<p>预条件也是同一件事的另一种说法：我们想找一个 $M\approx A$，使得 $M^{-1}A$ 的谱接近 $1$——从谱上看，就是把原来散布的 $\lambda_i(A)$ 变成靠近 1 的数。笔记接着画了一张谱的示意图：横轴上原本散布的特征值被圈成几堆，旁边写「我们希望预条件的 $\lambda$ 成堆出现」。为什么成堆是好事？因为 CG 的残差多项式只要在<strong>少数几个簇</strong>上小就够了，不需要在整个 $[\lambda_{\min},\lambda_{\max}]$ 上均匀地小；簇越紧、数量越少，需要的多项式次数越低，迭代步数越少。</p>
+
+<h3 id="s22">2.2 对角预条件：$A=D+N$ <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></h3>
+
+<p>笔记 p2 给了一个最具体的预条件构造：把 $A$ 拆成</p>
+
+\[A=D+N,\qquad \|D\|\gg\|N\|\]
+
+<p>其中 $D$ 是对角阵（或容易求逆的块对角阵），$N$ 是剩下的部分。取 $M=D$，则</p>
+
+\[M^{-1/2}AM^{-1/2}=D^{-1/2}(D+N)D^{-1/2}=I+D^{-1/2}ND^{-1/2}\]
+
+<p>笔记在这行下面画了个箭头，写「特征值扎堆在 1」。把它说完整：如果 $\|D^{-1/2}ND^{-1/2}\|_2\le\varepsilon\lt1$，那么对任意单位向量 $x$，</p>
+
+\[x^*(M^{-1/2}AM^{-1/2})x=1+x^*D^{-1/2}ND^{-1/2}x\in[1-\varepsilon,\,1+\varepsilon]\]
+
+<p>所以 $\tilde A$ 的特征值全部落在 $[1-\varepsilon,1+\varepsilon]$ 里，条件数</p>
+
+\[\kappa(\tilde A)\le\frac{1+\varepsilon}{1-\varepsilon}\approx1+2\varepsilon\]
+
+<p>当 $\varepsilon$ 很小时，$\kappa$ 接近 1，CG 几步就收敛。这就是<strong>对角预条件（Jacobi 预条件）</strong>：它把对角线归一化到 1，消掉「不同未知量量纲/尺度差异太大」造成的病态。</p>
+
+<div class="box">
+<p class="label">一个手算得动的 2×2 例子</p>
+<p>取 $A=\begin{bmatrix}100&1\\1&1\end{bmatrix}$，$D=\operatorname{diag}(100,1)$，$N=\begin{bmatrix}0&1\\1&0\end{bmatrix}$。$A$ 的特征值是 $(101\pm\sqrt{9805})/2\approx100.01,\,0.99$，$\kappa(A)\approx101$。用 $D$ 做预条件：</p>
+\[D^{-1/2}ND^{-1/2}=\begin{bmatrix}0&0.1\\0.1&0\end{bmatrix}\]
+<p>它的特征值是 $\pm0.1$，所以 $\tilde A=I+D^{-1/2}ND^{-1/2}$ 的特征值是 $0.9$ 和 $1.1$，$\kappa(\tilde A)=1.1/0.9\approx1.22$。同一个 CG，条件数从 101 降到 1.22——这就是对角预条件在起作用。</p>
+</div>
+
+<p>注意笔记写的 $\|D\|\gg\|N\|$ 是直观说法，严格的条件是上面那个 $\|D^{-1/2}ND^{-1/2}\|\lt1$（即 $D^{-1/2}ND^{-1/2}$ 的谱半径小于 1）；它比「$D$ 的范数大」更准确，因为它还要求 $N$ 在 $D$ 的尺度下确实小。</p>
+
+<h3 id="s23">2.3 多重网格预条件与「成簇」的谱 <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></h3>
+
+<p>笔记在谱的示意图旁边还写了一句「一般用 Laplace 多重网格算出 preconditioner $M$」。这句话的背景是：对 Laplace/Poisson 方程离散出来的稀疏对称正定矩阵（比如五点差分），普通的 Jacobi、Gauss–Seidel 迭代会很慢，因为 $\kappa(A)=O(h^{-2})$（网格越细越病态）；而<strong>多重网格（multigrid）</strong>把不同尺度的误差分给不同粗细的网格处理，一次 V-cycle 近似于 $A^{-1}$，并且 $M^{-1}A$ 的特征值落在与网格尺寸 $h$ 无关的区间里、聚在 1 附近。所以把多重网格的一步 V-cycle 当作 $M^{-1}$ 塞进 PCG，就能得到与网格规模无关的收敛速度。实际中还有不完全 Cholesky（IC）、代数多重网格（AMG）等选择；它们共同的目标都是同一件事：<strong>让 $M^{-1}A$ 的谱成簇</strong>。</p>
+
+<p>这里要把「成簇」和「条件数小」的区别说清楚：$\kappa$ 小是充分条件，但不是必要条件。CG 的误差多项式 $p_k$ 只要在谱的支撑上小就行；如果谱分成少数几簇（哪怕簇之间隔得很远），一个低次多项式也可以在每一簇上压得很小。所以预条件的理想目标是<strong>簇数少、每簇紧</strong>，而不只是把 $\lambda_{\max}/\lambda_{\min}$ 压小。</p>
+
+<figure>
+<svg viewBox="0 0 680 250" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>预条件前后的特征值分布</title>
+<desc>左图：预条件前特征值散布在较宽的区间上，条件数很大。右图：预条件后特征值扎成三簇，簇内很紧，低次多项式即可在整个谱上压小。</desc>
+<line x1="24" y1="30" x2="24" y2="230" stroke="var(--line)" stroke-width="1"/>
+<line x1="348" y1="30" x2="348" y2="230" stroke="var(--line)" stroke-width="1"/>
+
+<text x="36" y="40" font-size="13" font-weight="600" fill="var(--warn)">预条件前：谱散布得开</text>
+<text x="36" y="58" font-size="11.5" fill="var(--ink2)">κ = λmax / λmin 很大，Chebyshev 界很松</text>
+<line x1="50" y1="160" x2="310" y2="160" stroke="var(--ink3)" stroke-width="1.1"/>
+<circle cx="58" cy="153" r="3.4" fill="var(--warn)"/>
+<circle cx="88" cy="166" r="3.4" fill="var(--warn)"/>
+<circle cx="122" cy="151" r="3.4" fill="var(--warn)"/>
+<circle cx="150" cy="168" r="3.4" fill="var(--warn)"/>
+<circle cx="186" cy="155" r="3.4" fill="var(--warn)"/>
+<circle cx="218" cy="165" r="3.4" fill="var(--warn)"/>
+<circle cx="248" cy="152" r="3.4" fill="var(--warn)"/>
+<circle cx="274" cy="166" r="3.4" fill="var(--warn)"/>
+<circle cx="302" cy="154" r="3.4" fill="var(--warn)"/>
+<text x="54" y="182" font-size="11" fill="var(--ink3)">λmin</text>
+<text x="288" y="182" font-size="11" fill="var(--ink3)">λmax</text>
+<text x="150" y="208" font-size="11.5" fill="var(--ink2)">需要较高次多项式才能压小</text>
+
+<text x="362" y="40" font-size="13" font-weight="600" fill="var(--accent)">预条件后：谱扎成几簇</text>
+<text x="362" y="58" font-size="11.5" fill="var(--ink2)">M ≈ A ⇒ 特征值向 1 聚拢，κ 变小</text>
+<line x1="374" y1="160" x2="660" y2="160" stroke="var(--ink3)" stroke-width="1.1"/>
+<ellipse cx="466" cy="160" rx="26" ry="22" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="4 3"/>
+<ellipse cx="520" cy="160" rx="24" ry="22" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="4 3"/>
+<ellipse cx="574" cy="160" rx="26" ry="22" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="4 3"/>
+<circle cx="456" cy="155" r="3.2" fill="var(--accent)"/>
+<circle cx="464" cy="164" r="3.2" fill="var(--accent)"/>
+<circle cx="474" cy="156" r="3.2" fill="var(--accent)"/>
+<circle cx="512" cy="157" r="3.2" fill="var(--accent)"/>
+<circle cx="520" cy="165" r="3.2" fill="var(--accent)"/>
+<circle cx="528" cy="155" r="3.2" fill="var(--accent)"/>
+<circle cx="565" cy="157" r="3.2" fill="var(--accent)"/>
+<circle cx="574" cy="164" r="3.2" fill="var(--accent)"/>
+<circle cx="583" cy="155" r="3.2" fill="var(--accent)"/>
+<text x="510" y="200" font-size="11" fill="var(--accent)">1</text>
+<text x="398" y="224" font-size="11.5" fill="var(--ink2)">低次多项式在每簇上都能压小 → 迭代少</text>
+</svg>
+<figcaption>图 2 · 预条件的目标不是单纯把区间缩短，而是把谱<strong>压成少数几簇</strong>；理想情况是全部挤在 1 附近（此时 $\kappa\approx1$）。</figcaption>
+</figure>
+
+<h3 id="s24">2.4 旁注：按行投影（Kaczmarz） <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></h3>
+
+<div class="box">
+<p class="label">笔记 p2 中间方框里的内容</p>
+<p>笔记把 $A$ 按行写成 $A=\begin{bmatrix}a_1^{\mathsf T}\\ \vdots\\ a_n^{\mathsf T}\end{bmatrix}$，框里写了 $x_{k+1}\leftarrow x_k$ 以及</p>
+\[x_{k+1}=\arg\min_x\|x-x_k\|_2^2\]
+<p>笔记没有写出这个最小化的约束。从「按行写 $A$」和「最小化到 $x_k$ 的距离」来看，这应是在第 $i$ 个方程对应的超平面 $a_i^{\mathsf T}x=b_i$ 上做正交投影，也就是 <strong>Kaczmarz（逐行投影）方法</strong>：</p>
+\[x_{k+1}=x_k+\frac{b_i-a_i^{\mathsf T}x_k}{\|a_i\|_2^2}\,a_i\]
+
+<p>其中 $i$ 按某种顺序轮换（循环或随机）。它每步只碰 $A$ 的一行（稀疏时 $O(n)$ 甚至更少），完全不用分解矩阵，也是「大规模稀疏问题只做局部操作」的另一个例子。现代版本会随机选行（randomized Kaczmarz），收敛速度可以用矩阵的「行能量」刻画。</p>
+</div>
+
+<hr>
+
+<!-- ===== 第三部分 ===== -->
+<h2 id="p3">第三部分 · 把新问题化成已知问题：最小二乘与 LSQR</h2>
+
+<h3 id="s31">3.1 两条老路：正规方程与对称不定系统 <span class="tag">笔记 p2</span> <span class="tag o">我补的</span></h3>
+
+<p>笔记 p2 在「转化成已知问题」下面先写了最小二乘的两条路。设 $A\in\mathbb R^{m\times n}$ 列满秩、$m\ge n$，要解</p>
+
+\[\min_{x\in\mathbb R^n}\|Ax-b\|_2\]
+
+<p><strong>路 ①：正规方程 + CG（CGLS）。</strong>最优性条件是梯度为零：</p>
+
+\[A^*Ax=A^*b\]
+
+<p>这是 $n\times n$ 的对称正定方程组，可以直接用 CG。实际实现时不需要形成 $A^*A$：每次迭代只做一次 $Ap$ 和一次 $A^*r$，所以叫 CGLS（CG on Least Squares）。问题在于收敛速度由</p>
+
+\[\kappa(A^*A)=\kappa(A)^2\]
+
+<p>控制，$\kappa(A)$ 一大，平方之后迭代步数就翻倍地难受；而且 $A^*A$ 往往比 $A$ 稠密得多，显式形成它会破坏稀疏性。</p>
+
+<p><strong>路 ②：化成对称不定系统。</strong>笔记 p2 画的是 $A$ 与 $A^*$ 两个块的系统，并标注「对称不定」：</p>
+
+\[\begin{bmatrix}I&A\\A^*&0\end{bmatrix}\begin{bmatrix}r\\x\end{bmatrix}=\begin{bmatrix}b\\0\end{bmatrix},\qquad r=b-Ax,\quad A^*r=0\]
+
+<p>第一行给出 $r+Ax=b$，即 $r=b-Ax$；第二行给出 $A^*r=0$，即残差与 $\operatorname{range}(A)$ 正交——正是最小二乘的法方程。这个系数矩阵对称但<strong>不定</strong>（特征值有正有负），CG 不能直接用，要用 MINRES（对称不定 Krylov 方法），或者用下面的双对角化（LSQR）。</p>
+
+<div class="box warn">
+<p class="label">笔记里省略了 $I$ 和零块</p>
+<p>笔记 p2 的方框里只画了 $\begin{bmatrix}A\\A^*\end{bmatrix}$ 与 $\begin{bmatrix}r\\x\end{bmatrix}$，并标注「对称不定」。按标准 KKT 形式，左上角还有一个 $I$、右下角是 $0$，即上面的 $\begin{bmatrix}I&A\\A^*&0\end{bmatrix}$。如果写成纯反对角的</p>
+\[H=\begin{bmatrix}0&A\\A^*&0\end{bmatrix}\]
+<p>它对应的是 $Ax=b,\ A^*r=0$（要求 $b\in\operatorname{range}(A)$，此时 $r=0$）；$H$ 本身是 Hermite 阵，特征值为 $\pm\sigma_i$，正是 <a href="#s51">5.1 节</a> 奇异值问题的核心矩阵。两者不要混：最小二乘的 KKT 系统带 $I$，奇异值的 Hermite 化是纯反对角。</p>
+</div>
+
+<p>笔记接着写「三对角化，对角线上会出现 0」。为什么？因为对 $H=\begin{bmatrix}0&A\\A^*&0\end{bmatrix}$ 做 Lanczos 时，如果初始向量只在其中一个块里，那么 $H$ 会把向量在两个块之间来回切换：</p>
+
+\[H\begin{bmatrix}0\\v\end{bmatrix}=\begin{bmatrix}Av\\0\end{bmatrix},\qquad H\begin{bmatrix}u\\0\end{bmatrix}=\begin{bmatrix}0\\A^*u\end{bmatrix}\]
+
+<p>Lanczos 的三对角阵 $T_k$ 的对角元是 $q_j^*Hq_j$。$q_j$ 要么是 $\begin{bmatrix}v\\0\end{bmatrix}$ 型，要么是 $\begin{bmatrix}0\\u\end{bmatrix}$ 型，而 $Hq_j$ 落在另一个块里，两个块的内积为零，所以</p>
+
+\[q_j^*Hq_j=0\]
+
+<p>即 $T_k$ 的对角线全为 0，非零元只在两条次对角线上。这正是下面 Golub–Kahan / Paige–Saunders 双对角化的来源。</p>
+
+<h3 id="s32">3.2 预条件最小二乘：$M\approx(A^*A)^{1/2}$ <span class="tag">笔记 p2</span></h3>
+
+<p>笔记 p2 继续写：</p>
+
+\[\min\left\|b-(AM^{-1})(Mx)\right\|_2,\qquad (AM^{-1})^*(AM^{-1})\approx I\]
+
+<p>这是对最小二乘做<strong>右预条件</strong>：令 $y=Mx$（即 $x=M^{-1}y$），把问题变成关于 $y$ 的最小二乘，系数矩阵是 $AM^{-1}$。它的正规矩阵是</p>
+
+\[(AM^{-1})^*(AM^{-1})=M^{-1}A^*AM^{-1}\]
+
+<p>（这里 $M$ 取对称正定，所以 $M^*=M$）。希望它接近 $I$，等价于</p>
+
+\[A^*A\approx M^2\quad\Longleftrightarrow\quad M\approx(A^*A)^{1/2}\]
+
+<p>也就是用 $A^*A$ 的「平方根」做右预条件。为什么是右预条件而不是左预条件？因为最小二乘的目标函数是残差的 2-范数；左乘 $M^{-1}$ 会改变被极小化的范数（变成 $\|M^{-1}(b-Ax)\|_2$），解就不再是原来那个最小二乘解；右预条件只是换变量 $y=Mx$，目标函数不变。</p>
+
+<div class="box warn">
+<p class="label">笔记 p2 的一处记号疑点</p>
+<p>笔记 p2 在这一行下面写的是 $M^{1/2}=A^*A$。但由上一行的目标 $(AM^{-1})^*(AM^{-1})\approx I$ 反推，需要的是 $M^2\approx A^*A$，即 $M\approx(A^*A)^{1/2}$，不是 $M^{1/2}=A^*A$。按上下文应理解为后者（或板书/笔记的简写笔误）。实际中 $(A^*A)^{1/2}$ 本身很难算、也可能稠密，所以这只是<strong>理想目标</strong>；真正用的是它的近似（对角缩放、不完全分解、或直接走 LSQR 的双对角化，不显式构造预条件）。</p>
+</div>
+
+<h3 id="s33">3.3 双对角化：Golub–Kahan 与 Paige–Saunders <span class="tag">笔记 p2、p3</span> <span class="tag a">讲义 §4.4.6–4.4.7</span></h3>
+
+<p>笔记 p2 下面写了「Paige–Saunders LSQR 1976 双对角化」，然后是一串递推和矩阵图；p3 上半页用块矩阵画了「直观记忆」。先把讲义里的区别钉死：<strong>Golub–Kahan 指上双对角化，Paige–Saunders 指下双对角化</strong>；两者都交替乘 $A$ 和 $A^*$，都是 $H=\begin{bmatrix}0&A\\A^*&0\end{bmatrix}$ 上的 Lanczos，区别在<strong>起点在哪个块</strong>，从而 $B$ 是上双对角还是下双对角。</p>
+
+<div class="box key">
+<p class="label">一句话区分（按讲义 §4.4.6–§4.4.7）</p>
+<p><strong>Golub–Kahan（上双对角化）</strong>：从右空间向量 $v_1$ 出发，交替用 $A$、$A^*$，得到 $AV_k=U_kB_k$，其中 $B_k$ 是 $k\times k$ <strong>上双对角</strong>（主对角 + 上对角），即 $U_k^*AV_k=B_k$；适合小型稠密矩阵的 SVD。</p>
+<p><strong>Paige–Saunders（下双对角化，LSQR）</strong>：从左空间向量 $u_1=b/\|b\|_2$ 出发，得到 $AV_k=U_{k+1}B_{k+1,k}$，其中 $B_{k+1,k}$ 是 $(k+1)\times k$ <strong>下双对角</strong>（主对角 + 下对角，多一行）；配合 Givens 变换解最小二乘子问题，适合大型稀疏最小二乘。</p>
+</div>
+
+<p>先看 p3 的块矩阵直观。令</p>
+
+\[H=\begin{bmatrix}0&A\\A^*&0\end{bmatrix}\]
+
+<p>前面已经算过：$H\begin{bmatrix}0\\v\end{bmatrix}=\begin{bmatrix}Av\\0\end{bmatrix}$，$H\begin{bmatrix}u\\0\end{bmatrix}=\begin{bmatrix}0\\A^*u\end{bmatrix}$。所以 $H$ 在「上块非零」和「下块非零」两种向量之间来回切换；而 $\begin{bmatrix}v\\0\end{bmatrix}$ 与 $\begin{bmatrix}0\\u\end{bmatrix}$ 的内积为零（支撑块不相交）。因此<strong>只要在 $H$ 上做 Lanczos，向量必然交替</strong>；上/下双对角的区别来自从哪个块起步：</p>
+<ul>
+<li><strong>从 $v_1$ 出发（Golub–Kahan 上双对角）</strong>：起点取 $\begin{bmatrix}0\\v_1\end{bmatrix}$，序列是 $\begin{bmatrix}0\\v_1\end{bmatrix},\begin{bmatrix}u_1\\0\end{bmatrix},\begin{bmatrix}0\\v_2\end{bmatrix},\begin{bmatrix}u_2\\0\end{bmatrix},\ldots$。递推为
+\[Av_k=\beta_{k-1}u_{k-1}+\alpha_ku_k,\qquad A^*u_k=\alpha_kv_k+\beta_kv_{k+1}\qquad(\beta_0=0,\ u_0=0)\]
+把 $V_k=[v_1,\ldots,v_k]$、$U_k=[u_1,\ldots,u_k]$ 分块，笔记 p3 的块矩阵关系是
+\[H\begin{bmatrix}U_k&0\\0&V_k\end{bmatrix}=\begin{bmatrix}U_k&0\\0&V_k\end{bmatrix}\begin{bmatrix}0&B_k\\B_k^{\mathsf T}&0\end{bmatrix}+\begin{bmatrix}0&0\\ \beta_kv_{k+1}e_k^{\mathsf T}&0\end{bmatrix}\]
+左边 $H\begin{bmatrix}U_k&0\\0&V_k\end{bmatrix}=\begin{bmatrix}0&AV_k\\A^*U_k&0\end{bmatrix}$；取右上块就得到讲义 p31 的上双对角关系
+\[AV_k=U_kB_k,\qquad B_k=\begin{bmatrix}\alpha_1&\beta_1&&\\&\alpha_2&\beta_2&\\&&\ddots&\ddots\\&&&\alpha_k\end{bmatrix}\]
+其中 $B_k$ 是 $k\times k$ <strong>上双对角</strong>（主对角 $\alpha$、上对角 $\beta$）；左下块给出 $A^*U_k=V_kB_k^{\mathsf T}+\beta_kv_{k+1}e_k^{\mathsf T}$（秩 1 余项只出现在这里，不影响右上块）。注意这里只到 $u_k$，不出现 $u_{k+1}$，因为 $Av_k$ 只碰到 $u_{k-1}$ 和 $u_k$。</li>
+<li><strong>从 $u_1=b/\|b\|_2$ 出发（Paige–Saunders 下双对角）</strong>：起点取 $\begin{bmatrix}u_1\\0\end{bmatrix}$，序列是 $\begin{bmatrix}u_1\\0\end{bmatrix},\begin{bmatrix}0\\v_1\end{bmatrix},\begin{bmatrix}u_2\\0\end{bmatrix},\begin{bmatrix}0\\v_2\end{bmatrix},\ldots$。这时 $Av_k$ 会碰到 $u_k$ 和 $u_{k+1}$，所以多出一行：
+\[AV_k=U_{k+1}B_{k+1,k},\qquad B_{k+1,k}=\begin{bmatrix}\alpha_1&&&\\ \beta_2&\alpha_2&&\\ &\beta_3&\ddots&\\ &&\ddots&\alpha_k\\ &&&\beta_{k+1}\end{bmatrix}\]
+其中 $B_{k+1,k}$ 是 $(k+1)\times k$ <strong>下双对角</strong>（主对角 $\alpha$、下对角 $\beta$）。同理，$H$ 的分组关系是
+\[H\begin{bmatrix}U_{k+1}&0\\0&V_k\end{bmatrix}=\begin{bmatrix}U_{k+1}&0\\0&V_k\end{bmatrix}\begin{bmatrix}0&B_{k+1,k}\\B_{k+1,k}^{\mathsf T}&0\end{bmatrix}+\begin{bmatrix}0&0\\ \alpha_{k+1}v_{k+1}e_{k+1}^{\mathsf T}&0\end{bmatrix}\]
+取右上块就是上面的 $AV_k=U_{k+1}B_{k+1,k}$。具体三项递推见 <a href="#s34">3.4 节</a>；不同教材的 $\beta$ 下标可能差一位，认准<strong>起点</strong>和<strong>矩阵形状</strong>最稳。</li>
+</ul>
+
+<p>如果把同一串交替向量按 $\begin{bmatrix}u_1&0&u_2&0&\cdots\\0&v_1&0&v_2&\cdots\end{bmatrix}$ 交错排，$H$ 在 Lanczos 下得到的是对角线为 0 的三对角；把两块分别分组并消去零块，就压缩成上面的上/下双对角。所以：<strong>都交替，都是 $H$ 的 Lanczos；上 vs 下由起点在哪个块决定，不是「交替 vs 不交替」</strong>。笔记 p3 顶部那两行 $H\begin{bmatrix}0\\v_1\end{bmatrix}=\begin{bmatrix}Av_1\\0\end{bmatrix}$、$H\begin{bmatrix}u\\0\end{bmatrix}=\begin{bmatrix}0\\A^*u\end{bmatrix}$ 就是在说这个交替机制。</p>
+
+<figure>
+<svg viewBox="0 0 680 330" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Golub-Kahan 上双对角化与 Paige-Saunders 下双对角化</title>
+<desc>左图：Golub-Kahan 从右空间向量 v1 出发，得到 k 乘 k 的上双对角阵 B_k，A V_k = U_k B_k。右图：Paige-Saunders 从左空间向量 u1=b/||b|| 出发，得到 (k+1) 乘 k 的下双对角阵 B_{k+1,k}，A V_k = U_{k+1} B_{k+1,k}。两者都交替乘 A 与 A*。</desc>
+<line x1="340" y1="22" x2="340" y2="272" stroke="var(--line)" stroke-width="1"/>
+
+<text x="20" y="30" font-size="13" font-weight="600" fill="var(--accent)">Golub–Kahan：上双对角化</text>
+<text x="20" y="50" font-size="11.3" fill="var(--ink2)">起点 v₁（右空间）；交替乘 A、A*</text>
+<text x="20" y="76" font-size="11.5" fill="var(--ink)">H 分组上块：A Vₖ = Uₖ Bₖ</text>
+
+<rect x="72" y="102" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="81" y="115" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+<rect x="90" y="102" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="99" y="115" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+<rect x="108" y="102" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="126" y="102" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="72" y="120" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="90" y="120" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="99" y="133" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+<rect x="108" y="120" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="117" y="133" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+<rect x="126" y="120" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="72" y="138" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="90" y="138" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="108" y="138" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="117" y="151" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+<rect x="126" y="138" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="135" y="151" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+<rect x="72" y="156" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="90" y="156" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="108" y="156" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="126" y="156" width="18" height="18" fill="var(--accent-bg)" stroke="var(--line)"/><text x="135" y="169" text-anchor="middle" font-size="9" fill="var(--accent)">×</text>
+
+<text x="162" y="124" font-size="11" fill="var(--ink2)">主对角：α₁ … αₖ</text>
+<text x="162" y="146" font-size="11" fill="var(--ink2)">上对角：β₁ … βₖ₋₁</text>
+<text x="162" y="168" font-size="11" fill="var(--ink2)">只到 uₖ，不出现 uₖ₊₁</text>
+<text x="20" y="210" font-size="11" fill="var(--ink2)">A vₖ = βₖ₋₁uₖ₋₁ + αₖuₖ</text>
+<text x="20" y="230" font-size="11" fill="var(--ink2)">A* uₖ = αₖvₖ + βₖvₖ₊₁</text>
+<text x="20" y="256" font-size="10.5" fill="var(--ink3)">小型稠密 A 的 SVD 常用（Householder 双对角化）。</text>
+
+<text x="360" y="30" font-size="13" font-weight="600" fill="var(--warn)">Paige–Saunders：下双对角化</text>
+<text x="360" y="50" font-size="11.3" fill="var(--ink2)">起点 u₁ = b / ‖b‖（左空间）；交替乘 A、A*</text>
+<text x="360" y="76" font-size="11.5" fill="var(--ink)">H 分组上块：A Vₖ = Uₖ₊₁ Bₖ₊₁,ₖ</text>
+
+<rect x="392" y="102" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="401" y="115" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="410" y="102" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="428" y="102" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="446" y="102" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="392" y="120" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="401" y="133" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="410" y="120" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="419" y="133" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="428" y="120" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="446" y="120" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="392" y="138" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="410" y="138" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="419" y="151" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="428" y="138" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="437" y="151" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="446" y="138" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="392" y="156" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="410" y="156" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="428" y="156" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="437" y="169" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="446" y="156" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="455" y="169" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+<rect x="392" y="174" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="410" y="174" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="428" y="174" width="18" height="18" fill="var(--bg2)" stroke="var(--line)"/>
+<rect x="446" y="174" width="18" height="18" fill="var(--warn-bg)" stroke="var(--line)"/><text x="455" y="187" text-anchor="middle" font-size="9" fill="var(--warn)">×</text>
+
+<text x="482" y="124" font-size="11" fill="var(--ink2)">主对角：α₁ … αₖ</text>
+<text x="482" y="146" font-size="11" fill="var(--ink2)">下对角：β₂ … βₖ₊₁</text>
+<text x="482" y="168" font-size="11" fill="var(--ink2)">多出一行（uₖ₊₁）</text>
+<text x="482" y="190" font-size="11" fill="var(--ink2)">→ LSQR 用 Givens</text>
+<text x="360" y="220" font-size="11" fill="var(--ink2)">A vₖ = αₖuₖ + βₖ₊₁uₖ₊₁</text>
+<text x="360" y="240" font-size="11" fill="var(--ink2)">A* uₖ₊₁ = βₖ₊₁vₖ + αₖ₊₁vₖ₊₁</text>
+<text x="360" y="260" font-size="10.5" fill="var(--ink3)">大型稀疏最小二乘用（从 b 出发，逐列更新）。</text>
+
+<line x1="20" y1="282" x2="660" y2="282" stroke="var(--line)" stroke-width="1"/>
+<text x="20" y="304" font-size="11.5" fill="var(--ink)">两者都是 H = [0 A; A* 0] 上的 Lanczos：都交替乘 A、A*，没有「交替 vs 不交替」之分。</text>
+<text x="20" y="322" font-size="11.5" fill="var(--ink2)">起点在 [0; v] 块（v₁）→ 上双对角；起点在 [u; 0] 块（u₁ = b/‖b‖）→ 下双对角。</text>
+</svg>
+<figcaption>图 3 · 按讲义 §4.4.6–§4.4.7 的区分：Golub–Kahan 是<strong>上双对角化</strong>（从 $v_1$ 出发，$A V_k=U_k B_k$，$B_k$ 上双对角），Paige–Saunders 是<strong>下双对角化</strong>（从 $u_1=b/\|b\|_2$ 出发，$A V_k=U_{k+1}B_{k+1,k}$，$B_{k+1,k}$ 下双对角、多一行）。两者都交替乘 $A$、$A^*$；图里的 × 表示非零块。</figcaption>
+</figure>
+
+<p>笔记 p2 右边还画了 $U^*\begin{bmatrix}\ \end{bmatrix}V=$ 一个上双对角阵（标「Golub–Kahan」「上对角化」），底部画了 $U^*AV=$ 一个下双对角阵（标「双对角化」「最小二乘问题用 Givens」）。这对应讲义 §4.4.6–§4.4.7：上双对角化（Golub–Kahan）适合小型稠密 SVD，下双对角化（Paige–Saunders）从 $b$ 出发，适合大型稀疏最小二乘。</p>
+
+<div class="box warn">
+<p class="label">笔记 p2 递推的指标是示意性的</p>
+<p>笔记 p2 写的是：$A^*u_1=v_1\alpha_1$，$Av_1=u_1\beta_1+u_2\beta_2$，$A^*u_2=v_1\alpha_2+v_2\alpha_3$，$\vdots$。这些式子的<strong>结构</strong>（每次用 $A$ 和 $A^*$ 交替，产生三项递推）是对的，但下标和系数的对应关系与标准 LSQR 不一致（例如 $Av_1$ 里出现的应是 $\alpha_1$ 与 $\beta_2$，不是 $\beta_1,\beta_2$）。标准写法见下一节 <a href="#s34">3.4</a>；考试/作业按标准指标写，不要照抄这行示意。</p>
+</div>
+
+<h3 id="s34">3.4 LSQR 的三项递推与 Givens 求解 <span class="tag a">讲义 §4.4.7</span> <span class="tag o">我补的</span></h3>
+
+<p>把 Paige–Saunders 的下双对角化写成标准形式。设初始解 $x_0=0$（非零初值把 $b$ 换成 $r_0=b-Ax_0$ 即可），记 $\beta_1=\|b\|_2$、$u_1=b/\beta_1$。对 $i=1,2,\ldots$：</p>
+
+\[\alpha_1v_1=A^*u_1\]
+
+\[\beta_{i+1}u_{i+1}=Av_i-\alpha_iu_i,\qquad \alpha_{i+1}v_{i+1}=A^*u_{i+1}-\beta_{i+1}v_i\]
+
+<p>其中每一步都把新向量归一化（$\alpha_{i+1},\beta_{i+1}$ 就是归一化常数），$u_i$、$v_i$ 各自标准正交。把前 $k$ 步堆成矩阵 $U_{k+1}=[u_1,\ldots,u_{k+1}]$、$V_k=[v_1,\ldots,v_k]$，则</p>
+
+\[AV_k=U_{k+1}B_{k+1,k},\qquad B_{k+1,k}=\begin{bmatrix}\alpha_1&&&\\ \beta_2&\alpha_2&&\\ &\beta_3&\ddots&\\ &&\ddots&\alpha_k\\ &&&\beta_{k+1}\end{bmatrix}\in\mathbb R^{(k+1)\times k}\]
+
+<p>这就是下双对角关系。令 $x=V_ky$（$y\in\mathbb R^k$），则</p>
+
+\[\|b-Ax\|_2=\|b-AV_ky\|_2=\|\beta_1U_{k+1}e_1-U_{k+1}B_{k+1,k}y\|_2=\|\beta_1e_1-B_{k+1,k}y\|_2\]
+
+<p>因为 $U_{k+1}$ 的列正交，2-范数不变。于是原来的大最小二乘被压成了 $(k+1)\times k$ 的小最小二乘。和 GMRES 一样，用 $k$ 个 Givens 旋转把 $B_{k+1,k}$ 的次对角元 $\beta_2,\ldots,\beta_{k+1}$ 逐个消成 0，得到一个 $k\times k$ 上三角阵和一个变换后的右端向量；回代解出 $y_k$，再算 $x_k=V_ky_k$。整个过程中只需要：</p>
+<ul>
+<li>每次迭代一次 $Av_i$、一次 $A^*u_{i+1}$（各一次 SpMV）；</li>
+<li>$O(k)$ 的 Givens 旋转与回代（$k$ 是迭代步数，通常远小于 $n$）；</li>
+<li>存储 $U_{k+1}$、$V_k$（各 $O(nk)$ 内存；如果只要残差或目标值，可以少存一些）。</li>
+</ul>
+
+<p>与 CGLS 相比：<strong>两者都不显式形成 $A^*A$</strong>，每步都只做 $A$、$A^*$ 的 SpMV；在精确算术下 LSQR 与 CGLS 生成相同的迭代（同一个 Krylov 空间 $K(A^*A,A^*b)$、同一个最小化问题），所以收敛速度相同，都由 $A^*A$ 的谱（$A$ 的奇异值）控制，LSQR 并没有改变数学上的收敛率。区别在浮点实现：CGLS 是把 CG 直接套在正规方程 $A^*A$ 上，递推系数来自 $A^*A$ 的内积；LSQR 对 $A$ 做下双对角化，子问题用正交 Givens 变换求解，正交性保持得更好，病态/秩亏时通常比 CGLS 更稳。与 GMRES 相比：两者都是「小最小二乘 + Givens」，只是 GMRES 的矩阵是上 Hessenberg（来自 Arnoldi），LSQR 的矩阵是下双对角（来自 Paige–Saunders）。</p>
+
+<div class="box key">
+<p class="label">为什么 Paige–Saunders/LSQR 不只是「换一种顺序」</p>
+<p>数学上它和 Golub–Kahan 双对角化、CGLS 都属于同一个 Krylov 家族；但在「给定 $b$ 解大规模稀疏最小二乘」这个任务上，下双对角化有几个实打实的算法优势：</p>
+<ul>
+<li><strong>起点 $b$ 决定了正确的 Krylov 空间</strong>：最小二乘的迭代解在 $x_0+K(A^*A,A^*b)$ 里。从 $u_1=b/\|b\|_2$ 出发，$V_k$ 张成的正是 $K(A^*A,A^*b)$；上双对角化从任意 $v_1$ 出发得到的是 $K(A^*A,v_1)$，与 $b$ 无关，是分解工具而不是解这个右端的迭代法。</li>
+<li><strong>下双对角让子问题可以增量求解</strong>：$B_{k+1,k}$ 只比 $B_{k,k-1}$ 多一列，每加一列只多一个 Givens 旋转；像 GMRES 一样边迭代边更新 QR、边算残差 $\|\beta_1e_1-B_{k+1,k}y\|$，可以随时停，不需要先做完整分解。</li>
+<li><strong>和 CGLS 一样不形成 $A^*A$，但正交化更稳</strong>：CGLS 和 LSQR 每步都只做 $A$、$A^*$ 的 SpMV，谁都不显式形成 $A^*A$；精确算术下两者迭代相同，收敛都由 $A^*A$ 的谱控制（LSQR 没有消除条件数的影响）。差别在浮点：CGLS 是把 CG 用在正规方程 $A^*A$ 上，递推系数来自 $A^*A$ 的内积；LSQR 直接对 $A$ 做下双对角化，用正交 Givens 变换解子问题，正交性保持得更好，病态/秩亏时通常更稳。</li>
+<li><strong>上双对角面向 SVD/分解，下双对角面向最小二乘</strong>：上双对角给 $k\times k$ 方阵 $B_k$，要得到整个 $V$ 才能做完整 SVD（大稀疏时 Householder 会产生稠密子矩阵，不现实）；下双对角给 $(k+1)\times k$ 的 $B_{k+1,k}$，天然对应一个超定最小二乘子问题，适合边迭代边解。</li>
+<li><strong>容易加阻尼/正则化</strong>：阻尼最小二乘 $\min\|Ax-b\|_2^2+\lambda^2\|x\|_2^2$ 只需把 $B_{k+1,k}$ 增广成 $\begin{bmatrix}B_{k+1,k}\\ \lambda I_k\end{bmatrix}$，同一套 Givens 框架照用。</li>
+</ul>
+<p>所以「新」不在换顺序本身，而在于<strong>选了正确的起点、把子问题做成可增量的下双对角最小二乘、并用正交变换稳定地解它</strong>——这才让它成为大规模稀疏最小二乘的实用算法。</p>
+</div>
+
+<hr>
+
+<!-- ===== 第四部分 ===== -->
+<h2 id="p4">第四部分 · Lanczos、Rayleigh–Ritz 与内部特征值</h2>
+
+<h3 id="s41">4.1 Lanczos 三对角化：端点收敛快 <span class="tag">笔记 p3</span> <span class="tag a">讲义 §4.4.2–4.4.3</span></h3>
+
+<p>笔记 p3 下半页写的是 Lanczos（1950）：对对称阵 $A$，从单位向量 $q_1$ 出发，迭代产生一组标准正交基 $Q_k=[q_1,\ldots,q_k]$，满足</p>
+
+\[AQ_k=Q_kT_k+\text{rank 1},\qquad Q_k^*AQ_k=T_k\]
+
+<p>更具体地，余项是 $\beta_kq_{k+1}e_k^{\mathsf T}$（秩 1），$T_k$ 是对称三对角阵：</p>
+
+\[AQ_k=Q_kT_k+\beta_kq_{k+1}e_k^{\mathsf T},\qquad T_k=Q_k^*AQ_k\]
+
+<p>和 CG 的关系：Lanczos 就是「对称矩阵的 Arnoldi」，也是 CG 背后的三对角化过程；CG 的短递推和三对角结构是同一个现象的两面。和 CG 一样，Lanczos 每步只做一次 SpMV $Aq_j$ 和 $O(n)$ 的向量更新。</p>
+
+<div class="box">
+<p class="label">笔记 p3 这几行怎么读：三项递推的矩阵形式、投影与三项递推算法</p>
+<p>笔记里的 $AQ_k=Q_kT_k+\text{rank 1}$ 和 $Q^*AQ=\square$ 是在描述<strong>三项递推的矩阵形式与投影关系</strong>，不是让你真去算稠密矩阵乘 $Q_k^*AQ_k$。逐行对应如下：</p>
+<ul>
+<li><strong>$AQ_k=Q_kT_k+\beta_kq_{k+1}e_k^{\mathsf T}$</strong>：$Q_k=[q_1,\ldots,q_k]$ 标准正交，$T_k$ 是三对角；余项只有一个非零列，秩 1。</li>
+<li><strong>左乘 $Q_k^*$</strong>：用 $Q_k^*Q_k=I_k$、$Q_k^*q_{k+1}=0$，得 $Q_k^*AQ_k=T_k$。所以笔记里方框 $\square$ 填的就是三对角阵
+\[T_k=\begin{bmatrix}\alpha_1&\beta_1&&\\\beta_1&\alpha_2&\ddots&\\&\ddots&\ddots&\beta_{k-1}\\&&\beta_{k-1}&\alpha_k\end{bmatrix}\]
+</li>
+<li><strong>实际怎么算</strong>：不用先把 $Q_k$ 全算出来再乘 $Q_k^*AQ_k$（太贵），而是用三项递推直接生成 $\alpha_j,\beta_j$：
+\[\alpha_j=q_j^*Aq_j,\qquad r_j=Aq_j-\alpha_jq_j-\beta_{j-1}q_{j-1},\qquad \beta_j=\|r_j\|_2,\qquad q_{j+1}=\frac{r_j}{\beta_j}\]
+（$\beta_0=0,\ q_0=0$）。每步只做一次 SpMV $Aq_j$ 和 $O(n)$ 向量操作，顺手把 $T_k$ 的对角/次对角填出来，最后求小矩阵 $T_k$ 的特征值。</li>
+<li><strong>$\mu_k\le\lambda_{\max}(T_k)\le\lambda_{\max}(A)$</strong>：$T_k$ 的 Ritz 值夹在 $A$ 的谱内，端部从里面单调逼近真极值。</li>
+</ul>
+<p><strong>和「乘幂法/端点快」不矛盾</strong>：矩阵递推 $AQ_k=Q_kT_k+\text{rank 1}$ 说明<strong>怎么算</strong>（构造投影 $T_k$）；Krylov 空间 $\operatorname{span}Q_k=K(A,q,k)$ 和多项式极小化说明<strong>为什么收敛、为什么端点快</strong>。Lanczos 是在整个子空间里做 Rayleigh–Ritz 最优投影；只要乘幂法方向能收敛，对应的端部 Ritz 值也会收敛，而且更快（Chebyshev 极值性质）。一句话：笔记写的就是 Lanczos 的标准投影公式，方框填 $T_k$，它是算法结果的代数刻画，不是否定 Krylov/乘幂法收敛解释。</p>
+</div>
+
+<p>把 $T_k$ 的特征值记作 $\theta_1\le\cdots\le\theta_k$（Ritz 值）。对对称阵有两条基本事实（Rayleigh–Ritz / Cauchy 交错）：</p>
+\[\lambda_{\min}(A)\le\theta_1\le\cdots\le\theta_k\le\lambda_{\max}(A)\]
+<p>更常用的是单调性和不等式：$\lambda_{\max}(T_k)\le\lambda_{\max}(A)$，且 $\lambda_{\max}(T_k)$ 随 $k$ 单调不减；$\lambda_{\min}(T_k)\ge\lambda_{\min}(A)$，随 $k$ 单调不增。也就是说，<strong>Lanczos 给出的极端 Ritz 值从谱的内部单调逼近真正的极端特征值</strong>。笔记 p3 右侧写了一个关于 $\lambda_{\max}(T_k)\le\lambda_{\max}(A)$ 的不等式（笔记写作 $\mu_k\le\lambda_{\max}(T_k)\le\lambda_{\max}(A)$；核心是右边这条上界与单调性），并在下面注明「越靠近端部收敛快（Lanczos）」——这是 Kaniel–Paige 收敛理论的核心结论：极端特征值的 Ritz 值收敛快，越靠中间的越慢。</p>
+
+<h4 id="why-endpoints">为什么「乘幂法能收敛的，Lanczos 也能」，以及「端点快、内部慢」的由来</h4>
+
+<p>笔记 p3 在 Lanczos 不等式下面还写了「越靠近端部收敛快（Lanczos）」，旁边有一句关于乘幂法收敛的疑问。把这几件事串起来，可以分四层看。</p>
+
+<p><strong>（1）Krylov 空间把乘幂法包含在内。</strong>乘幂法从 $q$ 出发，依次算 $q,Aq,A^2q,\ldots$，最后只用 $A^{k-1}q$（归一化后）这一个方向作为近似特征向量；而 Lanczos 构造的标准正交基 $Q_k$ 张成的正是同一个 Krylov 空间</p>
+
+\[K_k(A,q)=\operatorname{span}\{q,Aq,\ldots,A^{k-1}q\}\]
+
+<p>乘幂法的 $A^{k-1}q$ 只是这个空间里的一个方向；Lanczos 在<strong>整个 $k$ 维空间</strong>里做 Rayleigh–Ritz 投影：取 $T_k=Q_k^*AQ_k$ 的特征值（Ritz 值）作为近似。用 Rayleigh 商写就是</p>
+
+\[\lambda_{\max}(T_k)=\max_{\substack{x\in K_k(A,q)\\x\ne0}}\frac{x^*Ax}{x^*x},\qquad \lambda_{\min}(T_k)=\min_{\substack{x\in K_k(A,q)\\x\ne0}}\frac{x^*Ax}{x^*x}\]
+
+<p>这比只看 $A^{k-1}q$ 一个方向更优。因此，对对称 $A$、在精确算术（或完全重正交化）下，乘幂法能收敛到的端部特征值，Lanczos 也能收敛，而且通常更快、更准。如果乘幂法不收敛（例如 $|\lambda_{\max}|=|\lambda_{\min}|$，两端模相等），Lanczos 因为保留整个子空间，仍可能同时把两端都算出来。浮点下 Lanczos 会丢正交性，需要重正交化（讲义 §4.4.4）。</p>
+
+<p><strong>（2）端点为什么快：多项式刻画。</strong>对对称 $A$，Ritz 值对某个特征值 $\lambda_i$ 的逼近误差可以用多项式极小化来刻画：找一个 $k-1$ 次多项式 $p$，使 $p(\lambda_i)=1$，并让它在其余谱点上尽量小；误差由</p>
+
+\[\min_{p\in\mathcal P_{k-1},\,p(\lambda_i)=1}\ \max_{\lambda\in\sigma(A)\setminus\{\lambda_i\}}|p(\lambda)|\]
+
+<p>控制（这是 Kaniel–Paige 收敛理论的出发点；严格界还带特征向量分量和谱隙因子，这里只抓主因）。如果 $\lambda_i=\lambda_{\max}$ 是最大特征值，其余谱全在它左边，落在区间 $[\lambda_{\min},\lambda_2]$ 上；在这个<strong>单侧区间</strong>上用 Chebyshev 多项式可以做到指数衰减，目标点越孤立（$\lambda_{\max}$ 与 $\lambda_2$ 的间隙越大、其余谱越集中）衰减越快。$\lambda_{\min}$ 同理（其余谱在它右边）。这就是「越靠近端部收敛越快」。注意：这里的衰减率由<strong>目标特征值与其余谱的分离度（谱隙）</strong>决定，不要直接把它等同于 CG 的 $(\sqrt\kappa-1)/(\sqrt\kappa+1)$——那是解方程组的收敛界，不是 Lanczos 特征值收敛的精确公式。</p>
+
+<p><strong>（3）内部为什么慢。</strong>若 $\lambda_i$ 在谱的内部，其余特征值分布在它<strong>左右两侧</strong>；一个多项式在 $\lambda_i$ 处取 1，却要在两侧同时压小，单侧 Chebyshev 的优势没有了，需要更高次数才能压下去，所以 Ritz 值收敛明显变慢。这就是 Lanczos 适合求极端特征值、不适合直接求内部特征值的原因（也是 <a href="#s43">4.3 节</a> FEAST 的动机）。</p>
+
+<p><strong>（4）Ritz 值的界与单调性。</strong>由 Rayleigh–Ritz / Cauchy 交错，</p>
+
+\[\lambda_{\min}(A)\le\lambda_{\min}(T_k)\le\lambda_{\max}(T_k)\le\lambda_{\max}(A)\]
+
+<p>而且 $T_k$ 是 $T_{k+1}$ 的左上主子阵，由 Cauchy 交错定理，$\lambda_{\max}(T_k)$ 随 $k$ 单调不减、$\lambda_{\min}(T_k)$ 随 $k$ 单调不增：极端 Ritz 值从谱的内部单调逼近真极值。至于「乘幂法收敛 $\to n$ 步收敛？」：精确算术下 Lanczos 至多 $n$ 步终止（Krylov 空间达到 $n$ 维）；实际快慢取决于端部隔离度，而不是只数到 $n$ 步。</p>
+
+<div class="box warn">
+<p class="label">平移 $A-\sigma I$ 为什么不能把内部特征值变极端</p>
+<p>笔记 p3 写了 $\operatorname{span}Q_k=K(A,q,k)=K(A-\sigma I,q,k)$，上面还标了 $A-\sigma I$。这个等式是对的，原因是对任意 $j$，</p>
+\[(A-\sigma I)^jq=\sum_{i=0}^j\binom{j}{i}(-\sigma)^{j-i}A^iq\]
+<p>所以两组生成元之间只差一个上三角的可逆线性变换，张成的空间完全相同。<strong>推论：只把 $A$ 平移一下，Krylov 空间一点没变，极端特征值还是原来那些端点</strong>，不可能因此把内部特征值变成「端点」。要让内部特征值变极端，必须做<strong>移位求逆</strong>：对 $(A-\sigma I)^{-1}$ 做 Lanczos（或等价地解移位线性方程组），此时靠近 $\sigma$ 的特征值被 $1/(\lambda-\sigma)$ 放大成最大的那些。这正是 <a href="#s43">4.3 节</a> FEAST 的动机。</p>
+</div>
+
+<div class="box key">
+<p class="label">四句话总结（「端点快、内部慢」）</p>
+<ol>
+<li><strong>Krylov 包含幂法</strong>：$A^{k-1}q\in K_k(A,q)$，Lanczos 做全空间 Rayleigh–Ritz 最优投影；对对称 $A$，幂法能收敛的端部特征值 Lanczos 也能，且通常更快更准。</li>
+<li><strong>端点快、内部慢</strong>：极端特征值对应单侧区间上的多项式极小化（Chebyshev 型指数衰减），速度由谱隙/分离度决定；内部特征值两侧受压，收敛慢。不要把这里的衰减率直接写成 CG 的 $(\sqrt\kappa-1)/(\sqrt\kappa+1)$。</li>
+<li><strong>平移不变，移位求逆才有效</strong>：$K(A,q,k)=K(A-\sigma I,q,k)$，普通平移 $A-\sigma I$ 不改变相对谱位置，不能把内部变端部；要加速内部特征值，必须对 $(A-\sigma I)^{-1}$ 做迭代（或走 FEAST 的围道积分）。</li>
+<li><strong>Ritz 界</strong>：$\lambda_{\min}(A)\le\lambda_{\min}(T_k)\le\lambda_{\max}(T_k)\le\lambda_{\max}(A)$，极端 Ritz 值随 $k$ 单调逼近真极值。</li>
+</ol>
+</div>
+
+<p>另外，Lanczos 在浮点下会迅速丢失正交性（这是它和 CG 的重要区别）：实际使用时要么接受「Paige 现象」（丢失正交性时会有 Ritz 值收敛），要么做完全重正交化（讲义 §4.4.4）。这一节先按精确算术讲结构，工程细节留到实现时再说。</p>
+
+<h3 id="s42">4.2 Galerkin 条件与 Rayleigh–Ritz 投影 <span class="tag">笔记 p3</span></h3>
+
+<p>有了正交基 $Q_k$（$Q_k^*Q_k=I_k$），怎么在小空间里求特征值？笔记 p3 底部写的是 <strong>Galerkin 条件</strong>：把近似特征向量限制在子空间里，令 $x=Qy$，要求残差 $r=AQy-\lambda Qy$ 与整个子空间正交：</p>
+
+\[Ax=\lambda x,\quad x\in\operatorname{span}Q,\quad Q^*Q=I_k,\quad x=Qy\]
+
+\[r=AQy-Qy\lambda,\qquad r\perp\operatorname{span}Q\]
+
+\[0=Q^*r=Q^*AQy-y\lambda\quad\Longrightarrow\quad Q^*AQ\,y=\theta y\]
+
+<p>这里把未知的特征值改记作 $\theta$（因为 $Qy$ 只是近似特征向量，$\theta$ 是投影问题的特征值）：</p>
+<ul>
+<li>$\theta$：<strong>Ritz 值</strong>；</li>
+<li>$Qy$：<strong>Ritz 向量</strong>；</li>
+<li>这个过程叫 <strong>Rayleigh–Ritz 投影</strong>（把 $A$ 正交投影到子空间 $\operatorname{span}Q$ 上，得到 $k\times k$ 矩阵 $Q^*AQ$）。</li>
+</ul>
+
+<p>当 $Q$ 是对称阵的 Lanczos 基时，$Q^*AQ=T_k$ 是三对角阵，所以小特征值问题就是求 $T_k$ 的特征值。当子空间逐渐包含真正的特征向量时，$\theta\to\lambda$（这就是笔记旁边写的「$\theta\to\lambda$ 是我们想要的」）。对对称阵，$\theta$ 还可以写成 Rayleigh 商：</p>
+
+\[\theta=\frac{y^*Q^*AQy}{y^*y}=\frac{(Qy)^*A(Qy)}{(Qy)^*(Qy)}\]
+
+<p>并且 Ritz 值满足交错定理；对非对称阵，Galerkin 条件仍然给出 $Q^*AQy=\theta y$，只是 $Q^*AQ$ 不再对称，特征值可能是复数，需要 Arnoldi 生成 $Q$（见 <a href="#s44">4.4 节</a>）。</p>
+
+<figure>
+<svg viewBox="0 0 680 270" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Galerkin 条件：残差垂直于试探子空间</title>
+<desc>平行四边形表示子空间 span Q，Qy 是子空间内的近似特征向量，残差 r = AQy - theta Qy 垂直于该子空间，因此 Q* r = 0。</desc>
+<defs>
+<marker id="arrGal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--warn)"/></marker>
+<marker id="arrGalA" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--accent)"/></marker>
+</defs>
+<polygon points="150,178 420,152 520,214 250,244" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.9"/>
+<text x="268" y="264" font-size="12" fill="var(--accent)">span Q（k 维试探子空间）</text>
+<circle cx="330" cy="192" r="4.5" fill="var(--accent)"/>
+<text x="342" y="212" font-size="12" fill="var(--accent)">Qy（Ritz 向量）</text>
+<line x1="330" y1="192" x2="432" y2="86" stroke="var(--warn)" stroke-width="2" marker-end="url(#arrGal)"/>
+<text x="442" y="84" font-size="12.5" fill="var(--warn)">r = AQy − θQy</text>
+<path d="M330,192 L342,180 L354,190" fill="none" stroke="var(--ink3)" stroke-width="1.2"/>
+<text x="366" y="172" font-size="11.5" fill="var(--ink3)">r ⟂ span Q</text>
+<line x1="330" y1="192" x2="222" y2="205" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrGalA)"/>
+<text x="34" y="214" font-size="11.5" fill="var(--ink2)">要求 Q* r = 0</text>
+<text x="30" y="38" font-size="12.5" fill="var(--ink)">Q*AQ y = θ y，θ 是 Ritz 值，Qy 是 Ritz 向量</text>
+<text x="30" y="58" font-size="11.5" fill="var(--ink3)">子空间越接近真正的不变子空间，θ 越接近真特征值 λ</text>
+</svg>
+<figcaption>图 4 · Galerkin 条件：把 $AQy-\theta Qy$ 中落在 $\operatorname{span}Q$ 内的分量全部消掉（$Q^*r=0$），剩下的只有垂直于子空间的分量。</figcaption>
+</figure>
+
+<h3 id="s43">4.3 内部特征值：FEAST 的围道积分 <span class="tag">笔记 p4</span> <span class="tag a">讲义 §7.1.1</span></h3>
+
+<p>Lanczos 对端点快、对内部慢；如果要的是某个区间 $[\alpha,\beta]$ 或复平面某个区域里的特征值，怎么办？笔记 p4 整页讲的就是 <strong>FEAST</strong> 的思路：用围道积分构造一个<strong>谱投影算子</strong>，把目标特征值对应的不变子空间「筛」出来。</p>
+
+<div class="box warn">
+<p class="label">这一节默认「复积分已经忘光」</p>
+<p>下面先把需要的复积分知识从零捡回来（只需要两条：Cauchy 定理和 Cauchy 积分公式，以及一个圆上的直接计算），再回到矩阵。已经记得的读者可以跳到 <a href="#feast-matrix">「为什么矩阵积分可以逐项算」</a>。</p>
+</div>
+
+<h4 id="feast-complex">先把复积分和 Cauchy 公式捡回来</h4>
+
+<p><strong>复积分是什么。</strong>设 $\Gamma$ 是复平面上的一条简单闭曲线（不自交的闭合曲线），取<strong>逆时针</strong>方向为正方向。把 $\Gamma$ 参数化成 $\mu=\mu(t)$（$t$ 从 $a$ 到 $b$），沿曲线的复积分定义为</p>
+
+\[\oint_\Gamma f(\mu)\,d\mu=\int_a^b f\bigl(\mu(t)\bigr)\,\mu'(t)\,dt\]
+
+<p>右边就是一个普通的定积分（被积函数是复值函数，实部虚部分开积即可）。所以复积分没有新东西，只是「沿曲线累加」。记号 $\oint$ 只是强调曲线是闭合的。</p>
+
+<p><strong>例：在圆上直接算一次。</strong>设 $\lambda$ 是一个复数，$\Gamma$ 是以 $\lambda$ 为圆心、半径 $\varepsilon\gt0$ 的小圆，逆时针方向。参数化</p>
+
+\[\mu=\lambda+\varepsilon e^{i\theta},\qquad d\mu=i\varepsilon e^{i\theta}\,d\theta,\qquad \theta:0\to2\pi\]
+
+<p>于是</p>
+
+\[\frac{1}{2\pi i}\oint_\Gamma\frac{d\mu}{\mu-\lambda}=\frac{1}{2\pi i}\int_0^{2\pi}\frac{i\varepsilon e^{i\theta}}{\varepsilon e^{i\theta}}\,d\theta=\frac{1}{2\pi i}\int_0^{2\pi}i\,d\theta=\frac{1}{2\pi i}\cdot 2\pi i=1\]
+
+<p>注意分子分母的 $\varepsilon e^{i\theta}$ 完全约掉了，所以结果和半径 $\varepsilon$ 无关。$1/(2\pi i)$ 这个系数就是<strong>为了让这个积分恰好等于 1</strong> 而配的。</p>
+
+<p><strong>两条基本事实。</strong>设 $f$ 在 $\Gamma$ 及其内部解析（没有奇点；对有理函数来说就是「分母不为零」）。</p>
+<ul>
+<li><strong>Cauchy 定理</strong>：如果 $f$ 在 $\Gamma$ 内部没有奇点，那么 $\displaystyle\oint_\Gamma f(\mu)\,d\mu=0$。直观上，闭合曲线里没有「源」，积一圈全部抵消。</li>
+<li><strong>Cauchy 积分公式</strong>：如果 $a$ 在 $\Gamma$ 内部，且 $f$ 在 $\Gamma$ 及内部解析，那么
+\[\oint_\Gamma\frac{f(\mu)}{\mu-a}\,d\mu=2\pi i\,f(a),\qquad\text{即}\qquad f(a)=\frac{1}{2\pi i}\oint_\Gamma\frac{f(\mu)}{\mu-a}\,d\mu\]
+如果 $a$ 在 $\Gamma$ <strong>外部</strong>，被积函数在 $\Gamma$ 及内部解析，由 Cauchy 定理积分等于 $0$。</li>
+</ul>
+
+<p>把 $f\equiv1$ 代入 Cauchy 积分公式，就得到这一节唯一要用的标量事实：</p>
+
+\[\frac{1}{2\pi i}\oint_\Gamma\frac{d\mu}{\mu-\lambda}=\begin{cases}1,&\lambda\ \text{在}\ \Gamma\ \text{内部}\\ 0,&\lambda\ \text{在}\ \Gamma\ \text{外部}\end{cases}\]
+
+<p>把它拆开验证：</p>
+<ul>
+<li><strong>$\lambda$ 在内部</strong>：把 $\Gamma$ 连续收缩成以 $\lambda$ 为圆心的小圆（收缩过程中不跨过奇点 $\mu=\lambda$），由 Cauchy 定理积分不变；再用上面圆上的直接计算，得 $1$。</li>
+<li><strong>$\lambda$ 在外部</strong>：函数 $1/(\mu-\lambda)$ 在 $\Gamma$ 及内部处处解析（分母不为零），由 Cauchy 定理积分为 $0$。</li>
+</ul>
+
+<p>用留数定理的话说就是一句话：$1/(\mu-\lambda)$ 在 $\mu=\lambda$ 有一个简单极点，留数为 $1$；曲线圈住它，积分就是 $2\pi i$；没圈住，积分就是 $0$。取 $1/(2\pi i)$ 倍后正好是「圈内为 1、圈外为 0」的指示函数。曲线方向必须是逆时针；如果反过来，结果整体差一个负号。</p>
+
+<h4 id="feast-matrix">为什么矩阵积分可以逐项算</h4>
+
+<p>现在回到矩阵。$A\in\mathbb C^{n\times n}$，$\mu$ 是复平面上的变量，$I$ 是单位阵。定义</p>
+
+\[P=\frac{1}{2\pi i}\oint_\Gamma(\mu I-A)^{-1}\,d\mu\]
+
+<p>先解释这个式子：</p>
+<ul>
+<li><strong>$(\mu I-A)^{-1}$ 是矩阵的逆</strong>，叫 $A$ 的<strong>预解式</strong>。只要 $\mu$ 不是 $A$ 的特征值，$\mu I-A$ 就非奇异，逆存在。我们选 $\Gamma$ 不经过任何特征值，所以 $\Gamma$ 上每一点这个逆都存在，积分有意义。</li>
+<li><strong>矩阵积分就是逐元素积分</strong>：$(\mu I-A)^{-1}$ 的每个元素都是 $\mu$ 的有理函数（分母是 $\det(\mu I-A)$，零点正是特征值），对每个元素分别做复积分即可。</li>
+<li><strong>$P$ 是一个矩阵</strong>：积分完得到 $n\times n$ 矩阵。下面看它长什么样。</li>
+</ul>
+
+<p>假设 $A$ 可对角化：</p>
+
+\[A=X\Lambda X^{-1},\qquad \Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)\]
+
+<p>其中 $X$ 的列是特征向量，$\lambda_i$ 是特征值。对每个 $\mu$，</p>
+
+\[\mu I-A=\mu I-X\Lambda X^{-1}=X(\mu I-\Lambda)X^{-1}\]
+
+<p>两边求逆（$X$ 和 $X^{-1}$ 与 $\mu$ 无关，可以提出去）：</p>
+
+\[(\mu I-A)^{-1}=X(\mu I-\Lambda)^{-1}X^{-1}\]
+
+<p>而 $\mu I-\Lambda$ 是对角阵，它的逆就是把对角元逐个取倒数：</p>
+
+\[(\mu I-\Lambda)^{-1}=\operatorname{diag}\left(\frac{1}{\mu-\lambda_1},\ldots,\frac{1}{\mu-\lambda_n}\right)\]
+
+<p>代回 $P$ 的定义，$X$ 和 $X^{-1}$ 是常数矩阵，可以提到积分外面：</p>
+
+\[P=X\left[\frac{1}{2\pi i}\oint_\Gamma(\mu I-\Lambda)^{-1}d\mu\right]X^{-1}=X\operatorname{diag}\bigl(\delta_1,\ldots,\delta_n\bigr)X^{-1}\]
+
+<p>其中每个对角元就是一个标量积分：</p>
+
+\[\delta_i=\frac{1}{2\pi i}\oint_\Gamma\frac{d\mu}{\mu-\lambda_i}=\begin{cases}1,&\lambda_i\ \text{在}\ \Gamma\ \text{内部}\\ 0,&\lambda_i\ \text{在}\ \Gamma\ \text{外部}\end{cases}\]
+
+<p>这一步把矩阵积分化成了 $n$ 个前面已经算过的标量积分。把特征值按「圈内前 $k$ 个、圈外后 $n-k$ 个」重排，则</p>
+
+\[P=X\begin{bmatrix}I_k&0\\0&0\end{bmatrix}X^{-1}=X_{\mathrm{in}}Y_{\mathrm{in}}^*\]
+
+<p>其中把 $X$ 按列分块写成 $X=[X_{\mathrm{in}}\ X_{\mathrm{out}}]$（$X_{\mathrm{in}}$ 是圈内 $k$ 个特征向量，$n\times k$），把 $X^{-1}$ 按行分块写成 $X^{-1}=\begin{bmatrix}Y_{\mathrm{in}}^*\\Y_{\mathrm{out}}^*\end{bmatrix}$（$Y_{\mathrm{in}}^*$ 是前 $k$ 行，$k\times n$）。乘开：</p>
+
+\[X\begin{bmatrix}I_k&0\\0&0\end{bmatrix}X^{-1}=[X_{\mathrm{in}}\ X_{\mathrm{out}}]\begin{bmatrix}I_k&0\\0&0\end{bmatrix}\begin{bmatrix}Y_{\mathrm{in}}^*\\Y_{\mathrm{out}}^*\end{bmatrix}=X_{\mathrm{in}}Y_{\mathrm{in}}^*\]
+
+<p>如果 $A$ 是 Hermite 阵（或实对称阵），特征向量可以取成标准正交，$X=Q$ 是酉阵、$X^{-1}=Q^*$，此时 $Y_{\mathrm{in}}^*=Q_{\mathrm{in}}^*$，上式变成更熟悉的正交投影：</p>
+
+\[P=Q_{\mathrm{in}}Q_{\mathrm{in}}^*,\qquad Q_{\mathrm{in}}=[q_1,\ldots,q_k]\]
+
+<p>其中 $Q_{\mathrm{in}}$ 的列是圈内特征值对应的特征向量。（如果 $A$ 不可对角化，用 Jordan 标准型做同样的逐项积分，结论仍然成立；这里按笔记假设可对角化。）</p>
+
+<h4 id="feast-projector">这个 $P$ 为什么是「投影」</h4>
+
+<p>从 $P=X\operatorname{diag}(I_k,0)X^{-1}$ 直接看出三件事：</p>
+<ul>
+<li><strong>幂等</strong>：$P^2=X\operatorname{diag}(I_k,0)^2X^{-1}=P$，投影两次等于投影一次。</li>
+<li><strong>与 $A$ 可交换</strong>：$AP=PA$，因为 $A$ 和 $(\mu I-A)^{-1}$ 可交换（$A(\mu I-A)^{-1}=(\mu I-A)^{-1}A$），积分后仍可交换。等价地，$P$ 的像空间和核空间都是 $A$ 的不变子空间。</li>
+<li><strong>像空间正好是圈内特征子空间</strong>：$\operatorname{range}(P)=\operatorname{span}\{x_1,\ldots,x_k\}=\operatorname{span}(X_{\mathrm{in}})$；圈外的特征向量被映成 0。所以 $P$ 的作用就是「保留圈内部分、抹掉圈外部分」——这就是「谱投影算子」名字的由来。</li>
+</ul>
+
+<p>笔记 p4 画的矩阵 $\begin{bmatrix}0&&\\&\ddots&\\&&0\end{bmatrix}$ 里前 $k$ 个位置是 1、其余是 0，正是这个分块对角投影。</p>
+
+<h4>实际怎么用 $P$：把积分变成有限次线性求解</h4>
+
+<p>$P$ 没法显式算（它是一个 $n\times n$ 稠密矩阵，而且要先知道圈内特征向量），但可以把它作用在一个块 $V\in\mathbb C^{n\times p}$（$p\ge k$）上：</p>
+
+\[PV=Q_{\mathrm{in}}(Q_{\mathrm{in}}^*V)=\frac{1}{2\pi i}\oint_\Gamma(\mu I-A)^{-1}V\,d\mu\]
+
+<p>如果 $V$ 在目标子空间上有非零分量（更准确地说，$Q_{\mathrm{in}}^*V\in\mathbb C^{k\times p}$ 满<strong>行</strong>秩 $k$），那么 $PV$ 的列空间正好是目标不变子空间。把 $PV$ 做 QR 正交化得到 $Q_{\mathrm{in}}$，再对它做一次 <a href="#s42">4.2 节</a> 的 Rayleigh–Ritz 投影，就能得到圈内的特征值与特征向量。为了让近似更准，可以反复做「乘 $P$ → 正交化 → Rayleigh–Ritz」的子空间迭代。</p>
+
+<div class="box key">
+<p class="label">这一步到底在说什么：为什么是 $PV=Q_{\mathrm{in}}(Q_{\mathrm{in}}^*V)$，为什么只作用在薄块 $V$ 上</p>
+<p>先讲人话。对 Hermite 情形，$P=Q_{\mathrm{in}}Q_{\mathrm{in}}^*$ 是一个 $n\times n$ 的投影矩阵。它作用在一个向量 $v$ 上：</p>
+\[Pv=Q_{\mathrm{in}}(Q_{\mathrm{in}}^*v)\]
+<p>括号里 $Q_{\mathrm{in}}^*v$ 是 $k$ 个标量（$v$ 在目标特征向量基下的坐标），外面 $Q_{\mathrm{in}}(\cdots)$ 是拿这 $k$ 个坐标去线性组合 $Q_{\mathrm{in}}$ 的 $k$ 列。所以「投影」= 先算坐标、再用坐标重建。问题是我们<strong>不知道 $Q_{\mathrm{in}}$</strong>（知道就不用求特征值了），所以没法直接写 $P=Q_{\mathrm{in}}Q_{\mathrm{in}}^*$。</p>
+<p>把 $p$ 个向量并排放成 $V=[v_1,\ldots,v_p]\in\mathbb C^{n\times p}$，矩阵乘法按列作用：</p>
+\[PV=[Pv_1,\ldots,Pv_p]=Q_{\mathrm{in}}\bigl([Q_{\mathrm{in}}^*v_1,\ldots,Q_{\mathrm{in}}^*v_p]\bigr)=Q_{\mathrm{in}}(Q_{\mathrm{in}}^*V)\]
+<p>这里 $Q_{\mathrm{in}}^*V$ 是 $k\times p$ 的坐标矩阵，$PV$ 是 $n\times p$ 的矩阵，它的每一列都是 $Q_{\mathrm{in}}$ 各列的线性组合，所以<strong>$PV$ 的列空间一定落在目标子空间 $\operatorname{span}(Q_{\mathrm{in}})$ 里</strong>。反过来，如果 $p\ge k$ 且 $V$ 选得「一般」（不巧刚好和目标子空间正交），$Q_{\mathrm{in}}^*V$ 是 $k\times p$ 满行秩 $k$，那么这些坐标能张成整个 $\mathbb C^k$，于是</p>
+\[\operatorname{span}(PV\text{ 的列})=\operatorname{span}(Q_{\mathrm{in}})\]
+<p>也就是说：<strong>虽然我们不知道 $Q_{\mathrm{in}}$，但把 $P$ 作用在一个 $p\ge k$ 列的薄块 $V$ 上，得到的 $PV$ 的列空间就把目标子空间装进去了；对 $PV$ 做 QR 就能把它正交化出来。</strong>这就是为什么只需要 $n\times p$ 的薄块，而不是去构造 $n\times n$ 的稠密 $P$；$p\ge k$ 是因为目标子空间是 $k$ 维的，列数少于 $k$ 不可能张成它。</p>
+<p><strong>小例子。</strong>若 $k=1$、$p=1$，目标子空间就是一条直线 $\operatorname{span}(q_1)$，$V$ 只有一个向量 $v$。那么 $Pv=q_1(q_1^*v)$ 就是 $v$ 在 $q_1$ 方向上的投影（一个和 $q_1$ 平行的向量）；把它归一化就得到 $q_1$。若 $k=2$、$p=2$，$V=[v_1,v_2]$，$PV$ 的两列都在 $\operatorname{span}(q_1,q_2)$ 里；只要 $Q_{\mathrm{in}}^*V$ 这个 $2\times2$ 坐标矩阵可逆，$PV$ 的两列就张成整个二维目标子空间。</p>
+<p><strong>为什么积分能给出 $PV$。</strong>因为 $P$ 本身就是那个积分，把 $V$ 乘进去（积分对矩阵线性，$V$ 与 $\mu$ 无关可以放进积分号内）：</p>
+\[PV=\left(\frac{1}{2\pi i}\oint_\Gamma(\mu I-A)^{-1}d\mu\right)V=\frac{1}{2\pi i}\oint_\Gamma(\mu I-A)^{-1}V\,d\mu\]
+<p>所以数值上不需要先求 $P$：在每个求积节点 $\mu_l$ 上解<strong>同一个系数矩阵、$p$ 个右端</strong>的线性方程组 $(\mu_l I-A)Y_l=V$，再按权重把 $Y_l$ 加起来就得到 $PV$ 的近似。这也是为什么写成块 $V$（多列）而不是单列：一次解 $p$ 个右端，效率高，而且 $p\ge k$ 才能装下整个 $k$ 维目标子空间。</p>
+</div>
+
+<p><strong>积分怎么算：离散成圆周上的求积。</strong>取 $\Gamma$ 为圆 $|\mu-c|=\rho$（圆心 $c$，半径 $\rho$；图 5 画的是 $c=0$ 的情形），参数化</p>
+
+\[\mu=c+\rho e^{i\theta},\qquad d\mu=i\rho e^{i\theta}\,d\theta,\qquad \theta:0\to2\pi\]
+
+<p>代入 $PV$ 的定义：</p>
+
+\[PV=\frac{1}{2\pi i}\int_0^{2\pi}(\mu(\theta)I-A)^{-1}V\,i\rho e^{i\theta}\,d\theta=\frac{1}{2\pi}\int_0^{2\pi}\rho e^{i\theta}(\mu(\theta)I-A)^{-1}V\,d\theta\]
+
+<p>注意 $1/(2\pi i)\cdot i=1/(2\pi)$，$i$ 约掉了。用梯形公式取 $N$ 个等距节点 $\theta_l=2\pi l/N$、$\mu_l=c+\rho e^{i\theta_l}$：</p>
+
+\[PV\approx\frac{1}{N}\sum_{l=0}^{N-1}\rho e^{i\theta_l}(\mu_lI-A)^{-1}V\]
+
+<p>于是每次迭代只需要在 $N$ 个节点上解 $N$ 个<strong>移位线性方程组</strong></p>
+
+\[(\mu_lI-A)Y_l=V,\qquad l=0,\ldots,N-1\]
+
+<p>然后令 $PV\approx\frac{1}{N}\sum_l\rho e^{i\theta_l}Y_l$，再做正交化与 Rayleigh–Ritz。要点：</p>
+<ul>
+<li>这 $N$ 个移位求解<strong>彼此独立</strong>，可以并行；这是 FEAST 最吸引人的工程性质。</li>
+<li>$A$ 是实矩阵时，$\mu_l$ 与 $\overline{\mu_l}$ 共轭，$Y_l$ 也共轭，只需算一半节点。</li>
+<li>每个 $(\mu_lI-A)$ 仍是稀疏矩阵（只是对角加了复数移位），可以用稀疏直接法或迭代法求解。</li>
+<li>为什么梯形公式能算准：$\theta\mapsto(\mu(\theta)I-A)^{-1}V$ 是周期为 $2\pi$ 的解析函数，只要 $\Gamma$ 把目标谱与其余谱隔开（被积函数在包含 $\Gamma$ 的某个带状区域解析），等距梯形公式随 $N$ 指数收敛，$N$ 不需要很大。</li>
+<li>笔记 p4 的圆周图和下面的柱状小图就是在画「把积分近似成有限个节点上的求和」；旁边几个手写小字辨认不稳，按主人要求不写入正文。</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 680 320" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>FEAST 的围道与求积节点</title>
+<desc>复平面上一条圆围道 Gamma 圈住四个目标特征值，圈外有其余特征值；圆周上分布若干求积节点，每个节点对应一个移位线性方程组。</desc>
+<line x1="50" y1="170" x2="630" y2="170" stroke="var(--ink3)" stroke-width="1"/>
+<line x1="340" y1="34" x2="340" y2="292" stroke="var(--ink3)" stroke-width="1"/>
+<text x="634" y="186" font-size="11.5" fill="var(--ink3)">Re</text>
+<text x="348" y="42" font-size="11.5" fill="var(--ink3)">Im</text>
+<circle cx="340" cy="170" r="100" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="448" y="88" font-size="12" fill="var(--accent)">Γ：|μ| = ρ</text>
+<circle cx="302" cy="150" r="4.2" fill="var(--accent)"/>
+<circle cx="318" cy="192" r="4.2" fill="var(--accent)"/>
+<circle cx="366" cy="158" r="4.2" fill="var(--accent)"/>
+<circle cx="388" cy="200" r="4.2" fill="var(--accent)"/>
+<circle cx="180" cy="140" r="4" fill="var(--ink3)"/>
+<circle cx="200" cy="224" r="4" fill="var(--ink3)"/>
+<circle cx="150" cy="236" r="4" fill="var(--ink3)"/>
+<circle cx="482" cy="132" r="4" fill="var(--ink3)"/>
+<circle cx="512" cy="202" r="4" fill="var(--ink3)"/>
+<circle cx="560" cy="242" r="4" fill="var(--ink3)"/>
+<circle cx="440" cy="170" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="410.7" cy="100.7" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="340" cy="70" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="269.3" cy="100.7" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="240" cy="170" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="269.3" cy="239.3" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="340" cy="270" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<circle cx="410.7" cy="239.3" r="4" fill="var(--bg)" stroke="var(--gold)" stroke-width="1.5"/>
+<text x="452" y="148" font-size="11" fill="var(--gold)">μ<tspan baseline-shift="sub" font-size="8">l</tspan>（求积节点）</text>
+<line x1="452" y1="154" x2="444" y2="168" stroke="var(--gold)" stroke-width="1"/>
+<text x="56" y="44" font-size="12" fill="var(--ink)">P V = (1/2πi) ∮Γ (μI − A)⁻¹ V dμ</text>
+<text x="56" y="64" font-size="11.5" fill="var(--ink2)">≈ (1/N) Σ ρ e<tspan baseline-shift="super" font-size="8">iθl</tspan> (μl I − A)⁻¹ V</text>
+<circle cx="64" cy="286" r="4" fill="var(--accent)"/>
+<text x="76" y="290" font-size="11.5" fill="var(--ink2)">圈内：目标特征值 → 投影出 Q_in</text>
+<circle cx="480" cy="290" r="4" fill="var(--ink3)"/>
+<text x="492" y="294" font-size="11.5" fill="var(--ink3)">圈外：不要的特征值</text>
+</svg>
+<figcaption>图 5 · FEAST 用围道 $\Gamma$ 圈住内部特征值（图里画的是圆心 $c=0$ 的情形；一般情形把圆平移成 $|\mu-c|=\rho$）；积分被离散成圆周上 $N$ 个求积节点，每个节点解一次 $(\mu_lI-A)Y_l=V$，节点之间完全独立、可并行。</figcaption>
+</figure>
+
+<h3 id="s44">4.4 非对称情形：Arnoldi 与斜投影 <span class="tag">笔记 p4</span> <span class="tag o">我补的</span></h3>
+
+<p>笔记 p4 在 FEAST 后面写了两行「Arnoldi」和「Feast」：</p>
+
+\[AQ_k=Q_kH_k+\text{rank 1},\qquad Q_k^*AQ_k=H_k\]
+
+\[A=X\Lambda X^{-1},\qquad P=\frac{1}{2\pi i}\int_\Gamma(\mu I-A)^{-1}d\mu=X_{\mathrm{in}}Y_{\mathrm{in}}^*\]
+
+<p>对非对称矩阵，Lanczos 的三对角 $T_k$ 变成 Arnoldi 的<strong>上 Hessenberg 阵</strong> $H_k$：$Q_k^*AQ_k=H_k$，余项仍是秩 1（$\beta_kq_{k+1}e_k^{\mathsf T}$）。Rayleigh–Ritz 投影仍用 $Q^*AQy=\theta y$，但 $H_k$ 不再对称，Ritz 值可能是复数，特征向量也不再自动正交。FEAST 的投影子也不再是正交投影 $Q_{\mathrm{in}}Q_{\mathrm{in}}^*$，而是<strong>斜投影</strong> $X_{\mathrm{in}}Y_{\mathrm{in}}^*$，其中 $X_{\mathrm{in}}$ 是右特征向量块、$Y_{\mathrm{in}}^*$ 是左特征向量块（$X^{-1}$ 的前 $k$ 行）；需要 $Y_{\mathrm{in}}^*X_{\mathrm{in}}=I_k$（双正交归一化）。实际算法里通常还是用子空间迭代 + Arnoldi/QR 来稳定地求出圈内的左右不变子空间。</p>
+
+<hr>
+
+<!-- ===== 第五部分 ===== -->
+<h2 id="p5">第五部分 · 奇异值与矩阵函数 $f(A)v$</h2>
+
+<h3 id="s51">5.1 奇异值的两种 Hermite 化 <span class="tag">笔记 p5</span> <span class="tag a">讲义 §4.4.6</span></h3>
+
+<p>笔记 p5 开头只有一行：</p>
+
+\[A^*A,\qquad \begin{bmatrix}0&A\\A^*&0\end{bmatrix}\]
+
+<p>这是计算奇异值的两条路。第一条：$\sigma_i(A)=\sqrt{\lambda_i(A^*A)}$（或 $\sqrt{\lambda_i(AA^*)}$），所以对 $A^*A$ 用 Lanczos/特征值算法即可。问题是 $A^*A$ 会把条件数平方，而且可能变稠密。</p>
+
+<p>第二条：对 Hermite 块矩阵</p>
+
+\[H=\begin{bmatrix}0&A\\A^*&0\end{bmatrix}\]
+
+<p>做 Lanczos。验证特征值：若 $Av=\sigma u$、$A^*u=\sigma v$（$\sigma\ge0$，$u,v$ 为单位向量），则</p>
+
+\[H\begin{bmatrix}u\\v\end{bmatrix}=\begin{bmatrix}Av\\A^*u\end{bmatrix}=\begin{bmatrix}\sigma u\\\sigma v\end{bmatrix}=\sigma\begin{bmatrix}u\\v\end{bmatrix},\qquad H\begin{bmatrix}u\\-v\end{bmatrix}=-\sigma\begin{bmatrix}u\\-v\end{bmatrix}\]
+
+<p>所以 $H$ 的特征值正好是 $\pm\sigma_i$（以及 $m\ne n$ 时的零特征值）。$H$ 保持稀疏（只是把 $A$、$A^*$ 拼在一起），也不平方条件数；对它做 Lanczos 得到的零对角三对角结构，就是 <a href="#s33">3.3 节</a> 的双对角化。注意：对 $H$ 做 Lanczos 时，最大的正特征值（最大奇异值）在端点、收敛快；最小的正奇异值位于谱的内部（被负特征值夹着），收敛慢——这正是讲义 §4.4.6 提醒的「最小奇异值躲到中间了」，需要移位求逆或 LOBPCG/Jacobi–Davidson 等其它手段。</p>
+
+<h3 id="s52">5.2 Lanczos 计算 $f(A)v$ <span class="tag">笔记 p5</span> <span class="tag a">讲义 §4.4.8</span></h3>
+
+<p>笔记 p5 中段先写「对于 $f(A)\cdot v$，$v^*f(A)v$」，然后设 $A^*=A$（实对称），用 Lanczos：</p>
+
+\[q_1=\frac{v}{\|v\|_2},\qquad v=\|v\|_2q_1\]
+
+<p>做 $k$ 步 Lanczos，得到 $Q_k=[q_1,\ldots,q_k]$ 和三对角阵 $T_k=Q_k^*AQ_k$，满足 $AQ_k=Q_kT_k+\beta_kq_{k+1}e_k^{\mathsf T}$。把 $Q_k$ 当作子空间的一组基，$A$ 在这个子空间上的投影就是 $T_k$，所以用 $T_k$ 代替 $A$ 来算函数：</p>
+
+\[AQ_k\approx Q_kT_k,\qquad f(A)Q_k\approx Q_kf(T_k)\]
+
+<p>于是</p>
+
+\[f(A)v=\|v\|_2f(A)q_1=\|v\|_2f(A)Q_ke_1\approx\|v\|_2Q_kf(T_k)e_1\]
+
+<p>为什么 $f(A)Q_k\approx Q_kf(T_k)$？因为 $f(A)$ 是 $A$ 的幂级数（或多项式逼近），而 $A^jQ_k\approx Q_kT_k^j$：</p>
+
+\[A^2Q_k=A(AQ_k)\approx A(Q_kT_k)=(AQ_k)T_k\approx(Q_kT_k)T_k=Q_kT_k^2\]
+
+<p>逐次归纳即可；对多项式线性组合，再取极限/逼近就得到一般解析函数 $f$。笔记 p5 中间划掉的那行就是在写这个「把 $A$ 换成 $T_k$」的过程，最后留下的是 $f(A)v\approx\|v\|_2Q_kf(T_k)e_1$。</p>
+
+<p>怎么算 $f(T_k)$？$T_k$ 是 $k\times k$ 实对称三对角阵，做谱分解</p>
+
+\[T_k=U_k\Theta_kU_k^*,\qquad \Theta_k=\operatorname{diag}(\theta_1,\ldots,\theta_k)\]
+
+<p>则</p>
+
+\[f(T_k)=U_k\operatorname{diag}\bigl(f(\theta_1),\ldots,f(\theta_k)\bigr)U_k^*\]
+
+<p>代价：$k$ 步 Lanczos 做 $k$ 次 SpMV；为了最后合成 $Q_kf(T_k)e_1$，需要保存 $Q_k$（$n\times k$ 内存）。</p>
+
+<h3 id="s53">5.3 二次型 $v^*f(A)v$ 与 Lanczos 求积 <span class="tag">笔记 p5</span> <span class="tag a">讲义 §4.4.8</span></h3>
+
+<p>如果只要二次型 $v^*f(A)v$，就不需要保存 $Q_k$ 了。由 $v=\|v\|_2Q_ke_1$：</p>
+
+\[v^*f(A)v=\|v\|_2^2\,e_1^*Q_k^*f(A)Q_ke_1\approx\|v\|_2^2\,e_1^*f(T_k)e_1\]
+
+<p>这个近似有一个很漂亮的名字：<strong>Lanczos 求积</strong>（Gauss 求积）。把 $T_k$ 的特征分解代进去，设 $u_i$ 是 $U_k$ 的第 $i$ 列、$w_i=(e_1^*u_i)^2$，则</p>
+
+\[e_1^*f(T_k)e_1=\sum_{i=1}^k w_i\,f(\theta_i)\]
+
+<p>这就是一个以 $\theta_i$ 为节点、$w_i$ 为权重的求积公式；它只用 $T_k$ 和它的特征分解，<strong>不需要存 $Q_k$</strong>，内存只要 $O(n)$（三项递推）+ $O(k^2)$（$T_k$ 的特征分解）。在精确算术下，它对所有次数 $\le 2k-1$ 的多项式 $f$ 精确成立——这是它比「先用 Lanczos 近似 $f(A)v$ 再内积」更高效的原因。笔记 p5 最后两行写的正是这个公式。</p>
+
+<div class="box key">
+<p class="label">第五部分一句话总结</p>
+<p>奇异值走 $A^*A$ 或 $\begin{bmatrix}0&A\\A^*&0\end{bmatrix}$ 的 Lanczos；矩阵函数走 $f(A)Q_k\approx Q_kf(T_k)$。$f(A)v$ 要保留 $Q_k$，二次型 $v^*f(A)v$ 只要 $T_k$——这就是为什么工程上算 $v^*f(A)v$ 可以做得非常省内存。</p>
+</div>
+
+<hr>
+
+<!-- ===== 附录 ===== -->
+<h2 id="p6">附录</h2>
+
+<h3 id="s61">A · 五页手写笔记逐页对照</h3>
+
+<table>
+<tr><th>页</th><th>笔记上真实写了什么</th><th>本文对应</th></tr>
+<tr><td>p1</td><td>12.15；CG：$x_k\in x_0+K(A,r_0,k)$、$\min\|x_k-x_*\|_A^2$、收敛界（$\kappa=\lambda_{\max}/\lambda_{\min}$）；$M^{-1}Ax=M^{-1}b$、$0\lt M\simeq A$ 改善条件数；$M^{-1/2}AM^{-1/2}(M^{1/2}x)=M^{-1/2}b$；$\tilde A,\tilde x,\tilde b,\tilde r$；$\tilde p=M^{1/2}p$；左右两栏 CG 与 $\tilde A$-CG 循环；「将其以 $M^{-1/2}$ 展开」得到 PCG：$\alpha_k=(r_k^*M^{-1}r_k)/(p_k^*Ap_k)$、$z_k=M^{-1}r_k$、$x/r$ 更新、$\beta_{k+1}=(r_{k+1}^*M^{-1}r_{k+1})/(r_k^*M^{-1}r_k)$、$p_{k+1}=M^{-1}r_{k+1}+p_k\beta_k$、收敛界与 $\kappa(M^{-1}A)$；旁注「舍入误差对 CG 法影响不大」「只有一步 SpMV：$Ap_k$」</td><td><a href="#s11">1.1</a> <a href="#s12">1.2</a> <a href="#s13">1.3</a> <a href="#s14">1.4</a></td></tr>
+<tr><td>p2</td><td>$f(A)=Qf(\Lambda)Q^*$、$A^{-1}:\lambda_i\mapsto\lambda_i^{-1}$；谱的示意图（三簇）＋「我们希望预条件的 $\lambda$ 成堆出现」「一般用 Laplace 多重网格算出 preconditioner $M$」；$A=D+N$、$\|D\|\gg\|N\|$、$M=D$、$M^{-1/2}AM^{-1/2}=I+D^{-1/2}ND^{-1/2}$、特征值扎堆在 1；方框：$A=[a_1^{\mathsf T};\ldots;a_n^{\mathsf T}]$、$x_{k+1}=\arg\min\|x-x_k\|_2^2$；转化成已知问题：$\min\|Ax-b\|_2\to$ ① $A^*Ax=A^*b$（CGLS）；$\min\|b-(AM^{-1})(Mx)\|_2$、$M^{1/2}=A^*A$（按笔误处理）、$(AM^{-1})^*(AM^{-1})\approx I$；② 块系统（只画 $A,A^*$ 块）「对称不定」；「三对角化，对角线上会出现 0」；Paige–Saunders LSQR 1976 双对角化；三条示意递推；Golub–Kahan 的 $U^*AV=$ 上双对角图；$U^*AV=$ 下双对角图＋「最小二乘问题用 Givens」</td><td><a href="#s21">2.1</a> <a href="#s22">2.2</a> <a href="#s23">2.3</a> <a href="#s24">2.4</a> <a href="#s31">3.1</a> <a href="#s32">3.2</a> <a href="#s33">3.3</a> <a href="#s34">3.4</a></td></tr>
+<tr><td>p3</td><td>直观记忆：$\begin{bmatrix}0&A\\A^*&0\end{bmatrix}\begin{bmatrix}0\\v_1\end{bmatrix}=\begin{bmatrix}Av_1\\0\end{bmatrix}$、$\begin{bmatrix}0&A\\A^*&0\end{bmatrix}\begin{bmatrix}u\\0\end{bmatrix}=\begin{bmatrix}0\\A^*u\end{bmatrix}$；一句关于两块交替的说明（部分字迹不清）；$AQ_k=Q_kT_k+\text{rank 1}$；Golub–Kahan 与 Paige–Saunders 的块列排列图；Lanczos 1950；不等式 $\mu_k\le\lambda_{\max}(T_k)\le\lambda_{\max}(A)$＋「越靠近端部收敛快」；$\operatorname{span}Q_k=K(A,q,k)=K(A-\sigma I,q,k)$；Galerkin 条件：$Ax=x\lambda$、$x\in\operatorname{span}Q$、$Q^*Q=I_k$、$x=Qy$、$AQy=Qy\lambda$、$r\perp\operatorname{span}Q$、$r=AQy-Qy\lambda$、$Q^*r=0$、$Q^*AQy=y\theta$、$\theta$: Ritz value、$Qy$: Ritz vector、Rayleigh–Ritz 投影</td><td><a href="#s33">3.3</a> <a href="#s41">4.1</a> <a href="#s42">4.2</a></td></tr>
+<tr><td>p4</td><td>FEAST；「内部特征值怎么算」＋横轴圈住几个特征值的图；$\frac{1}{2\pi i}\int_\Gamma(\mu I-A)^{-1}d\mu=P=Q\begin{bmatrix}I_k&0\\0&0\end{bmatrix}Q^*=Q_{\mathrm{in}}Q_{\mathrm{in}}^*$；$\frac{1}{2\pi i}\int_\Gamma\frac{d\mu}{\mu-\lambda_i}=1$（圈内）/0（圈外）；Cauchy 公式；$\forall V$，$PV=Q_{\mathrm{in}}(Q_{\mathrm{in}}^*V)=\frac{1}{2\pi i}\int_\Gamma(\mu I-A)^{-1}Vd\mu$；$\Gamma=\{|\mu|=\rho\}$、$\mu=\rho e^{i\theta}$、$d\mu=i\rho e^{i\theta}d\theta$；$[0,2\pi]$ 上的求积示意图；Arnoldi（非对称）：$AQ_k=Q_kH_k+\text{rank 1}$、$Q_k^*AQ_k=H_k$；Feast：$A=X\Lambda X^{-1}$、$\frac{1}{2\pi i}\int_\Gamma(\mu I-A)^{-1}d\mu=X_{\mathrm{in}}Y_{\mathrm{in}}^*$、$X=[X_{\mathrm{in}}\ X_{\mathrm{out}}]$、$X^{-1}=\begin{bmatrix}Y_{\mathrm{in}}^*\\Y_{\mathrm{out}}^*\end{bmatrix}$</td><td><a href="#s43">4.3</a> <a href="#s44">4.4</a></td></tr>
+<tr><td>p5</td><td>奇异值 $\to A^*A$、$\to\begin{bmatrix}0&A\\A^*&0\end{bmatrix}$；对于 $f(A)\cdot v$、$v^*f(A)v$；$A^*=A$；Lanczos：$q_1=v/\|v\|_2$、$v=q_1\|v\|_2$；$AQ_k=Q_kT_k+\text{rank 1}$、$AQ_k\approx Q_kT_k$、$f(A)Q_k\approx Q_kf(T_k)$、$f(A)v=\|v\|_2f(A)Q_ke_1\approx\|v\|_2Q_kf(T_k)e_1$；$T_k=U_k\Lambda U_k^*$、$f(T_k)=U_k\operatorname{diag}(f(\theta_1),\ldots,f(\theta_k))U_k^*$；$v^*f(A)v=\|v\|_2^2e_1^*Q_k^*f(A)Q_ke_1\approx\|v\|_2^2e_1^*f(T_k)e_1$</td><td><a href="#s51">5.1</a> <a href="#s52">5.2</a> <a href="#s53">5.3</a></td></tr>
+</table>
+
+<h3 id="s62">B · 符号对照表</h3>
+
+<table>
+<tr><th>符号</th><th>含义</th><th>首次出现</th></tr>
+<tr><td>$A$</td><td>系数矩阵；<strong>CG/PCG 要求 $A$ 对称正定</strong>（且 $M$ 对称正定）；Lanczos 只要求 $A$ 对称（可以不定）；FEAST 可处理非对称；最小二乘中为 $m\times n$ 列满秩，CGLS 要求 $A^*A$ 对称正定</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>$M$</td><td><strong>预条件矩阵</strong>，对称正定，$M\approx A$ 且 $Mz=r$ 易解；不是谱投影 $P$</td><td><a href="#s12">1.2</a></td></tr>
+<tr><td>$\tilde A,\tilde x,\tilde b,\tilde r,\tilde p$</td><td>预条件空间里的量：$\tilde A=M^{-1/2}AM^{-1/2}$ 等；只用于推导，不显式计算</td><td><a href="#s12">1.2</a></td></tr>
+<tr><td>$z_k$</td><td>$M^{-1}r_k$，每步解 $Mz_k=r_k$ 得到</td><td><a href="#s13">1.3</a></td></tr>
+<tr><td>$K(A,q,k)$</td><td>Krylov 子空间 $\operatorname{span}\{q,Aq,\ldots,A^{k-1}q\}$</td><td><a href="#s11">1.1</a></td></tr>
+<tr><td>$D,N$</td><td>对角（或块对角）部分与剩余部分，$A=D+N$</td><td><a href="#s22">2.2</a></td></tr>
+<tr><td>$H=\begin{bmatrix}0&A\\A^*&0\end{bmatrix}$</td><td>Hermite 块矩阵；特征值 $\pm\sigma_i$；Golub–Kahan/Paige–Saunders 的 Lanczos 对象</td><td><a href="#s31">3.1</a></td></tr>
+<tr><td>$U_k,V_k$</td><td>双对角化产生的左右标准正交基；$AV_k=U_{k+1}B_{k+1,k}$</td><td><a href="#s34">3.4</a></td></tr>
+<tr><td>$B_{k+1,k}$</td><td>$(k+1)\times k$ 下双对角阵（LSQR/Paige–Saunders）；Golub–Kahan 用上双对角 $B$</td><td><a href="#s33">3.3</a></td></tr>
+<tr><td>$Q_k$</td><td><strong>本文专指 Lanczos/Arnoldi 的欧氏正交基</strong>，$Q_k^*Q_k=I_k$；与 12.8 笔记里 CG 的 $A$-正交基不是同一个东西</td><td><a href="#s41">4.1</a></td></tr>
+<tr><td>$T_k$</td><td>Lanczos 的对称三对角阵，$T_k=Q_k^*AQ_k$</td><td><a href="#s41">4.1</a></td></tr>
+<tr><td>$H_k$</td><td>Arnoldi 的上 Hessenberg 阵，$H_k=Q_k^*AQ_k$（非对称 $A$）</td><td><a href="#s44">4.4</a></td></tr>
+<tr><td>$\theta,\ Qy$</td><td>Ritz 值（$Q^*AQy=\theta y$ 的特征值）与 Ritz 向量</td><td><a href="#s42">4.2</a></td></tr>
+<tr><td>$P$</td><td>FEAST 的谱投影算子；不是预条件矩阵（预条件用 $M$）</td><td><a href="#s43">4.3</a></td></tr>
+<tr><td>$\Gamma,\mu,\rho,\theta$</td><td>复平面上的正向闭围道、积分变量、圆半径、角度参数（$\theta$ 在此处与 Ritz 值同名，按上下文区分）</td><td><a href="#s43">4.3</a></td></tr>
+<tr><td>$X_{\mathrm{in}},Y_{\mathrm{in}}^*$</td><td>非对称 $A$ 的右/左特征向量块，$P=X_{\mathrm{in}}Y_{\mathrm{in}}^*$；Hermite 情形退化为 $Q_{\mathrm{in}}Q_{\mathrm{in}}^*$</td><td><a href="#s43">4.3</a></td></tr>
+<tr><td>$\sigma_i$</td><td>$A$ 的奇异值；$A^*A$ 的特征值是 $\sigma_i^2$，$H$ 的特征值是 $\pm\sigma_i$</td><td><a href="#s51">5.1</a></td></tr>
+<tr><td>$f(A),f(T_k)$</td><td>矩阵函数；$f(A)=Qf(\Lambda)Q^*$，$f(T_k)=U_kf(\Theta_k)U_k^*$</td><td><a href="#s21">2.1</a></td></tr>
+</table>
+
+<h3 id="s63">C · 我补了什么、笔记里哪些地方存疑</h3>
+
+<ul>
+<li><strong>我补的推导与说明</strong>：① 从 $\tilde A$-CG 逐项换元推出 PCG 的循环与初始方向（<a href="#s13">1.3</a>），以及 $M^{-1}$-正交残差/共轭方向的验证；② 对角预条件的 $\kappa$ 估计与 2×2 数值例子（<a href="#s22">2.2</a>）；③ 多重网格与「成簇」谱的解释（<a href="#s23">2.3</a>）；④ Kaczmarz 的约束与投影公式（<a href="#s24">2.4</a>）；⑤ 最小二乘 KKT 系统的 $I$ 块、纯反对角 $H$ 的用途、零对角三对角的成因（<a href="#s31">3.1</a>）；⑥ 右预条件的推导与 $M\approx(A^*A)^{1/2}$ 的说明（<a href="#s32">3.2</a>）；⑦ 标准 LSQR 三项递推、下双对角矩阵、Givens 求解与块矩阵对比（<a href="#s33">3.3</a> <a href="#s34">3.4</a>）；⑧ Lanczos 平移不改变 Krylov 空间的证明、Ritz 值交错与端点收敛（<a href="#s41">4.1</a>）；⑨ Galerkin 条件与 Rayleigh–Ritz 的完整推导（<a href="#s42">4.2</a>）；⑩ FEAST 的谱投影、Cauchy 积分、非对称分块与圆周求积（<a href="#s43">4.3</a> <a href="#s44">4.4</a>）；⑪ 奇异值块矩阵验证、$f(A)v$ 的幂次近似理由与 Lanczos 求积（<a href="#s51">5.1</a>–<a href="#s53">5.3</a>）；⑫ 全部 5 张 SVG 图；⑬ <a href="#s41">4.1</a> 的「乘幂法 / Lanczos / 端点快内部慢 / 移位求逆」四层展开与四句话总结（其中纠正了「普通平移能把内部推到端部」等说法）；⑭ <a href="#s43">4.3</a> 给忘记复积分的读者从零复习 Cauchy 定理/积分公式、圆上直接计算，并把矩阵积分逐项推导与投影性质写全。</li>
+<li><strong>笔记里的笔误/疑点</strong>：
+  <ul>
+  <li>p1：$p_0=Mr_0$ 应为 $p_0=M^{-1}r_0$（<a href="#s13">1.3</a> 已标）。</li>
+  <li>p2：$M^{1/2}=A^*A$ 按上下文应为 $M\approx(A^*A)^{1/2}$，即 $M^2\approx A^*A$（<a href="#s32">3.2</a> 已标）。</li>
+  <li>p2：三条递推 $A^*u_1=v_1\alpha_1$、$Av_1=u_1\beta_1+u_2\beta_2$、$A^*u_2=v_1\alpha_2+v_2\alpha_3$ 的指标是示意性的，标准形式见 <a href="#s34">3.4</a>。</li>
+  <li>p2：块系统只画了 $A,A^*$ 两块；标准最小二乘 KKT 还应有 $I$ 与 $0$，纯反对角块矩阵对应奇异值问题（<a href="#s31">3.1</a> 已标）。</li>
+  </ul>
+</li>
+<li><strong>按主人要求没有写入正文的辨认不稳内容</strong>：p2「条件数要求矩阵」那句的末尾字迹、p3 块矩阵旁那句「两者在交替进入……」的部分字、p4 求积示意图旁方框里的小字、p2 顶部 $M$ 那行的上标（$1/2$ 还是别的）。这些地方正文一律用标准数学结论表述，不冒充逐字转录。（p3 Lanczos 不等式左端已由主人确认为 $\mu_k$，故正文按 $\mu_k\le\lambda_{\max}(T_k)\le\lambda_{\max}(A)$ 写出。）</li>
+<li><strong>讲义的情况</strong>：第 4 章 PDF 的 §4.4.9（PINVIT）、§4.4.10（Davidson）、§4.4.11（FEAST）、§4.4.12（总结）在文件里<strong>只有标题、没有正文</strong>；所以 FEAST 一节的推导是按笔记 p4 的公式与标准教材补的（<a href="#s43">4.3</a>），不是照抄讲义。第 7 章 §7.1.1 给出了矩阵函数的围道积分定义，可作为背景。</li>
+</ul>
+
+<h3 id="s64">D · 以后会遇到的方法</h3>
+
+<p>笔记里提到老师只是先介绍了名字、以后会展开的方法。按讲义目录：§4.4.9 预反幂法（PINVIT）、§4.4.10 Davidson 算法、§4.4.11 FEAST 算法（本篇 <a href="#s43">4.3</a> 已按笔记展开）、§4.4.12 总结；§4.4.6 还提到 LOBPCG、Jacobi–Davidson（课上没讲，讲义里注明「课上没讲过的方法」）。它们的共同点仍然是：面对稀疏大矩阵，只做 SpMV 和少量线性求解，用投影/预条件/移位把目标谱放大。</p>
+
+<footer>
+<p>12 月 15 日课堂笔记 · 依据 <code>数值12.15笔记.pdf</code>（CamScanner 扫描，5 页手写）与讲义 PDF 4《Krylov 子空间方法》§4.3.5、§4.4.6–4.4.8、§7.1.1 整理。公式均用离线 KaTeX 渲染；SVG 图用 CSS 变量适配深浅色。笔记原文按页核对，补写部分与存疑处已在正文和 <a href="#s61">附录 A</a>–<a href="#s63">附录 C</a> 标注。</p>
+</footer>
+
+</div>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script>
+(function(){function boot(){
+  if(typeof renderMathInElement!=='function')return;
+  renderMathInElement(document.body,{delimiters:[
+    {left:'$$',right:'$$',display:true},
+    {left:'\\[',right:'\\]',display:true},
+    {left:'\\(',right:'\\)',display:false},
+    {left:'$',right:'$',display:false}
+  ],throwOnError:false,errorColor:'#c0392b'});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();})();
+</script>
+</body></html>
