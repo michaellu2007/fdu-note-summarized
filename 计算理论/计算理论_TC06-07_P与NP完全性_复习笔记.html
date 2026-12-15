@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算理论 · TC06+TC07 · P 与 NP 完全性 · 复习笔记</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<style>
+:root{
+  --bg:#f7f8fa; --surface:#fff; --soft:#f1f5f9; --line:#e2e8f0; --line2:#cbd5e1;
+  --ink:#1e293b; --ink2:#475569; --muted:#64748b;
+  --blue:#2563eb; --blue-soft:#eff6ff;
+  --green:#059669; --green-soft:#ecfdf5;
+  --purple:#7c3aed; --purple-soft:#f5f3ff;
+  --amber:#d97706; --amber-soft:#fffbeb;
+  --red:#dc2626; --red-soft:#fef2f2;
+  --radius:10px; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.04);
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#14171c; --surface:#1c2026; --soft:#242a32; --line:#313945; --line2:#46515f;
+  --ink:#e8edf4; --ink2:#b6c0cd; --muted:#8b97a6;
+  --blue:#7fb2ff; --blue-soft:#16283f;
+  --green:#5dd6a8; --green-soft:#0e2d24;
+  --purple:#b495ff; --purple-soft:#261c3d;
+  --amber:#f0b25c; --amber-soft:#3a2a12;
+  --red:#ff8a80; --red-soft:#3d1c1c;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:15.5px;line-height:1.78;-webkit-font-smoothing:antialiased}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;padding:12px 26px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .dot{width:12px;height:12px;border-radius:50%;flex:none;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 0 0 4px var(--blue-soft)}
+.brand-title{font-weight:700;font-size:16px}.brand-sub{font-size:12px;color:var(--muted)}
+.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.controls input{width:240px;padding:8px 12px;font-size:13.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;outline:none}
+.controls input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.btn{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;transition:.15s}
+.btn:hover{color:var(--blue);border-color:var(--blue);background:var(--blue-soft)}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:26px;max-width:1400px;margin:0 auto;padding:0 26px 90px;align-items:start}
+.sidebar{position:sticky;top:80px;max-height:calc(100vh - 100px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 10px 20px;box-shadow:var(--shadow)}
+.toc-title{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.08em;padding:0 10px 8px}
+.toc-group-h{font-size:13px;font-weight:700;color:var(--blue);padding:12px 10px 4px;border-top:1px solid var(--line);margin-top:6px}
+.toc-group-h:first-of-type{border-top:0;margin-top:0}
+.toc-list a{display:block;padding:5px 10px;color:var(--ink2);text-decoration:none;font-size:13px;border-radius:6px}
+.toc-list a:hover{background:var(--blue-soft);color:var(--blue)}
+main{min-width:0}
+.hero{background:linear-gradient(135deg,var(--blue-soft),var(--purple-soft));border:1px solid var(--line);border-radius:14px;padding:28px 30px;margin:26px 0 10px}
+.hero h1{font-size:26px;line-height:1.3;margin:0 0 10px}
+.hero .kicker{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--blue);text-transform:uppercase}
+.hero p{margin:8px 0 0;color:var(--ink2);font-size:14.5px}
+h2.sec{font-size:22px;margin:44px 0 6px;padding-bottom:10px;border-bottom:2px solid var(--line);scroll-margin-top:76px}
+h3.grp{font-size:18px;margin:32px 0 12px;color:var(--blue);scroll-margin-top:76px}
+h4{font-size:15px;margin:0 0 8px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--green);background:var(--green-soft);border-radius:5px;padding:1px 7px;margin-left:8px;vertical-align:middle;letter-spacing:0}
+.tag.a{color:var(--amber);background:var(--amber-soft)}
+.tag.b{color:var(--purple);background:var(--purple-soft)}
+.sec-desc{color:var(--ink2);font-size:14px;margin:0 0 18px}
+.box{border-left:3px solid var(--blue);background:var(--blue-soft);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:14.5px}
+.box.warn{border-left-color:var(--amber);background:var(--amber-soft)}
+.box.red{border-left-color:var(--red);background:var(--red-soft)}
+.box.green{border-left-color:var(--green);background:var(--green-soft)}
+.box.purple{border-left-color:var(--purple);background:var(--purple-soft)}
+.box .label{font-size:12px;font-weight:700;letter-spacing:.05em;display:block;margin-bottom:4px;color:var(--muted)}
+.kw{font-weight:700;color:var(--purple)}
+.item{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin:12px 0;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:76px}
+.item-head{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;cursor:pointer;user-select:none}
+.item-head:hover{background:var(--soft)}
+.item-head:focus{outline:2px solid var(--blue);outline-offset:-2px}
+.tid{font-size:12px;font-weight:800;color:#fff;background:var(--blue);border-radius:6px;padding:2px 7px;flex:none;margin-top:2px}
+.item.c .tid{background:var(--purple)}
+.item-body{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:15px}
+.gist{color:var(--ink2);font-size:13.5px;margin:4px 0}
+.stmt{font-size:14px;margin:6px 0}
+.src{font-size:12px;color:var(--muted);margin-top:6px}
+.src a{color:var(--blue);text-decoration:none;border-bottom:1px dotted var(--blue)}
+.caret{font-size:12.5px;color:var(--muted);flex:none;white-space:nowrap;margin-top:3px}
+.proof{display:none;border-top:1px solid var(--line);padding:14px 18px 18px;background:var(--soft);font-size:14.5px}
+.item.open .proof{display:block}
+.item.open .caret{color:var(--blue)}
+.proof h4{color:var(--blue)}
+.proof ul,.proof ol{padding-left:22px;margin:8px 0}.proof li{margin:4px 0}
+.proof .box{margin:12px 0}
+.proof code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+.proof a{color:var(--blue)}
+.step{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.step-h{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;margin-bottom:8px}
+.step-n{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:800}
+figure{margin:18px 0;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.8px;background:var(--surface);border-radius:8px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:700;font-size:12.5px;letter-spacing:.02em}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.footnote{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:48px;padding-top:16px}
+.hidden{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;max-height:none}.controls input{width:160px}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><span class="dot"></span><div><div class="brand-title">计算理论 · TC06+TC07 · P 与 NP 完全性</div><div class="brand-sub">讲义 TC06（25 页）+ TC07-1（54 页）合并 · 定义速查 + 归约构造详讲</div></div></div>
+  <div class="controls">
+    <input id="q" type="search" placeholder="搜索：SAT / 归约 / Cook / 顶点覆盖…">
+    <button class="btn" id="expandAll">全部展开</button>
+    <button class="btn" id="collapseAll">全部收起</button>
+  </div>
+</div>
+<div class="layout">
+<aside class="sidebar">
+  <div class="toc-title">目录</div>
+  <div class="toc-group-h">第一部分 · 计算复杂性（TC06）</div>
+  <nav class="toc-list">
+    <a href="#s61">§6.1 P 类</a>
+    <a href="#s62">§6.2 NP 类</a>
+    <a href="#s63">§6.3 P 与 NP</a>
+  </nav>
+  <div class="toc-group-h">第二部分 · NP 完全性（TC07）</div>
+  <nav class="toc-list">
+    <a href="#s71">§7.1 多项式时间归约</a>
+    <a href="#s72">§7.2 Cook 定理</a>
+    <a href="#s73">§7.3 更多 NP 完全问题</a>
+  </nav>
+  <div class="toc-group-h">附录</div>
+  <nav class="toc-list">
+    <a href="#chain">归约链总图</a>
+    <a href="#sources">来源对照表</a>
+  </nav>
+</aside>
+
+<main>
+<div class="hero">
+  <div class="kicker">Chapter 6 + Chapter 7 · 合并复习笔记</div>
+  <h1>P、NP 与 NP 完全性</h1>
+  <p> TC06 给 P / NP 的定义和「难问题」的例子，TC07 给 NP 完全性的框架和 SAT → 3SAT → ILP → 顶点覆盖 → 团 这条归约链。合起来是同一条故事线：<b>先定义「有效计算」，再定义「难」，最后证明一批问题是同一批 hardest</b>。</p>
+  <p>用法：<b>定义和结论</b>做成可点开的速查卡——先看陈述自测，想不出再点开；<b>归约构造</b>（gadget 怎么搭、Cook-Levin 的六个片段）按部就班配图讲，这部分不适合压成卡片。</p>
+</div>
+
+<div class="box warn" id="reading-note"><span class="label">读法说明 · 来源标记</span>
+每张卡的「来源」行给出讲义页码：TC06 pXX / TC07 pXX。两类例外会单独标出：<span class="tag b">讲义笔误</span> 是我对照上下文确认的幻灯片笔误；没有来源标签的段落是我按标准教材补的解释，讲义原文只给结论。
+</div>
+
+<!-- ==================== PART I ==================== -->
+<h2 class="sec" id="p1">第一部分 · 计算复杂性（TC06）</h2>
+<p class="sec-desc">核心问题：什么算「有效算法」？答案是用多项式时间做界定，於是有了 P；把「猜 + 验证」Formalize，就有了 NP。</p>
+
+<h3 class="grp" id="s61">§6.1 P 类 <span class="tag">讲义 TC06 p2–p9</span></h3>
+<div class="box key"><span class="label">一句话结论</span>
+P 是「多项式时间可判定」的语言类。它 $- $ 用图灵机定义 $- $ 却与具体计算模型无关，因为多带机、单带机、不确定机之间的模拟开销都在多项式以内。
+</div>
+
+<div class="item" id="t01" data-tags="big-o 渐进 记号 复杂度 6.1 定义">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T1</span><div class="item-body">
+      <div class="item-title">Big-O 与 Small-o</div>
+      <div class="gist">人话：$O(g)$ 是「最多差常数倍」，$o(g)$ 是「严格慢一截」。</div>
+      <div class="stmt">$f(n)=O(g(n)) \iff \exists c,n_0:\ f(n)\le c\,g(n)\ \forall n\ge n_0$；$f(n)=o(g(n)) \iff \lim\limits_{n\to\infty} f(n)/g(n)=0$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s61">§6.1</a> · TC06 p4</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>这两个记号只用来比较增长率，与机器模型无关。讲义给的定义里 $f,g$ 是 $\mathbb{N}\to\mathbb{R}$ 的函数。$O$ 用于上界（「运行时间不超过多项式」），$o$ 用于严格小于（例如 $n = o(n^2)$）。</p></div>
+</div>
+
+<div class="item" id="t02" data-tags="polynomial bounded 多项式有界 TM 6.1 定义">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T2</span><div class="item-body">
+      <div class="item-title">多项式有界机（polynomially bounded TM）</div>
+      <div class="gist">人话：存在一个固定多项式，所有输入上所有计算分支都在它以内停机——不是「有的分支快」，是「没有分支超」。</div>
+      <div class="stmt">$M$ 多项式有界：$\exists k,c$ 使对任意输入 $x$，不存在满足 $(s,x,\triangleright)\vdash_M^{*} C$ 且 $|C|\gt |x|^k+c$ 的格局 $C$。$M$ 判定 $L$ 且多项式有界 $\Rightarrow L$ 多项式可判定。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s61">§6.1</a> · TC06 p6</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>注意量词顺序：先固定 $k,c$，再对所有 $x$ 成立。「每个 $x$ 各自存在某个多项式」不算，那会让界随输入增长而失去意义。讲义把「多项式可判定语言全体」记作 P。</p></div>
+</div>
+
+<div class="item" id="t03" data-tags="robustness 模型无关 多带机 模拟 6.1 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T3</span><div class="item-body">
+      <div class="item-title">为什么选 $n^k$：多项式对计算模型稳健</div>
+      <div class="gist">人话：换机器模型最多把时间平方一下，多项式还是多项式；所以 P 不是图灵机的偶然产物。</div>
+      <div class="stmt">设 $f(n)\ge n$。① 每台 $f(n)$ 时间的多带 TM 有等价的 $O(f(n)^2)$ 时间单带 TM；② 每台 $f(n)$ 时间的不确定单带 TM 有等价的 $2^{O(f(n))}$ 时间确定单带 TM。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s61">§6.1</a> · TC06 p5</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>① 是「用一条带模拟多条带」的经典结果：把 $k$ 条带编码到一条带的分道里，读写头移动一次要跨过道间分隔，代价是平方。② 是「用确定机遍历不确定分支树」：树深 $O(f(n))$、分支有限，展开成确定计算要指数时间。</p>
+  <div class="box green"><strong>关键点</strong>：① 说明 $P=\bigcup_k \mathrm{TIME}(n^k)$ 对模型不敏感；② 则告诉我们不确定机的「快」不能免费拿来——后面 §<a href="#s62">6.2</a> 的 P⊆NP 用的是另一边的不等式。</div></div>
+</div>
+
+<div class="item" id="t04" data-tags="P 补封闭 complement 6.1 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T4</span><div class="item-body">
+      <div class="item-title">P 对补运算封闭</div>
+      <div class="gist">人话：能快速判断「是」，就能同样快速判断「否」——把接受态和拒绝态对调即可。</div>
+      <div class="stmt">$L\in P \Rightarrow \overline{L}\in P$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s61">§6.1</a> · TC06 p8</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义证明只用一句话：把判定 $L$ 的多项式有界 TM 的接受态与拒绝态互换，多项式界不变。这和 §<a href="#s62">6.2</a> 里 NP 是否对补封闭形成鲜明对比——后者正是悬而未决的 $NP=\mathrm{co}NP$ 问题。</p></div>
+</div>
+
+<div class="item" id="t05" data-tags="EULER 欧拉回路 P 例子 6.1">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T5</span><div class="item-body">
+      <div class="item-title">$EC$（欧拉回路）在 P 中</div>
+      <div class="gist">人话：欧拉回路有简单的判定准则，不用搜索。</div>
+      <div class="stmt">$EC=\{G: G$ 是无向图且存在经过每条边恰好一次的回路$\}\in P$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s61">§6.1</a> · TC06 p17</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义说「容易检查 $G$ 是否欧拉」，所以 $EC\in P$。判据是：图连通（忽略孤立点）且每个顶点度数为偶数。这个检查是线性的。要跟下一节的哈密顿回路 $HC$ 对照：两者字面只差「点」与「边」，难度却天差地别。</p></div>
+</div>
+
+<h3 class="grp" id="s62">§6.2 NP 类 <span class="tag">讲义 TC06 p10–p18</span></h3>
+<div class="box key"><span class="label">一句话结论</span>
+NP 是「不确定机多项式时间可判定」的语言类；等价地，是「给定证书后能多项式时间验证」的语言类。第二种说法是后面所有归约的工作语言。
+</div>
+
+<div class="item" id="t06" data-tags="NTM 不确定图灵机 多项式有界 6.2 定义">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T6</span><div class="item-body">
+      <div class="item-title">不确定图灵机如何「判定」</div>
+      <div class="gist">人话：只要有一条计算分支接受就算接受；但要求所有分支都在多项式步内停，不能靠「某一支跑很久」作弊。</div>
+      <div class="stmt">$L$ 被不确定机 $M$ 判定 $\iff$<br>① $x\in L \Rightarrow \exists$ 接受计算；② $x\notin L \Rightarrow$ 所有计算都拒绝；③ 每条计算都停机（无死循环）。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p10–p11</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义写法：① $L=\{w\in\Sigma^{*}: M$ 在输入 $w$ 上停机在接受状态$\}$；② $x\notin L$ 时没有接受计算；③ 每条计算都停机。再加上「多项式有界」就得到 NP 定义中的时间限制。</p></div>
+</div>
+
+<div class="item" id="t07" data-tags="NTIME NP 定义 6.2">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T7</span><div class="item-body">
+      <div class="item-title">$\mathrm{NTIME}$ 与 NP</div>
+      <div class="gist">人话：把「存在一条长度 ≤ $t$ 的接受路径」写成时间复杂类。</div>
+      <div class="stmt">$\mathrm{NTIME}(t)=\{L: L$ 被某不确定 TM 在时间 $t$ 内判定$\}$；$\mathcal{NP}=\bigcup\limits_{k\ge 1}\mathrm{NTIME}(n^k)$，即被多项式有界不确定 TM 判定的语言类。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p12</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>注意这里的「时间」按最长分支计，因为判定要求每条分支都停机。NP 的「N」来自 nondeterministic，不是「non-polynomial」——很多人在这里搞反。</p></div>
+</div>
+
+<div class="item" id="t08" data-tags="verifier certificate 验证者 证书 6.2 定义">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T8</span><div class="item-body">
+      <div class="item-title">验证者视角（verifier / certificate）</div>
+      <div class="gist">人话：NP 就是「答案给你，你能快速验对」的问题类。证书可以很长，但长度必须多项式的。</div>
+      <div class="stmt">$L\in NP \iff \exists$ 多项式时间 TM $V$，使 $x\in L \iff \exists u,\ |u|\le \mathrm{poly}(|x|)$ 且 $V(x,u)=1$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p14–p15（以 TSP、HC 为例）</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>两种定义的等价性：不确定机的「猜测」就是证书 $u$，接受分支就是 $V(x,u)=1$。讲义用 TSP 说明：猜一个城市排列（证书），验证总长度 $\le B$ 是多项式时间；但「确定性地找」这个排列要试遍排列，指数时间。</p>
+  <div class="box warn"><strong>易错点</strong>：证书长度必须多项式。「猜一个指数长的东西再验证」不能放进 NP。另外 NP 只要求「有的证书验过」，不要求「坏证书都验不过」——那是 coNP 的事。</div></div>
+</div>
+
+<div class="item" id="t09" data-tags="P subset NP 包含 6.2 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T9</span><div class="item-body">
+      <div class="item-title">$P\subseteq NP$（确定机是不确定机的特例）</div>
+      <div class="gist">人话：能自己快速算出来的问题，当然也能「猜到答案后快速验」——甚至证书都不用。</div>
+      <div class="stmt">$P\subseteq \mathcal{NP}$。已知 $\mathcal{P}\subseteq\mathcal{NP}$；是否取等是开放问题。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p13、p24–p25</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>确定机就是「只有一条分支」的不确定机，所以任何确定多项式判定器都是不确定多项式判定器。讲义原话：「Clearly, $P\subseteq NP$」「It is open whether $P=NP$」。注意这跟 §<a href="#s71">7.1</a> 的 $P=NP\iff SAT\in P$ 是两回事：后者给出了一个「单点判定」的等价条件。</p></div>
+</div>
+
+<div class="item" id="t10" data-tags="TSP 旅行商 NP 例子 6.2">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T10</span><div class="item-body">
+      <div class="item-title">$TSP\in NP$（旅行商问题）</div>
+      <div class="gist">人话：猜一条路线，量一下总长——验证便宜，寻找昂贵。</div>
+      <div class="stmt">$TSP=\{\langle m,D,B\rangle:$ 存在遍历全部 $m$ 个城市且长度 $\le B$ 的路线$\}$，其中 $D:\{1,\dots,m\}^2\to\mathbb{N}$ 为距离、$B$ 为界。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p13–p15</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义拿 $m=4$ 的例子说明：某个实例满足 $B\ge 15$，另一个 $B\le 14$ 时不满足。算法：不确定地枚举 $1,\dots,m$ 的一个排列，把相邻城市距离累加，检查 $\le B$ 则接受。验证是 $O(m)$，枚举是 $m!$——这正是 NP 与 P 的分界。对应的确定算法要指数时间。</p></div>
+</div>
+
+<div class="item" id="t11" data-tags="HC 哈密顿回路 NP 6.2">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T11</span><div class="item-body">
+      <div class="item-title">$HC\in NP$（哈密顿回路）</div>
+      <div class="gist">人话：TSP 的特例——所有边长取 1，界取顶点数。</div>
+      <div class="stmt">$HC=\{G: G$ 是无向图且存在恰好经过每个顶点一次的回路$\}$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p16</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义做法：令所有边长为 1，界等于顶点数，则 $HC$ 化为 $TSP$ 的特殊情形，所以 $HC\in NP$。跟 §<a href="#s61">6.1</a> 的欧拉回路对照：欧拉回路求「经过每条边一次」有多项式判据，哈密顿回路求「经过每个点一次」至今没有——一字之差，难度鸿沟。</p></div>
+</div>
+
+<div class="item" id="t12" data-tags="composite 合数 NP 因式分解 6.2">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T12</span><div class="item-body">
+      <div class="item-title">$\text{COMPOSITE}\in NP$（合数判定）</div>
+      <div class="gist">人话：猜两个因子乘一下就能验证；但穷举因子要指数时间。</div>
+      <div class="stmt">$\text{COMPOSITE}=\{w: w$ 是某合数的二进制表示$\}\in NP$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s62">§6.2</a> · TC06 p18–p19</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>证书是一对因子 $(a,b)$，验证 $a\times b=w$ 是多项式时间。讲义强调：穷举因子需要至少指数于 $|w|$ 的时间（$w$ 数值约 $2^{|w|}$），所以「不显然在 P 中」。注意现在已知有 AKS 素性测试在 P 中——讲义为举例保留了当年的说法，这里我不改它的结论，但你若看到别处说 COMPOSITE∈P，别以为矛盾。</p>
+  <div class="box warn"><strong>一道讲义思考题（p19）</strong>：若输入改用一进制（unary），算法「for $i=2$ to $n$, if $i\mid n$ accept」的运行时间是 $O(n^c)$，对一进制输入长度 $n$ 是多项式。所以 $\text{COMPOSITE}_{\text{unary}}\in P$。这说明「是否在 P」可能依赖输入编码。</div></div>
+</div>
+
+<div class="item" id="t13" data-tags="SAT Boolean 布尔可满足 6.3 定义">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T13</span><div class="item-body">
+      <div class="item-title">布尔表达式与 $SAT\in NP$</div>
+      <div class="gist">人话：猜一组 0/1 赋值，代进去算一遍——这就是 NP 的教科书例子。</div>
+      <div class="stmt">布尔表达式（B.E.）：变量 $x\in X$ 是 B.E.；若 $h,g$ 是 B.E.，则 $\neg h,(h\wedge g),(h\vee g)$ 也是。赋值 $\alpha:X\to\{0,1\}$；$\alpha$ 满足 $\phi$ 记作 $\alpha\vDash\phi$。$SAT=\{\phi:\phi$ 可满足$\}\in NP$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s63">§6.3</a> · TC06 p20–p21</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义例子：$\phi(x,y,z)=\neg(x\vee y)\wedge(y\vee z)\wedge\neg x$，取赋值使各子句为真即可满足。验证一组赋值只需把公式求值一遍，线性时间；找赋值在最坏情况下要试 $2^{|X|}$ 种。注意 $SAT$ 在 TC07 里会升级为第一个 NP 完全问题（§<a href="#s72">7.2</a>）。</p></div>
+</div>
+
+<h3 class="grp" id="s63">§6.3 P 与 NP <span class="tag">讲义 TC06 p13、p20–p25</span></h3>
+<div class="box key"><span class="label">一句话结论</span>
+$P\subseteq NP$ 显然；是否 $P=NP$ 是计算机科学最大的开放问题。讲义的立场很直白：今天没有任何 NP 问题被证明需要指数时间——「没找到」不等于「不存在」。
+</div>
+
+<div class="item" id="t14" data-tags="2SAT 2-CNF resolution 消解 6.3 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T14</span><div class="item-body">
+      <div class="item-title">$2SAT\in P$（2-CNF 可满足性）</div>
+      <div class="gist">人话：子句只允许两个文字时，可以用「消解」在多项式时间内判定。</div>
+      <div class="stmt">2-CNF 公式是若干子句的合取，每个子句是两个文字的析取 $(x\vee y)$。$2SAT=\{2\text{-CNF 公式中可满足者}\}\in P$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s63">§6.3</a> · TC06 p22–p23</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义给的消解算法：若出现互补的文字对则不可满足；若同时有子句 $(x\vee y)$ 与 $(\neg x\vee z)$，则加入消解式 $(y\vee z)$；若推出矛盾（空子句）则不可满足，若消解不再产生新子句则可满足。因为每个子句只有 2 个文字，消解最多重复 $O(n^2)$ 次——这就是它在 P 而 3SAT 不在 P（除非 P=NP）的原因。</p>
+  <div class="box warn"><strong>易错点</strong>：3SAT 不允许「恰好 2 个文字」，它要求每个子句<b>恰好 3 个</b>文字（§<a href="#s73">7.3</a>）。2SAT 容易、3SAT 难，分界就在这个「3」。</div></div>
+</div>
+
+<div class="item" id="t15" data-tags="monotone 单调公式 2SAT 6.3">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T15</span><div class="item-body">
+      <div class="item-title">monotone（单调）公式的可满足性</div>
+      <div class="gist">人话：没有否定号时，全取真就行——问题瞬间变平凡。</div>
+      <div class="stmt">monotone 公式只含变量与 $\wedge,\vee$（无 $\neg$）；这类公式恒可满足（令所有变量为 1）。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s63">§6.3</a> · TC06 p23</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义用这个例子说明：SAT 的难来自 $\neg$ 造成的「取舍冲突」。去掉否定，赋值所有变量为 1 即满足整个公式。所以 monotone SAT 是平凡的在 P 问题，而一般 SAT 是 NP 完全的。</p></div>
+</div>
+
+<!-- ==================== PART II ==================== -->
+<h2 class="sec" id="p2">第二部分 · NP 完全性（TC07-1）</h2>
+<p class="sec-desc">现在把 NP 里的「最难问题」拎出来。框架是：定义归约 $\le_p$ → 定义 NP-hard / NP-complete → Cook 定理给出第一个 NP 完全问题 SAT → 用归约链把一大批问题串起来。</p>
+
+<h3 class="grp" id="s71">§7.1 多项式时间归约 <span class="tag">讲义 TC07 p6–p11</span></h3>
+<div class="box key"><span class="label">一句话结论</span>
+$L_1\le_p L_2$ 意思是「把 $L_1$ 的实例在多项式时间内改写成 $L_2$ 的实例」。它让我们把「$L_2$ 难」从「$L_1$ 难」推出来——这条链是整章的骨架。
+</div>
+
+<div class="item" id="t16" data-tags="poly-time computable 多项式时间可计算 函数 7.1 定义">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T16</span><div class="item-body">
+      <div class="item-title">多项式时间可计算函数</div>
+      <div class="gist">人话：有一台多项式有界机器，输入串进去、输出串出来。</div>
+      <div class="stmt">$f:\Sigma^{*}\to\Sigma^{*}$ 多项式时间可计算 $\iff \exists$ 多项式有界 TM $M$ 计算 $f$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s71">§7.1</a> · TC07 p8</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>跟判定器的区别：这里 TM 停机时留在带上的内容是 $f(x)$，而不是接受/拒绝。多项式有界保证输出长度也是多项式的（输出不可能比运行步数更长）。</p></div>
+</div>
+
+<div class="item" id="t17" data-tags="reducible 归约 le_p 定义 7.1">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T17</span><div class="item-body">
+      <div class="item-title">多项式时间归约 $L_1\le_p L_2$</div>
+      <div class="gist">人话：一个多项式时间翻译器 $\tau$，把「$x$ 是否在 $L_1$」变成「$\tau(x)$ 是否在 $L_2$」——答案不变。</div>
+      <div class="stmt">$L_1\le_p L_2 \iff \exists$ 多项式时间可计算 $\tau:\Sigma^{*}\to\Sigma^{*}$，使 $\forall x:\ x\in L_1\iff \tau(x)\in L_2$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s71">§7.1</a> · TC07 p8</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>「$\iff$」是双向的，所以既能用来证明「$L_2$ 至少和 $L_1$ 一样难」，也能反过来在 $L_2$ 有多项式算法时给 $L_1$ 一个算法。后面每做一次归约，都必须验证这个双向等价——这是最容易跳步的地方。</p></div>
+</div>
+
+<div class="item" id="t18" data-tags="transitivity 传递性 7.1 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T18</span><div class="item-body">
+      <div class="item-title">$\le_p$ 的传递性</div>
+      <div class="gist">人话：翻译两次还是多项式时间翻译——所以归约可以串成链。</div>
+      <div class="stmt">$L_1\le_p L_2$ 且 $L_2\le_p L_3 \Rightarrow L_1\le_p L_3$。证明：$\tau_1,\tau_2$ 都在多项式时间可计算，则复合 $\tau_1(\tau_2(x))$ 也是。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s71">§7.1</a> · TC07 p9、p18</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>复合的多项式性：若 $|\tau_2(x)|\le |x|^{c_2}$ 且 $\tau_1$ 的运行时间 $O(n^{c_1})$，则总时间 $O(|x|^{c_1 c_2})$，仍是多项式。这条性质是 §<a href="#s73">7.3</a> 里那整条归约链成立的根本原因。</p></div>
+</div>
+
+<div class="item" id="t19" data-tags="NP-hard NP-complete 定义 7.1">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T19</span><div class="item-body">
+      <div class="item-title">NP-hard 与 NP-complete</div>
+      <div class="gist">人话：NP-hard = 「NP 里所有问题都能归约到它」；NP-complete = 「还顺便自己也在 NP 里」。</div>
+      <div class="stmt">$L$ NP-hard：$\forall L'\in NP,\ L'\le_p L$。$L$ NP-complete：$L\in NP$ 且 $L$ NP-hard。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s71">§7.1</a> · TC07 p10</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义特别强调的推论：<b>一旦某个 NP 完全问题有多项式算法，所有 NP 问题都有多项式算法</b>。因为任意 $L'\in NP$ 都能在多项式时间内转成它。反过来说，只要证明某个 NP 问题没有多项式算法，就得到 $P\ne NP$。</p></div>
+</div>
+
+<div class="item" id="t20" data-tags="NP-completeness criterion fact 7.1 引理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T20</span><div class="item-body">
+      <div class="item-title">证明新问题的三件套（Fact）</div>
+      <div class="gist">人话：想证明 $L_2$ 是 NP 完全，找一个已知的 NP 完全问题 $L_1$ 归约过来，再说明 $L_2\in NP$。</div>
+      <div class="stmt">若 $L_1$ NP-complete、$L_2\in NP$、$L_1\le_p L_2$，则 $L_2$ NP-complete。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s71">§7.1</a> · TC07 p17–p18</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>证明只需三步：任取 $L\in NP$，因 $L_1$ 完全有 $L\le_p L_1$；由假设 $L_1\le_p L_2$；由传递性 $L\le_p L_2$。结合 $L_2\in NP$ 即得完全性。这就是 §<a href="#s73">7.3</a> 每个证明的模板。</p></div>
+</div>
+
+<div class="item" id="t21" data-tags="P=NP SAT iff 7.1 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T21</span><div class="item-body">
+      <div class="item-title">$P=NP\iff SAT\in P$</div>
+      <div class="gist">人话：整个 P vs NP 问题可以「押」在一个问题上——SAT 有快速算法，就有全部都有。</div>
+      <div class="stmt">$P=NP \iff SAT\in P$（由 Cook 定理 + NP 完全性定义得到）。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s71">§7.1</a> · TC07 p6、p11</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>「$\Leftarrow$」：SAT 是 NP 完全（§<a href="#s72">7.2</a>），若它有多项式算法，则由 T19 所有 NP 问题都有。「$\Rightarrow$」：若 $P=NP$，则 SAT 显然在 P 中。讲义还给了图示说明 NP 完全问题位于 NP 的「最右边」，以及 $P=NP$ 时三类区域会合并。</p></div>
+</div>
+
+<h3 class="grp" id="s72">§7.2 Cook 定理 <span class="tag">讲义 TC07 p12–p16、p41–p54</span></h3>
+<div class="box key"><span class="label">一句话结论</span>
+$\mathbf{SAT}$ 是第一个 NP 完全问题。证明思路：把任意 NP 机器的「接受计算」编码成一个布尔公式，使得「公式可满足」$\iff$「机器接受输入」。
+</div>
+
+<div class="item" id="t22" data-tags="Cook theorem SAT NP-complete 7.2 定理">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T22</span><div class="item-body">
+      <div class="item-title">Cook 定理：SAT 是 NP 完全的</div>
+      <div class="gist">人话：所有 NP 问题都能翻译成一个布尔可满足性问题——这是整章的起点。</div>
+      <div class="stmt">Satisfiability 是 NP-complete。证明：对任意 $L\in NP$，构造多项式时间可计算的 $\tau$，使 $x\in L\iff \tau(x)$ 可满足。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s72">§7.2</a> · TC07 p15（定理）、p16（证明 deferred）</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义 p15 给陈述和一句话证明框架，随即写「Proof deferred」——完整构造放在 p41–p54，也就是下面按部就班那部分。历史背景（p12–p14）：Stephen Cook 1971 年论文《The Complexity of Theorem-Proving Procedures》，与 Leonid Levin 独立发现；Cook 1982 年获图灵奖。</p></div>
+</div>
+
+<h4 id="cook-detail" style="margin-top:26px;color:var(--purple);font-size:16px">Cook-Levin 构造：把 tableau 编码成公式（讲义 p41–p54，完整展开）</h4>
+<div class="box purple"><span class="label">这段为什么按部就班讲</span>
+六个片段 $F_1,\dots,F_6$ 各自对应 tableau 的一条约束；压成「陈述 + 证明」卡片会看不出它们如何拼成 $f_L(x)$。下面按「变量 → 六个条件 → 合取 → 多项式性」的顺序走一遍。
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">1</span> tableau 是什么</div>
+  <p>设不确定图灵机 $M=(K,\Sigma,\delta,s,q_y,q_n)$ 在时间 $T(n)$ 内判定输入 $x=x_1\cdots x_n$，其中状态集 $K=\{q_0,\dots,q_r\}$、带符号集 $\Sigma=\{\sigma_0,\dots,\sigma_s\}$（$q_0$ 是起始态，$q_y$ 是接受态）。</p>
+  <p>把一次计算写成一张 $T(n)\times T(n)$ 的表格：<b>行</b>是时间步 $i=0,\dots,T(n)$，<b>列</b>是带格子编号 $j=0,\dots,T(n)$。第 $i$ 行记录时刻 $i$ 的完整格局（状态、读写头位置、整条带的内容）。这样一张表就是一个「tableau」（画面板）。</p>
+  <figure>
+    <svg viewBox="0 0 680 300" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>tableau 结构</title><desc>行是时间，列是带格编号，每格记录符号，行内标出状态和读写头位置</desc>
+      <defs><marker id="arrTab" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--ink3)"/></marker></defs>
+      <text x="20" y="30" font-size="14" fill="var(--ink2)">时间 i ↓ ／ 带格 j →</text>
+      <g stroke="var(--ink3)" fill="none">
+        <rect x="150" y="45" width="60" height="40"/><rect x="210" y="45" width="60" height="40"/><rect x="270" y="45" width="60" height="40"/><rect x="330" y="45" width="60" height="40"/><rect x="390" y="45" width="60" height="40"/><rect x="450" y="45" width="60" height="40"/>
+        <rect x="150" y="85" width="60" height="40"/><rect x="210" y="85" width="60" height="40"/><rect x="270" y="85" width="60" height="40"/><rect x="330" y="85" width="60" height="40"/><rect x="390" y="85" width="60" height="40"/><rect x="450" y="85" width="60" height="40"/>
+        <rect x="150" y="125" width="60" height="40"/><rect x="210" y="125" width="60" height="40"/><rect x="270" y="125" width="60" height="40"/><rect x="330" y="125" width="60" height="40"/><rect x="390" y="125" width="60" height="40"/><rect x="450" y="125" width="60" height="40"/>
+        <rect x="150" y="165" width="60" height="40"/><rect x="210" y="165" width="60" height="40"/><rect x="270" y="165" width="60" height="40"/><rect x="330" y="165" width="60" height="40"/><rect x="390" y="165" width="60" height="40"/><rect x="450" y="165" width="60" height="40"/>
+      </g>
+      <g font-size="12" fill="var(--ink2)" text-anchor="middle">
+        <text x="180" y="38">0</text><text x="240" y="38">1</text><text x="300" y="38">2</text><text x="360" y="38">3</text><text x="420" y="38">4</text><text x="480" y="38">…</text>
+        <text x="140" y="70" text-anchor="end">i=0</text><text x="140" y="110" text-anchor="end">i=1</text><text x="140" y="150" text-anchor="end">i=2</text><text x="140" y="190" text-anchor="end">i=3</text>
+      </g>
+      <g font-size="13" fill="var(--accent)" text-anchor="middle">
+        <text x="180" y="70">σ</text><text x="240" y="70">x₁</text><text x="300" y="70">x₂</text><text x="360" y="70">…</text>
+        <text x="240" y="110">x₁</text><text x="300" y="110">x₂</text>
+      </g>
+      <rect x="262" y="130" width="16" height="26" fill="var(--accent)" opacity="0.35"/>
+      <text x="270" y="150" font-size="11" fill="var(--accent)" text-anchor="middle">H</text>
+      <text x="530" y="80" font-size="13" fill="var(--ink2)">每行 = 一个时刻的完整格局</text>
+      <text x="530" y="110" font-size="13" fill="var(--ink2)">格子内容 = 带符号</text>
+      <text x="530" y="140" font-size="13" fill="var(--ink2)">状态 + 读写头</text>
+      <text x="530" y="170" font-size="13" fill="var(--ink2)">另用变量记录</text>
+      <path d="M450,150 Q500,150 520,150" stroke="var(--ink3)" fill="none" marker-end="url(#arrTab)"/>
+      <text x="20" y="240" font-size="12.5" fill="var(--ink2)">布尔变量：Q(i;k)=「时刻 i 状态为 qₖ」　H(i;j)=「时刻 i 读写头在格 j」　S(i;j;k)=「时刻 i 格 j 的符号为 σₖ」</text>
+      <text x="20" y="270" font-size="12.5" fill="var(--ink2)">关键：M 在 x 上接受 ⟺ 存在一张满足全部约束的 accepting tableau。</text>
+    </svg>
+    <figcaption>图 1 · tableau 的结构。行是时间、列是带格；一个合法接受计算对应一张填好的表。（按讲义 p41–p45 复原）</figcaption>
+  </figure>
+  <div class="box warn"><span class="label">讲义笔误 <span class="tag b">讲义笔误</span></span>
+  讲义 p45 把 $S(i;j;k)$ 的 $k$ 范围写成 $0\le k\le r$（状态数），但紧接着 p48 的 $F_3$ 里 $\bigotimes_{k=0}^{s}$ 明确用带符号数 $s$。按后者为准：$S$ 的符号下标应是 $0\le k\le s$。同理 p47 的 $F_2$ 把读写头列标写成 $\bigotimes_{j=0}^{r}$，但读写头位置范围是带格数 $0\le j\le T(n)$（p45 的 $H$ 定义如此，且 $|F_2|=O(T(n)^3)$ 也印证）。这两处是幻灯片笔误，不是新定义。
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">2</span> 六个约束，六个片段</div>
+  <p>下面把「一张合法的 accepting tableau」拆成六条必须同时成立的条件。每条写成一个布尔公式片段，用 $\bigotimes$ 表示「异或 / 恰好一个为真」（讲义 p46 的记号）：$\bigotimes_{k=0}^{r}\varphi_k \equiv (\varphi_0\vee\cdots\vee\varphi_r)\wedge\bigwedge_{i\ne j}\neg(\varphi_i\wedge\varphi_j)$。</p>
+
+  <div class="box"><span class="label">$F_1$ · 每一时刻恰好处于一个状态（p46）</span>
+  \[F_1=\bigwedge_{i=0}^{T(n)}\Big(\bigotimes_{k=0}^{r} Q(i;k)\Big),\qquad |F_1|=O\big(T(n)\cdot r^2\big)=O\big(T(n)\big)\]
+  $M$ 固定所以 $r$ 是常数；$O(T(n)r^2)$ 来源于「恰好一个」展开成的 $\binom{r+1}{2}$ 对互斥子句。
+  </div>
+
+  <div class="box"><span class="label">$F_2$ · 每一时刻读写头恰好扫描一个格子（p47）</span>
+  \[F_2=\bigwedge_{i=0}^{T(n)}\Big(\bigotimes_{j=0}^{T(n)} H(i;j)\Big),\qquad |F_2|=O\big(T(n)^3\big)\]
+  每个时刻有 $T(n)+1$ 个可能格位，互斥展开花 $O(T(n)^2)$，乘 $T(n)$ 个时刻得立方。
+  </div>
+
+  <div class="box"><span class="label">$F_3$ · 每一时刻每个格子恰好含一个符号（p48）</span>
+  \[F_3=\bigwedge_{i=0}^{T(n)}\bigwedge_{j=0}^{T(n)}\Big(\bigotimes_{k=0}^{s} S(i;j;k)\Big),\qquad |F_3|=O\big(T(n)^2\cdot s^2\big)=O\big(T(n)^2\big)\]
+  </div>
+
+  <div class="box"><span class="label">$F_4$ · 时刻 0 是输入 $x$ 的初始格局（p49）</span>
+  \[F_4=Q(0;0)\wedge H(0;0)\wedge S(0;0;0)\wedge\bigwedge_{j=1}^{n}S(0;j;x_j)\wedge\bigwedge_{j=n+1}^{T(n)}S(0;j;0),\qquad |F_4|=O\big(T(n)\big)\]
+  逐项人话：起始态 $q_0$；读写头在输入左边的第 0 格；第 0 格是初始空白符 $\sigma_0$；第 $1..n$ 格依次是输入符号 $x_1..x_n$；其余格是空白。
+  </div>
+
+  <div class="box"><span class="label">$F_5$ · 到时刻 $T(n)$ 已达接受态（p50）</span>
+  \[F_5=\bigvee_{i=0}^{T(n)} Q(i;y),\qquad |F_5|=O\big(T(n)\big)\]
+  $q_y$ 是「yes」接受态；只要在时限内某一时刻到达即可。
+  </div>
+
+  <div class="box"><span class="label">$F_6$ · 相邻格局符合转移关系（p51–p52）</span>
+  分两部分。第一部分：「没被扫描的格子内容不变」——
+  \[\bigwedge_{i=0}^{T(n)-1}\bigwedge_{j=0}^{T(n)}\bigwedge_{k=0}^{s}\Big[\big(S(i;j;k)\wedge \neg H(i;j)\big)\rightarrow S(i+1;j;k)\Big]\]
+  第二部分：「被扫描的格子按 $\delta$ 更新」。设当前状态 $q_l$、读到符号 $\sigma_k$，转移规定移动方向 $\Delta\in\{-1,0,+1\}$、下一状态 $q_{l'}$、写入符号 $\sigma_{k'}$，则
+  \[\bigwedge_{i,j,l,k}\Big(S(i;j;k)\wedge H(i;j)\wedge Q(i;l)\ \rightarrow\ \bigotimes_{(\Delta;l';k')}\big[H(i+1;j+\Delta)\wedge Q(i+1;l')\wedge S(i+1;j+\Delta;k')\big]\Big)\]
+  这里 $\bigotimes$ 对所有由转移函数 $\delta(q_l,\sigma_k)$ 确定的 $(\Delta;l';k')$ 组合取「恰好一个」——不确定机可能有多条可选转移，正是由这个异或表达。规模 $|F_6|=O(T(n)^2)$。
+  </div>
+  <div class="box warn"><strong>为什么 $F_6$ 是整个构造的核心</strong>：前五条只保证「表里填了合法符号」，唯有 $F_6$ 把相邻两行绑定起来，使整张表真的对应一条<b>合法计算</b>。漏掉它，公式可以被任意一行接一行地「拼」出来，与机器无关。</div>
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">3</span> 合取成公式，收尾</div>
+  <p>把六个片段合取，得到归约函数 $\tau(x)=f_L(x)$：</p>
+  \[f_L(x)=F_1\wedge F_2\wedge F_3\wedge F_4\wedge F_5\wedge F_6\]
+  <div class="box green"><strong>正确性（讲义 p53）</strong>
+  <ul>
+    <li>若 $M$ 在 $x$ 上接受并停机于 $q_y$，则其 tableau 逐格满足 $F_1..F_6$，所以 $f_L(x)$ 可满足（把每个布尔变量设为 tableau 中对应事件是否发生）。</li>
+    <li>若 $f_L(x)$ 可满足，从中可抽出一张 tableau：$F_4$ 固定首行是初始格局，$F_6$ 保证逐行合法，$F_5$ 保证某行到达 $q_y$。这张 tableau 就是 $M$ 在 $x$ 上的一条接受计算。</li>
+  </ul>
+  于是 $x\in L\iff f_L(x)$ 可满足，$\tau$ 是归约。
+  </div>
+  <p><b>多项式性（讲义 p54）</b>：变量数 $|Q|=O(T(n)^2)$、$|H|=O(T(n)^2)$、$|S|=O(T(n)^3)$，总长 $|f_L(x)|=O(T(n)^3)$，是 $|x|$ 的多项式。讲义原话「$O(T(n)^3)$, which is polynomial in $|x|$」——构造 $f_L(x)$ 的时间至多关于 $|x|$ 二次。于是 $SAT$ 是 NP 完全的。</p>
+  <div class="box warn"><strong>规模估计的来源</strong>：$F_2$ 那一项 $O(T(n)^3)$ 让不少人误以为整式是四次；其实 $F_3$ 是 $O(T(n)^2)$、$F_6$ 是 $O(T(n)^2)$，最大项是 $F_2$ 的三次，所以总的 $|f_L(x)|=O(T(n)^3)$。</div>
+</div>
+
+<h3 class="grp" id="s73">§7.3 更多 NP 完全问题 <span class="tag">讲义 TC07 p17–p54</span></h3>
+<div class="box key"><span class="label">一句话结论</span>
+拿到 SAT 作为「种子」后，用 §<a href="#s71">7.1</a> 的三件套一路归约：SAT → 3SAT → ILP / 顶点覆盖 → 团。每证一个，NP 完全问题的清单就更长。
+</div>
+
+<figure id="chain">
+  <svg viewBox="0 0 680 300" role="img" xmlns="http://www.w3.org/2000/svg">
+    <title>NP 完全问题归约链</title><desc>SAT 归约到 3SAT，3SAT 分别归约到整数线性规划和顶点覆盖，顶点覆盖归约到团</desc>
+    <defs><marker id="arrChain" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--blue)"/></marker></defs>
+    <g font-size="13" text-anchor="middle">
+      <rect x="20" y="120" width="110" height="48" rx="10" fill="var(--blue-soft)" stroke="var(--blue)"/>
+      <text x="75" y="142" fill="var(--ink)" font-weight="700">SAT</text><text x="75" y="159" fill="var(--ink2)" font-size="11">Cook 定理</text>
+      <rect x="185" y="120" width="110" height="48" rx="10" fill="var(--purple-soft)" stroke="var(--purple)"/>
+      <text x="240" y="142" fill="var(--ink)" font-weight="700">3SAT</text><text x="240" y="159" fill="var(--ink2)" font-size="11">每个子句 3 文字</text>
+      <rect x="380" y="45" width="130" height="48" rx="10" fill="var(--green-soft)" stroke="var(--green)"/>
+      <text x="445" y="67" fill="var(--ink)" font-weight="700">ILP</text><text x="445" y="84" fill="var(--ink2)" font-size="11">整数线性规划</text>
+      <rect x="380" y="195" width="130" height="48" rx="10" fill="var(--green-soft)" stroke="var(--green)"/>
+      <text x="445" y="217" fill="var(--ink)" font-weight="700">Vertex Cover</text><text x="445" y="234" fill="var(--ink2)" font-size="11">顶点覆盖</text>
+      <rect x="560" y="195" width="105" height="48" rx="10" fill="var(--amber-soft)" stroke="var(--amber)"/>
+      <text x="612" y="217" fill="var(--ink)" font-weight="700">CLIQUE</text><text x="612" y="234" fill="var(--ink2)" font-size="11">团</text>
+    </g>
+    <g stroke="var(--blue)" stroke-width="1.6" fill="none" marker-end="url(#arrChain)">
+      <path d="M130,144 L180,144"/>
+      <path d="M295,135 Q340,135 340,70 L375,70"/>
+      <path d="M295,153 Q340,153 340,219 L375,219"/>
+      <path d="M510,219 L555,219"/>
+    </g>
+    <g font-size="11" fill="var(--ink2)">
+      <text x="150" y="133">运算符变量</text>
+      <text x="335" y="100">子句 → 不等式</text>
+      <text x="330" y="195">哑铃 + 三角形</text>
+      <text x="533" y="208">补图</text>
+    </g>
+    <text x="20" y="30" font-size="12.5" fill="var(--ink2)">箭头 A → B 读作「A ≤p B」：A 的实例可多项式时间改写成 B 的实例</text>
+    <text x="20" y="282" font-size="12" fill="var(--muted)">另：TC06 里 HC（哈密顿回路）、TSP、COMPOSITE、SAT 都在 NP；SAT 因 Cook 定理成为整条链的起点。</text>
+  </svg>
+  <figcaption>图 2 · 归约链总图。箭头表示多项式归约方向，标签是每步的核心 gadget。</figcaption>
+</figure>
+
+<div class="item" id="t23" data-tags="3SAT definition 定义 7.3">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T23</span><div class="item-body">
+      <div class="item-title">3SAT 的定义</div>
+      <div class="gist">人话：每个子句恰好三个文字的可满足性问题。</div>
+      <div class="stmt">3-CNF 公式的每个子句形如 $(\ell_1\vee\ell_2\vee\ell_3)$，其中 $\ell_i$ 是变量或其否定；$3SAT=\{3\text{-CNF 公式中可满足者}\}$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s73">§7.3</a> · TC07 p19–p20</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义接着用 T20 的三件套证明 3SAT 完全：显然 $3SAT\in NP$（猜赋值验证）；只需再给 $SAT\le_p 3SAT$。注意 3SAT 与 2SAT 的差别正是「恰好 3 个文字」——2SAT 有消解法在 P 中（§<a href="#s63">6.3</a>），3SAT 是 NP 完全的。讲义给的不是常见的「长子句链式拆分」，而是「每个运算符配一个新变量 + 替换表」的构造，见下面第 1 步。</p></div>
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">1</span> $SAT\le_p 3SAT$：引入运算符变量 + 表驱动展开（TC07 p20–p25）</div>
+  <p><b>目标</b>：把任意布尔公式 $\phi$ 在多项式时间内改写成 3-CNF 公式 $\phi'$，使 $\phi$ 可满足 $\iff \phi'$ 可满足。讲义的做法跟常见的「长子句链式拆分」不同，是用一组<b>替换表</b>一步步做，照抄如下。</p>
+
+  <p><b>第一步：给运算符编号，每个运算符配一个新变量</b>（p20）。讲义例子 $\phi=\neg((x\vee y)\wedge(\neg z\vee w))$，把 7 个运算符/位置编号，引入 $a_1,\dots,a_7$ 表示各子公式的真值。</p>
+
+  <p><b>第二步：写出「变量 ⇔ 其子公式」的关系式</b>（p21）。主运算符 $a_k$（例子里 $k=6$）满足 $a_k\equiv F$，其余每个 $a_i$ 满足 $a_i\equiv\neg a_j$、$a_i\equiv a_j\vee a_l$ 或 $a_i\equiv a_j\wedge a_l$ 三者之一。把这些全部合起来记作 $F_1$：</p>
+  \[F_1=(a_3\equiv\neg a_7)\wedge(a_5\equiv a_3\vee a_4)\wedge(a_6\equiv a_1\vee a_5)\wedge(a_2\equiv a_7)\wedge(a_4\equiv a_5)\wedge(a_1\equiv a_2\vee a_5)\]
+
+  <p><b>第三步：说明 $a_k\wedge F_1$ 与 $\phi$ 等价</b>（p22–p23）。若 $\phi$ 可满足，设 $a_k=F$ 为真，则按规则「令 $a_i$ 为真，当且仅当 $a_i$ 是 $F$ 中主运算符为 $i$ 的那个子公式」把赋值扩展到新变量，于是 $a_k\wedge F_1$ 可满足。反过来，若 $a_k\wedge F_1$ 可满足，由 $F_1$ 把 $a_k$ 展开即得 $a_k=F$，故 $F$ 可满足。结论：$a_k\wedge F_1$ 可满足 $\iff \phi$ 可满足。</p>
+
+  <p><b>第四步：把「$\equiv$」用替换表消掉</b>（p24）。先用 $a\equiv b\iff(a\rightarrow b)\wedge(b\rightarrow a)$ 把双蕴含变成单向蕴含，再按下面这张表换成 3-CNF：</p>
+  <table>
+  <tr><th>待替换</th><th>3-CNF 形式</th></tr>
+  <tr><td>$a\equiv\neg b$</td><td>$(a\vee a\vee b)\ \wedge\ (\neg a\vee\neg a\vee\neg b)$</td></tr>
+  <tr><td>$a\equiv b\vee c$</td><td>$(\neg a\vee b\vee c)\ \wedge\ (\neg b\vee\neg b\vee a)\ \wedge\ (\neg c\vee\neg c\vee a)$</td></tr>
+  <tr><td>$a\equiv b\wedge c$</td><td>$(\neg a\vee\neg a\vee b)\ \wedge\ (\neg a\vee\neg a\vee c)\ \wedge\ (\neg b\vee\neg c\vee a)$</td></tr>
+  </table>
+  <p>每个子句都恰好三个文字（允许同一文字重复出现），替换后整个公式就是 3-CNF，且 $|F_1|=O(|\phi|)$。于是 $SAT\le_p 3SAT$，结合 $3SAT\in NP$ 得 $3SAT$ 完全。</p>
+  <div class="box warn"><span class="label">讲义提示（p25）</span>把布尔公式化成 CNF 时不要直接「multiply out」——那会指数膨胀。上面的逐步引入辅助变量 + 替换表才是多项式做法。讲义顺带注明：这条路并不能顺带证明「CNF-SAT 是 NP 完全」（less than 3SAT is NP-complete 的说法不成立），2SAT 在 P（§<a href="#s63">6.3</a>）。</div>
+</div>
+
+<div class="item" id="t24" data-tags="ILP integer linear programming 定义 7.3">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T24</span><div class="item-body">
+      <div class="item-title">整数线性规划（ILP）</div>
+      <div class="gist">人话：变量必须取整数，约束是一堆线性不等式，问有没有可行解。</div>
+      <div class="stmt">实例 $\langle I,c,b\rangle$：$I=\{x_1,\dots,x_n\}$ 为取整数的变量，约束为 $Ax\le b$；问是否存在整数赋值同时满足所有约束。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s73">§7.3</a> · TC07 p26</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>注意与「线性规划」（LP）的区别：LP 里变量可取实数且有多项式算法；ILP 限制为整数后变难——整数约束正是离散选择的来源，它能编码布尔变量。</p></div>
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">2</span> $3SAT\le_p ILP$：布尔变量变 0/1 整数（TC07 p27–p30）</div>
+  <p>讲义的例子（p27）：$\phi=(x\vee y\vee\bar z)\wedge(\bar x\vee\bar y\vee w)\wedge(\bar y\vee\bar w\vee\bar z)\wedge(x\vee w\vee z)$。构造的整数变量是 $x,y,z,w,\bar x,\bar y,\bar z,\bar w$——<b>每个变量及其否定各占一个整数变量</b>，然后加三组约束：</p>
+  <ul>
+    <li><b>取 0/1</b>：$x\ge 0,\ x\le 1,\ y\ge 0,\ y\le 1$，等等；</li>
+    <li><b>互补</b>：$x+\bar x=1,\ y+\bar y=1$，等等（这代替了「用 $1-x$ 消去否定」的写法，效果相同）；</li>
+    <li><b>每个子句一条不等式</b>：子句里的文字取对应变量相加，和 $\ge 1$。讲义例子里 $(x\vee y\vee\bar z)$ 写成 $x+y+\bar z\ge 1$，$(\bar x\vee\bar y\vee w)$ 写成 $\bar x+\bar y+w\ge 1$，等等。</li>
+  </ul>
+  <p>讲义的结论（p28）：$\phi$ 可满足 $\iff$ 该 ILP 有一组取值于 $\{0,1\}$ 的可行解。构造显然多项式时间，所以 $3SAT\le_p ILP$；结合 $ILP\in NP$（给一组整数赋值验证即可）得 ILP 完全。</p>
+  <div class="box green"><strong>直觉</strong>：$x+\bar x=1$ 强制两者一真一假，于是整数变量被锁成布尔值；$a+b+c\ge1$ 说「三个文字至少一个为真」——3SAT 的每个子句正好被一条线性不等式复刻。</div>
+</div>
+
+<div class="item" id="t25" data-tags="Vertex Cover 顶点覆盖 定义 7.3">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T25</span><div class="item-body">
+      <div class="item-title">顶点覆盖（Vertex Cover）</div>
+      <div class="gist">人话：挑 $k$ 个顶点，让每条边至少有一个端点被挑中。</div>
+      <div class="stmt">$VC=\{\langle G,k\rangle: G$ 中存在大小 $\le k$ 的顶点集 $S$，使每条边至少有一个端点在 $S$ 中$\}$。$VC\in NP$。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s73">§7.3</a> · TC07 p31</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义例子：$k=4$。$VC\in NP$ 显然——猜 $k$ 个顶点，逐边检查是否被覆盖，多项式时间。完全性靠下面的 $3SAT\le_p VC$。</p></div>
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">3</span> $3SAT\le_p VC$：哑铃 + 三角形（TC07 p32–p36）</div>
+  <p>给 3-CNF 公式 $\phi$，子句 $C_1,\dots,C_m$、变量 $x_1,\dots,x_n$（$m$ 个子句、$n$ 个变量）。构造图 $G_\phi$ 和目标值
+  \[N_F=2m+n=2\cdot(\#\text{clauses})+(\#\text{variables})\]
+  使 $G_\phi$ 有大小 $N_F$ 的顶点覆盖 $\iff \phi$ 可满足。哑铃边保证「每个变量至少选 1 个端点」，三角形保证「每个子句至少选 2 个角」，两者加起来正好 $n+2m=N_F$，所以每个哑铃恰好选 1 个、每个三角形恰好选 2 个。</p>
+  <figure>
+    <svg viewBox="0 0 680 320" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>3SAT 到顶点覆盖的 gadget</title><desc>变量 gadget 是一条连接 x_i 与 not x_i 的边；子句 gadget 是三个顶点构成的三角形，顶点分别连到对应变量的 gadget</desc>
+      <defs><marker id="arrVC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="var(--ink3)"/></marker></defs>
+      <text x="24" y="28" font-size="14" fill="var(--ink)" font-weight="700">变量 gadget（每个变量一条「哑铃」边）</text>
+      <circle cx="70" cy="80" r="18" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2"/>
+      <text x="70" y="85" font-size="13" text-anchor="middle" fill="var(--ink)">xᵢ</text>
+      <circle cx="190" cy="80" r="18" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="2"/>
+      <text x="190" y="85" font-size="13" text-anchor="middle" fill="var(--ink)">¬xᵢ</text>
+      <path d="M88,80 L172,80" stroke="var(--ink)" stroke-width="2.5"/>
+      <text x="130" y="68" font-size="11.5" text-anchor="middle" fill="var(--muted)">必须选 ≥1 个</text>
+      <text x="245" y="80" font-size="12.5" fill="var(--ink2)">选中的那个 = 该变量的真值赋值</text>
+
+      <text x="24" y="145" font-size="14" fill="var(--ink)" font-weight="700">子句 gadget（每个子句一个三角形）</text>
+      <g stroke="var(--ink)" stroke-width="2">
+        <path d="M100,240 L170,190 L240,240 Z"/>
+      </g>
+      <circle cx="100" cy="240" r="15" fill="var(--green-soft)" stroke="var(--green)"/>
+      <circle cx="170" cy="190" r="15" fill="var(--green-soft)" stroke="var(--green)"/>
+      <circle cx="240" cy="240" r="15" fill="var(--green-soft)" stroke="var(--green)"/>
+      <text x="100" y="245" font-size="12" text-anchor="middle" fill="var(--ink)">a</text>
+      <text x="170" y="195" font-size="12" text-anchor="middle" fill="var(--ink)">b</text>
+      <text x="240" y="245" font-size="12" text-anchor="middle" fill="var(--ink)">c</text>
+      <text x="130" y="235" font-size="11.5" fill="var(--muted)">必须选 ≥2 个</text>
+      <path d="M100,225 Q70,200 70,100" stroke="var(--ink3)" fill="none" stroke-dasharray="4 3" marker-end="url(#arrVC)"/>
+      <path d="M240,225 L190,100" stroke="var(--ink3)" fill="none" stroke-dasharray="4 3" marker-end="url(#arrVC)"/>
+      <text x="285" y="200" font-size="12.5" fill="var(--ink2)">三个顶点分别连到</text>
+      <text x="285" y="220" font-size="12.5" fill="var(--ink2)">对应变量的哑铃端点</text>
+      <text x="285" y="245" font-size="12.5" fill="var(--ink2)">（「跨边」cross edges）</text>
+      <text x="24" y="300" font-size="12.5" fill="var(--ink2)">k = 2·(变量数) + (子句数)：每个哑铃恰好选 1 个、每个三角形恰好选 2 个。</text>
+    </svg>
+    <figcaption>图 3 · 3SAT → 顶点覆盖的两个 gadget。（按讲义 p33–p35 复原）</figcaption>
+  </figure>
+  <p><b>两个方向（讲义 p33–p36）</b>：</p>
+  <ul>
+    <li><b>若 $G_\phi$ 有大小 $N_F$ 的覆盖 ⇒ $\phi$ 可满足</b>：覆盖必须在每个哑铃里至少选 1 个、每个三角形里至少选 2 个（三角形 3 条边，选 1 个盖不全）。总数 $N_F=n+2m$ 迫使「每个哑铃恰好 1 个、每个三角形恰好 2 个」。跨边把三角形的角 $j$ 连到「表示该子句第 $j$ 个文字」的哑铃端点；三角形里选的 2 个角盖住其中 2 条跨边，剩下那条必须由哑铃端点盖住，于是该角对应的文字取值为真。把哑铃里选中的端点解读为真值赋值，每个子句就至少有一个真文字，$\phi$ 可满足。</li>
+    <li><b>若 $\phi$ 可满足 ⇒ 存在大小 $N_F$ 的覆盖</b>：对每个变量，在哑铃里选「取值为真的那个文字」的端点；对每个子句，在三角形里选「对应文字为假」的那两个角，留下真文字对应的角不选。这样：哑铃边被其选中端点覆盖；三角形边被选中的 2 个角覆盖；真文字那条跨边由哑铃端点盖住，另两条跨边由三角形里选中的角盖住。总数 $n+2m=N_F$。</li>
+  </ul>
+  <div class="box warn"><strong>最容易漏的一点</strong>：三角形里选「哪两个」必须由哑铃的选择决定，不能任选。讲义原话「The selections from the $x_i,\neg x_i$ are a truth-assign」，然后「Choose the other 2 corners of each triangle」——正是这个约束让跨边全被盖住。</div>
+</div>
+
+<div class="item" id="t26" data-tags="CLIQUE 团 定义 7.3">
+  <div class="item-head" role="button" tabindex="0" aria-expanded="false">
+    <span class="tid">T26</span><div class="item-body">
+      <div class="item-title">团（CLIQUE）</div>
+      <div class="gist">人话：找 $k$ 个顶点两两相连。</div>
+      <div class="stmt">$CLIQUE=\{\langle G,k\rangle: G$ 中有大小 $\ge k$ 的团$\}$。$CLIQUE\in NP$（容易：猜 $k$ 个点验两两有边）。</div>
+      <div class="src">来源：<b>讲义</b> · <a href="#s73">§7.3</a> · TC07 p37–p38</div>
+    </div><span class="caret">▾ 点开看说明</span></div>
+  <div class="proof"><p>讲义示例：$k=5$。完全性靠 $VC\le_p CLIQUE$——一个漂亮的「取补图」构造。</p></div>
+</div>
+
+<div class="step">
+  <div class="step-h"><span class="step-n">4</span> $VC\le_p CLIQUE$：取补图（TC07 p39–p41）</div>
+  <p>给定 VC 实例 $(G,k)$，$G$ 有 $n$ 个顶点。构造 $G^c$：<b>顶点不变，边取反</b>——$x,y$ 在 $G^c$ 中有边 $\iff$ 在 $G$ 中无边。</p>
+  \[G\text{ 有 }k\text{-cover}\ \iff\ G^c\text{ 有 }(n-k)\text{-clique}\]
+  <p>映射 $(G,k)\mapsto(G^c,n-k)$ 显然多项式时间，于是 $VC\le_p CLIQUE$，结合 $CLIQUE\in NP$ 得完全性。</p>
+  <div class="box green"><strong>为什么成立（人话版）</strong>：在 $G$ 里选 $k$ 个点覆盖所有边，等价于「剩下的 $n-k$ 个点之间没有任何边」——否则那条边的两个端点都没被选，就没覆盖。而「$n-k$ 个点在 $G$ 里两两无边」正是「它们在补图 $G^c$ 里两两有边」，即一个 $(n-k)$ 团。</div>
+  <figure>
+    <svg viewBox="0 0 680 250" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>顶点覆盖与团的补图对应</title><desc>左图 G 中两个标记点构成顶点覆盖，右图补图中它们的补集构成团</desc>
+      <defs><marker id="arrComp" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--blue)"/></marker></defs>
+      <text x="30" y="28" font-size="14" fill="var(--ink)" font-weight="700">G：选 2 个点覆盖所有边</text>
+      <g stroke="var(--ink3)" stroke-width="1.8">
+        <path d="M90,70 L160,55 M90,70 L120,140 M160,55 L230,80 M160,55 L120,140 M230,80 L120,140 M230,80 L250,160 M120,140 L250,160"/>
+      </g>
+      <circle cx="90" cy="70" r="16" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2.5"/>
+      <circle cx="160" cy="55" r="16" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="2.5"/>
+      <circle cx="230" cy="80" r="16" fill="var(--surface)" stroke="var(--ink3)"/>
+      <circle cx="120" cy="140" r="16" fill="var(--surface)" stroke="var(--ink3)"/>
+      <circle cx="250" cy="160" r="16" fill="var(--surface)" stroke="var(--ink3)"/>
+      <text x="155" y="195" font-size="12" text-anchor="middle" fill="var(--ink2)">蓝点 = 2-cover</text>
+      <path d="M300,115 L360,115" stroke="var(--blue)" stroke-width="2" marker-end="url(#arrComp)"/>
+      <text x="330" y="103" font-size="12" text-anchor="middle" fill="var(--blue)">取补图</text>
+      <text x="390" y="28" font-size="14" fill="var(--ink)" font-weight="700">Gᶜ：剩下 3 个点两两相连 = 3-clique</text>
+      <g stroke="var(--ink3)" stroke-width="1.8">
+        <path d="M450,70 L520,55 M450,70 L490,140 M520,55 L580,80 M520,55 L490,140 M580,80 L490,140"/>
+      </g>
+      <circle cx="450" cy="70" r="16" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2.5"/>
+      <circle cx="520" cy="55" r="16" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2.5"/>
+      <circle cx="580" cy="80" r="16" fill="var(--green-soft)" stroke="var(--green)" stroke-width="2.5"/>
+      <text x="515" y="195" font-size="12" text-anchor="middle" fill="var(--ink2)">绿点 = (5−2)-clique</text>
+      <text x="30" y="235" font-size="12.5" fill="var(--ink2)">关键等价：S 是 G 的 k-cover ⟺ V∖S 在 G 中无边 ⟺ V∖S 是 Gᶜ 的 (n−k)-clique。</text>
+    </svg>
+    <figcaption>图 4 · 顶点覆盖 ↔ 团：同一批顶点，在补图里角色互换。（按讲义 p41 的例子复原）</figcaption>
+  </figure>
+</div>
+
+<!-- ==================== APPENDIX ==================== -->
+<h2 class="sec" id="appendix">附录 · 来源对照与速查</h2>
+
+<h3 class="grp" id="sources">来源对照表</h3>
+<div class="box warn"><span class="label">三态来源说明</span>
+<b>讲义</b>＝TC06 / TC07-1 幻灯片上有（标了页码）；<b>板书</b>＝本次没有独立板书材料可核对，故不标；<b>我补的</b>＝讲义只给结论、正文里展开的解释（如 AKS 的注、2SAT 消解细节、gadget 正确性逐条论证）。
+</div>
+<table>
+<tr><th>小节</th><th>对应讲义页</th><th>课上材料有无</th><th>说明</th></tr>
+<tr><td><a href="#s61">§6.1 P 类</a></td><td>TC06 p2–p9</td><td>讲义有</td><td>含 Big-O、多项式有界、模拟定理、P 补封闭</td></tr>
+<tr><td><a href="#s62">§6.2 NP 类</a></td><td>TC06 p10–p18</td><td>讲义有</td><td>NTM 判定三条件、NTIME、verifier、TSP/HC/COMPOSITE</td></tr>
+<tr><td><a href="#s63">§6.3 P 与 NP</a></td><td>TC06 p20–p25</td><td>讲义有</td><td>SAT∈NP、2SAT∈P、monotone、P vs NP 开放问题</td></tr>
+<tr><td><a href="#s71">§7.1 归约</a></td><td>TC07 p6–p11、p17–p18</td><td>讲义有</td><td>≤p 定义、传递性、NP-hard/complete、三件套 Fact</td></tr>
+<tr><td><a href="#s72">§7.2 Cook 定理</a></td><td>TC07 p12–p16、p41–p54</td><td>讲义有</td><td>陈述在 p15；完整构造在 p41–p54（正课末尾）</td></tr>
+<tr><td><a href="#s73">§7.3 更多完全问题</a></td><td>TC07 p17–p40</td><td>讲义有</td><td>3SAT、ILP、VC、CLIQUE 及归约</td></tr>
+<tr><td>Cook-Levin 六片段详解</td><td>TC07 p46–p54</td><td>讲义有</td><td>F1–F6 公式与规模估计逐条抄录并补全人话解释</td></tr>
+</table>
+
+<h3 class="grp" id="cheat">考前 60 秒速记</h3>
+<table>
+<tr><th>问题</th><th>结论</th><th>关键词</th></tr>
+<tr><td>$P\subseteq NP$？</td><td>是，且是否取等未知</td><td>确定机 = 单分支不确定机</td></tr>
+<tr><td>NP 的两种定义？</td><td>不确定机多项式判定 ＝ 多项式验证者 + 多项式证书</td><td>guess &amp; verify</td></tr>
+<tr><td>证明 $L_2$ NP 完全？</td><td>① $L_2\in NP$；② 找已知完全问题 $L_1$ 使 $L_1\le_p L_2$</td><td>三件套 Fact</td></tr>
+<tr><td>第一个 NP 完全问题？</td><td>SAT（Cook 定理 1971）</td><td>tableau 编码</td></tr>
+<tr><td>SAT → 3SAT？</td><td>每个运算符配一个新变量，写出「变量 ⇔ 子公式」，再用替换表把 ≡ 消成 3-CNF</td><td>不能 multiply out</td></tr>
+<tr><td>3SAT → VC？</td><td>变量哑铃 + 子句三角形，$k=2n+m$</td><td>跨边逼出真值赋值</td></tr>
+<tr><td>VC → CLIQUE？</td><td>$(G,k)\mapsto(G^c,n-k)$</td><td>补集 = 无边集 = 团</td></tr>
+<tr><td>$P=NP$ 的等价条件？</td><td>$SAT\in P$</td><td>一个点定全局</td></tr>
+</table>
+
+<div class="footnote">
+本笔记把讲义 TC06（25 页）与 TC07-1（54 页）合并；按讲义页码标注来源，板书材料本次未提供、故未标「板书」。凡讲义笔误处已用 <span class="tag b">讲义笔误</span> 单独标出并按上下文更正。公式全部离线 KaTeX 渲染，SVG 图用 CSS 变量做深浅色自适应。§ 引用均可点击跳转。
+</div>
+</main>
+</div>
+
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/katex/contrib/auto-render.min.js"></script>
+<script>
+(function(){
+  function boot(){
+    if(typeof renderMathInElement!=='function')return;
+    renderMathInElement(document.body,{delimiters:[
+      {left:'$$',right:'$$',display:true},
+      {left:'\\[',right:'\\]',display:true},
+      {left:'\\(',right:'\\)',display:false},
+      {left:'$',right:'$',display:false}
+    ],throwOnError:false,errorColor:'#c0392b'});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+
+  var items=Array.prototype.slice.call(document.querySelectorAll('.item'));
+  items.forEach(function(item){
+    var head=item.querySelector('.item-head');
+    var caret=item.querySelector('.caret');
+    function toggle(){
+      var open=item.classList.toggle('open');
+      head.setAttribute('aria-expanded',open?'true':'false');
+      caret.textContent=open?'▴ 点开收起':'▾ 点开看'+(item.classList.contains('c')?'要点':'说明');
+    }
+    head.addEventListener('click',toggle);
+    head.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  });
+  document.getElementById('expandAll').addEventListener('click',function(){
+    items.forEach(function(it){if(it.classList.contains('hidden'))return;it.classList.add('open');it.querySelector('.item-head').setAttribute('aria-expanded','true');it.querySelector('.caret').textContent='▴ 点开收起';});
+  });
+  document.getElementById('collapseAll').addEventListener('click',function(){
+    items.forEach(function(it){it.classList.remove('open');it.querySelector('.item-head').setAttribute('aria-expanded','false');it.querySelector('.caret').textContent='▾ 点开看说明';});
+  });
+  var q=document.getElementById('q');
+  q.addEventListener('input',function(){
+    var pat=q.value.trim().toLowerCase();
+    items.forEach(function(it){
+      var hay=(it.textContent+' '+(it.getAttribute('data-tags')||'')).toLowerCase();
+      it.classList.toggle('hidden',pat!==''&&hay.indexOf(pat)<0);
+    });
+  });
+  Array.prototype.slice.call(document.querySelectorAll('#sidebar a')).forEach(function(a){});
+})();
+</script>
+</body>
+</html>
